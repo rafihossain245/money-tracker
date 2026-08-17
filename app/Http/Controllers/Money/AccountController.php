@@ -1,0 +1,132 @@
+<?php
+
+namespace App\Http\Controllers\Money;
+
+use App\Http\Controllers\Controller;
+use App\Models\Money\Account;
+use App\Models\Money\Transaction;
+use App\Services\Money\BalanceService;
+use Illuminate\Http\Request;
+use Illuminate\Validation\Rule;
+
+class AccountController extends Controller
+{
+    public function __construct(private BalanceService $balances) {}
+
+    public function index()
+    {
+        $accounts = Account::owned()->orderBy('sort_order')->orderBy('name')->get();
+
+        return view('money.accounts.index', [
+            'title' => 'Accounts',
+            'accounts' => $accounts,
+            'counted' => $accounts->where('is_active', true)->where('include_in_total', true)->sum('current_balance'),
+            'parked' => $accounts->where('is_active', true)->where('include_in_total', false)->sum('current_balance'),
+            'types' => Account::TYPES,
+        ]);
+    }
+
+    public function store(Request $request)
+    {
+        $data = $this->validated($request);
+
+        $account = Account::create($data);
+        $this->balances->recalculate($account);
+
+        return back()->with('success', 'Account added.');
+    }
+
+    public function update(Request $request, Account $account)
+    {
+        abort_unless($account->user_id === auth()->id(), 404);
+
+        $account->update($this->validated($request));
+        // Opening balance may have moved, so the running total has to follow.
+        $this->balances->recalculate($account);
+
+        return back()->with('success', 'Account updated.');
+    }
+
+    public function destroy(Account $account)
+    {
+        abort_unless($account->user_id === auth()->id(), 404);
+
+        // Deleting an account that still carries history would orphan those
+        // rows' balances, so it is deactivated instead.
+        $hasHistory = Transaction::owned()
+            ->where(function ($q) use ($account) {
+                $q->where('account_id', $account->id)->orWhere('to_account_id', $account->id);
+            })
+            ->exists();
+
+        if ($hasHistory) {
+            $account->update(['is_active' => false]);
+
+            return back()->with('info', 'That account has transactions, so it was deactivated instead of deleted.');
+        }
+
+        $account->delete();
+
+        return back()->with('success', 'Account deleted.');
+    }
+
+    /** One account's own ledger with a running balance. */
+    public function ledger(Account $account)
+    {
+        abort_unless($account->user_id === auth()->id(), 404);
+
+        $transactions = Transaction::owned()
+            ->with(['account', 'toAccount', 'category', 'person'])
+            ->where(function ($q) use ($account) {
+                $q->where('account_id', $account->id)->orWhere('to_account_id', $account->id);
+            })
+            ->orderBy('txn_date')
+            ->orderBy('id')
+            ->get();
+
+        // Built forward from the opening balance, then shown newest-first.
+        $running = (float) $account->opening_balance;
+        $rows = $transactions->map(function (Transaction $txn) use ($account, &$running) {
+            $delta = $txn->effectOnAccount($account->id);
+            $running += $delta;
+
+            return ['txn' => $txn, 'delta' => $delta, 'balance' => round($running, 2)];
+        })->reverse()->values();
+
+        return view('money.accounts.ledger', [
+            'title' => $account->name . ' — Ledger',
+            'account' => $account,
+            'rows' => $rows,
+        ]);
+    }
+
+    /** Manual repair for when data was changed outside the app. */
+    public function recalculate()
+    {
+        $count = $this->balances->recalculateAll(auth()->id());
+
+        return back()->with('success', "Recalculated {$count} account balances.");
+    }
+
+    private function validated(Request $request): array
+    {
+        $data = $request->validate([
+            'name' => ['required', 'string', 'max:120'],
+            'type' => ['required', Rule::in(array_keys(Account::TYPES))],
+            'account_number' => ['nullable', 'string', 'max:80'],
+            'opening_balance' => ['nullable', 'numeric', 'min:-999999999', 'max:999999999'],
+            'color' => ['nullable', 'string', 'max:20'],
+            'note' => ['nullable', 'string', 'max:1000'],
+            'sort_order' => ['nullable', 'integer', 'min:0', 'max:999'],
+        ]);
+
+        // Unchecked boxes are absent from the payload, so they are read off the
+        // request rather than taken from the validated set.
+        $data['opening_balance'] = $data['opening_balance'] ?? 0;
+        $data['sort_order'] = $data['sort_order'] ?? 0;
+        $data['include_in_total'] = $request->boolean('include_in_total');
+        $data['is_active'] = $request->boolean('is_active');
+
+        return $data;
+    }
+}
