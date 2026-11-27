@@ -59,8 +59,8 @@
         <x-money.stat label="Saved" :value="taka($summary['net'])" icon="fa-piggy-bank"
             :tone="$summary['net'] >= 0 ? 'emerald' : 'rose'"
             :sub="$summary['income'] > 0 ? round($summary['net'] / $summary['income'] * 100) . '% of income kept' : 'No income logged'" />
-        <x-money.stat label="Charges paid" :value="taka($summary['fees'])" icon="fa-receipt" tone="amber"
-            sub="Cash-out and send-money fees" />
+        <x-money.stat label="Charges + VAT" :value="taka($summary['fees'] + $summary['vat'])" icon="fa-receipt" tone="amber"
+            :sub="'Charges ' . taka($summary['fees']) . ' · VAT ' . taka($summary['vat'])" />
     </div>
 
     <div class="grid grid-cols-1 sm:grid-cols-4 gap-4 mt-4">

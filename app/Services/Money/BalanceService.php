@@ -26,7 +26,7 @@ class BalanceService
             })
             ->selectRaw("
                 COALESCE(SUM(CASE WHEN account_id = ?
-                    THEN (CASE WHEN type IN ($moneyIn) THEN amount ELSE -amount END) - fee
+                    THEN (CASE WHEN type IN ($moneyIn) THEN amount ELSE -amount END) - fee - vat
                     ELSE 0 END), 0) AS own_side,
                 COALESCE(SUM(CASE WHEN to_account_id = ? THEN amount ELSE 0 END), 0) AS transferred_in
             ", [$account->id, $account->id])

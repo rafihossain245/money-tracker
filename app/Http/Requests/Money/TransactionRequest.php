@@ -35,6 +35,7 @@ class TransactionRequest extends FormRequest
             'type' => ['required', Rule::in(array_keys(Transaction::TYPES))],
             'amount' => ['required', 'numeric', 'min:0.01', 'max:999999999'],
             'fee' => ['nullable', 'numeric', 'min:0', 'max:999999999'],
+            'vat' => ['nullable', 'numeric', 'min:0', 'max:999999999'],
             'txn_date' => ['required', 'date'],
             'title' => ['required', 'string', 'max:255'],
             'note' => ['nullable', 'string', 'max:2000'],
@@ -83,6 +84,7 @@ class TransactionRequest extends FormRequest
 
         $this->merge([
             'fee' => $this->filled('fee') ? $this->input('fee') : 0,
+            'vat' => $this->filled('vat') ? $this->input('vat') : 0,
             'to_account_id' => $type === 'transfer' ? $this->input('to_account_id') : null,
             'category_id' => in_array($type, Transaction::CATEGORY_TYPES, true) ? $this->input('category_id') : null,
             'person_id' => in_array($type, Transaction::PERSON_TYPES, true) ? $this->input('person_id') : null,

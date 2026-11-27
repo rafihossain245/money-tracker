@@ -20,13 +20,14 @@ class Transaction extends Model
     protected $table = 'mm_transactions';
 
     protected $fillable = [
-        'user_id', 'type', 'amount', 'fee', 'account_id', 'to_account_id',
+        'user_id', 'type', 'amount', 'fee', 'vat', 'account_id', 'to_account_id',
         'category_id', 'person_id', 'txn_date', 'title', 'note', 'reference', 'attachment',
     ];
 
     protected $casts = [
         'amount' => 'decimal:2',
         'fee' => 'decimal:2',
+        'vat' => 'decimal:2',
         'txn_date' => 'date',
     ];
 
@@ -88,7 +89,7 @@ class Transaction extends Model
     }
 
     /**
-     * How this transaction changes one account's balance. The fee always leaves
+     * How this transaction changes one account's balance. Fees and VAT leave
      * the primary account, on top of the amount.
      */
     public function effectOnAccount(int $accountId): float
@@ -97,7 +98,7 @@ class Transaction extends Model
 
         if ((int) $this->account_id === $accountId) {
             $delta += $this->isMoneyIn() ? (float) $this->amount : -(float) $this->amount;
-            $delta -= (float) $this->fee;
+            $delta -= (float) $this->fee + (float) $this->vat;
         }
 
         if ((int) $this->to_account_id === $accountId) {
@@ -120,10 +121,10 @@ class Transaction extends Model
         };
     }
 
-    /** Total leaving or entering the wallet, fee included. */
+    /** Total leaving or entering the wallet, fees and VAT included. */
     public function totalAmount(): float
     {
-        return (float) $this->amount + (float) $this->fee;
+        return (float) $this->amount + (float) $this->fee + (float) $this->vat;
     }
 
     public function typeLabel(): string

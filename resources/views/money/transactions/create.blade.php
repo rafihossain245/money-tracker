@@ -27,7 +27,8 @@
             <x-money.card>
                 <x-money.txn-form :transaction="$transaction" :action="route('money.transactions.store')"
                     :accounts="$accounts" :income-categories="$incomeCategories"
-                    :expense-categories="$expenseCategories" :people="$people" :types="$types" />
+                    :expense-categories="$expenseCategories" :people="$people" :types="$types"
+                    :return-account-id="$returnAccountId" />
             </x-money.card>
         @endif
     </div>

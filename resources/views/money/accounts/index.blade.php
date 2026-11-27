@@ -62,38 +62,41 @@
 
         <x-money.card :padded="false">
             @forelse ($accounts as $account)
-                <div class="flex flex-wrap items-center gap-3 px-5 py-3.5 border-b border-gray-50 last:border-0 {{ $account->is_active ? '' : 'opacity-60' }}">
-                    <span class="w-10 h-10 rounded-lg flex items-center justify-center text-white shrink-0"
-                        style="background: {{ $account->displayColor() }}">
-                        <i class="fas {{ $account->displayIcon() }}"></i>
-                    </span>
+                <div class="group flex flex-wrap items-center gap-3 px-5 py-3.5 border-b border-gray-50 last:border-0 hover:bg-gray-50/80 transition {{ $account->is_active ? '' : 'opacity-60' }}">
+                    <a href="{{ route('money.accounts.ledger', $account) }}"
+                        aria-label="View transactions for {{ $account->name }}"
+                        class="flex min-w-0 flex-1 flex-wrap items-center gap-3 rounded-lg focus:outline-none focus-visible:ring-2 focus-visible:ring-emerald-500">
+                        <span class="w-10 h-10 rounded-lg flex items-center justify-center text-white shrink-0"
+                            style="background: {{ $account->displayColor() }}">
+                            <i class="fas {{ $account->displayIcon() }}"></i>
+                        </span>
 
-                    <div class="min-w-0 flex-1">
-                        <div class="flex flex-wrap items-center gap-2">
-                            <a href="{{ route('money.accounts.ledger', $account) }}"
-                                class="text-sm font-semibold text-gray-900 hover:text-emerald-700 hover:underline">{{ $account->name }}</a>
-                            @unless ($account->is_active)
-                                <span class="px-2 py-0.5 rounded-full bg-gray-100 text-gray-600 text-[11px] font-semibold">Inactive</span>
-                            @endunless
-                            @unless ($account->include_in_total)
-                                <span class="px-2 py-0.5 rounded-full bg-amber-50 text-amber-700 text-[11px] font-semibold">Not counted</span>
-                            @endunless
+                        <div class="min-w-0 flex-1">
+                            <div class="flex flex-wrap items-center gap-2">
+                                <span class="text-sm font-semibold text-gray-900 group-hover:text-emerald-700">{{ $account->name }}</span>
+                                @unless ($account->is_active)
+                                    <span class="px-2 py-0.5 rounded-full bg-gray-100 text-gray-600 text-[11px] font-semibold">Inactive</span>
+                                @endunless
+                                @unless ($account->include_in_total)
+                                    <span class="px-2 py-0.5 rounded-full bg-amber-50 text-amber-700 text-[11px] font-semibold">Not counted</span>
+                                @endunless
+                            </div>
+                            <p class="text-xs text-gray-500">
+                                {{ $account->typeLabel() }}
+                                @if ($account->account_number) · {{ $account->account_number }} @endif
+                                · opened at {{ taka($account->opening_balance) }}
+                            </p>
                         </div>
-                        <p class="text-xs text-gray-500">
-                            {{ $account->typeLabel() }}
-                            @if ($account->account_number) · {{ $account->account_number }} @endif
-                            · opened at {{ taka($account->opening_balance) }}
-                        </p>
-                    </div>
 
-                    <p class="text-base font-bold {{ (float) $account->current_balance < 0 ? 'text-rose-600' : 'text-gray-900' }} whitespace-nowrap">
-                        {{ taka($account->current_balance) }}
-                    </p>
+                        <p class="text-base font-bold {{ (float) $account->current_balance < 0 ? 'text-rose-600' : 'text-gray-900' }} whitespace-nowrap">
+                            {{ taka($account->current_balance) }}
+                        </p>
+                    </a>
 
                     <div class="flex items-center gap-1 shrink-0">
                         <a href="{{ route('money.accounts.ledger', $account) }}"
                             class="w-8 h-8 rounded-lg text-gray-400 hover:text-gray-700 hover:bg-gray-100 flex items-center justify-center"
-                            title="Ledger"><i class="fas fa-list text-xs"></i></a>
+                            title="View transactions" aria-label="View transactions for {{ $account->name }}"><i class="fas fa-list text-xs"></i></a>
                         <button type="button"
                             x-on:click="openEdit(@js([
                                 'id' => $account->id,

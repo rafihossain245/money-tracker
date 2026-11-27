@@ -6,13 +6,17 @@ use App\Http\Controllers\Controller;
 use App\Models\Money\Account;
 use App\Models\Money\Transaction;
 use App\Services\Money\ReportService;
+use App\Services\Money\TransactionSearch;
 use Illuminate\Http\Request;
 use Illuminate\Support\Carbon;
 use Symfony\Component\HttpFoundation\StreamedResponse;
 
 class ReportController extends Controller
 {
-    public function __construct(private ReportService $reports) {}
+    public function __construct(
+        private ReportService $reports,
+        private TransactionSearch $search,
+    ) {}
 
     /** Month in review: totals, category split, daily bars, per-account movement. */
     public function monthly(Request $request)
@@ -40,14 +44,11 @@ class ReportController extends Controller
     /** The filtered transaction list, as a CSV. */
     public function export(Request $request): StreamedResponse
     {
-        $from = $request->filled('from') ? Carbon::parse($request->from) : now()->startOfMonth();
-        $to = $request->filled('to') ? Carbon::parse($request->to) : now()->endOfMonth();
+        $filters = $this->search->validatedFilters($request);
+        [$from, $to] = $this->search->dateRange($filters, auth()->id());
 
-        $transactions = Transaction::owned()
-            ->with(['account', 'toAccount', 'category.parent', 'person'])
-            ->between($from->toDateString(), $to->toDateString())
-            ->orderBy('txn_date')->orderBy('id')
-            ->get();
+        $transactions = $this->search->query(auth()->id(), $filters, $from, $to)
+            ->reorder('txn_date')->orderBy('id')->get();
 
         $filename = 'moneytracker-' . $from->format('Y-m-d') . '-to-' . $to->format('Y-m-d') . '.csv';
 
@@ -57,7 +58,7 @@ class ReportController extends Controller
             // BOM so Excel opens the Bengali notes in the right encoding.
             fwrite($out, "\xEF\xBB\xBF");
 
-            fputcsv($out, ['Date', 'Type', 'Title', 'Category', 'Person', 'Account', 'To Account', 'Amount', 'Fee', 'Note']);
+            fputcsv($out, ['Date', 'Type', 'Title', 'Category', 'Person', 'Account', 'To Account', 'Amount', 'Fee', 'VAT', 'Note']);
 
             foreach ($transactions as $txn) {
                 fputcsv($out, [
@@ -70,6 +71,7 @@ class ReportController extends Controller
                     $txn->toAccount?->name,
                     number_format((float) $txn->amount, 2, '.', ''),
                     number_format((float) $txn->fee, 2, '.', ''),
+                    number_format((float) $txn->vat, 2, '.', ''),
                     $txn->note,
                 ]);
             }
@@ -85,7 +87,7 @@ class ReportController extends Controller
     {
         $transactions = Transaction::owned($userId)
             ->between($from->toDateString(), $to->toDateString())
-            ->get(['type', 'amount', 'fee', 'account_id', 'to_account_id']);
+            ->get(['type', 'amount', 'fee', 'vat', 'account_id', 'to_account_id']);
 
         return Account::owned($userId)->active()->orderBy('name')->get()->map(function (Account $account) use ($transactions) {
             $in = 0.0;

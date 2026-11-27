@@ -11,7 +11,7 @@
         $next = $day->copy()->addDay();
         // Only the ways money genuinely entered or left the wallet that day.
         $dayIn = $summary['income'] + $summary['borrowed'] + $summary['collected'];
-        $dayOut = $summary['expense'] + $summary['lent'] + $summary['repaid'] + $summary['fees'];
+        $dayOut = $summary['expense'] + $summary['lent'] + $summary['repaid'] + $summary['fees'] + $summary['vat'];
     @endphp
 
     {{-- Date navigator --}}
@@ -51,7 +51,7 @@
     <div class="grid grid-cols-2 xl:grid-cols-4 gap-4 mb-4">
         <x-money.stat label="Money in" :value="taka($dayIn)" icon="fa-arrow-down" tone="emerald" />
         <x-money.stat label="Money out" :value="taka($dayOut)" icon="fa-arrow-up" tone="rose"
-            :sub="$summary['fees'] > 0 ? 'includes ' . taka($summary['fees']) . ' charges' : null" />
+            :sub="$summary['fees'] + $summary['vat'] > 0 ? 'includes ' . taka($summary['fees']) . ' charges and VAT' : null" />
         <x-money.stat label="Day net" :value="taka($dayIn - $dayOut)" icon="fa-scale-balanced"
             :tone="$dayIn - $dayOut >= 0 ? 'emerald' : 'rose'" />
         <x-money.stat label="Balance after this day" :value="taka($closingBalance)" icon="fa-wallet" tone="slate"
@@ -107,7 +107,9 @@
             {{-- Where things stand --}}
             <x-money.card title="Account balances" subtitle="Right now" :padded="false">
                 @foreach ($accounts as $account)
-                    <div class="flex items-center gap-3 px-5 py-2.5 border-b border-gray-50 last:border-0">
+                    <a href="{{ route('money.accounts.ledger', $account) }}"
+                        aria-label="View transactions for {{ $account->name }}"
+                        class="flex items-center gap-3 px-5 py-2.5 border-b border-gray-50 last:border-0 hover:bg-gray-50/80 transition">
                         <span class="w-7 h-7 rounded-md flex items-center justify-center text-white shrink-0"
                             style="background: {{ $account->displayColor() }}">
                             <i class="fas {{ $account->displayIcon() }} text-[11px]"></i>
@@ -116,7 +118,7 @@
                         <p class="text-sm font-bold {{ (float) $account->current_balance < 0 ? 'text-rose-600' : 'text-gray-900' }} whitespace-nowrap">
                             {{ taka($account->current_balance) }}
                         </p>
-                    </div>
+                    </a>
                 @endforeach
                 @if ($accounts->isEmpty())
                     <x-money.empty icon="fa-wallet" title="No accounts"

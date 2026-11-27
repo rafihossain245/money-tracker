@@ -93,6 +93,26 @@ class LedgerTest extends TestCase
         $this->assertSame(4500.0, (float) $this->bank->fresh()->current_balance);
     }
 
+    public function test_a_transfer_charge_and_vat_are_deducted_only_from_the_source_account(): void
+    {
+        $this->txn(['type' => 'income', 'amount' => 9000, 'account_id' => $this->cash->id]);
+        $transfer = $this->txn([
+            'type' => 'transfer', 'amount' => 4500, 'fee' => 100, 'vat' => 15,
+            'account_id' => $this->cash->id, 'to_account_id' => $this->bank->id,
+        ]);
+
+        $this->assertSame(4385.0, $this->cashBalance());
+        $this->assertSame(4500.0, (float) $this->bank->fresh()->current_balance);
+        $this->assertSame(4615.0, $transfer->totalAmount());
+
+        $day = Carbon::parse('2026-08-16');
+        $summary = app(ReportService::class)->summary($this->user->id, $day, $day->copy()->endOfDay());
+
+        $this->assertSame(100.0, $summary['fees']);
+        $this->assertSame(15.0, $summary['vat']);
+        $this->assertSame(8885.0, app(ReportService::class)->balanceAsOf($this->user->id, $day));
+    }
+
     public function test_lending_moves_money_out_and_records_a_receivable(): void
     {
         $this->txn([

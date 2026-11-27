@@ -38,6 +38,7 @@ class ReportService
                 COALESCE(SUM(CASE WHEN type = 'repay'    THEN amount ELSE 0 END), 0) AS repaid,
                 COALESCE(SUM(CASE WHEN type = 'transfer' THEN amount ELSE 0 END), 0) AS transferred,
                 COALESCE(SUM(fee), 0) AS fees,
+                COALESCE(SUM(vat), 0) AS vat,
                 COUNT(*) AS entries
             ")
             ->first();
@@ -45,6 +46,7 @@ class ReportService
         $income = (float) $row->income;
         $expense = (float) $row->expense;
         $fees = (float) $row->fees;
+        $vat = (float) $row->vat;
 
         return [
             'income' => $income,
@@ -55,9 +57,10 @@ class ReportService
             'repaid' => (float) $row->repaid,
             'transferred' => (float) $row->transferred,
             'fees' => $fees,
+            'vat' => $vat,
             'entries' => (int) $row->entries,
             // What the period actually added to, or took from, the wallet.
-            'net' => round($income - $expense - $fees, 2),
+            'net' => round($income - $expense - $fees - $vat, 2),
         ];
     }
 
@@ -242,7 +245,7 @@ class ReportService
             ->whereNull('t.deleted_at')
             ->where('a.include_in_total', true)
             ->where('t.txn_date', '<=', $date->toDateString())
-            ->selectRaw("COALESCE(SUM((CASE WHEN t.type IN ($moneyIn) THEN t.amount ELSE -t.amount END) - t.fee), 0) AS total")
+            ->selectRaw("COALESCE(SUM((CASE WHEN t.type IN ($moneyIn) THEN t.amount ELSE -t.amount END) - t.fee - t.vat), 0) AS total")
             ->value('total');
 
         $transferredIn = (float) DB::table('mm_transactions as t')

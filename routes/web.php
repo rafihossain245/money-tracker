@@ -48,6 +48,7 @@ Route::middleware('auth')->name('money.')->group(function () {
         ->where('date', '\d{4}-\d{2}-\d{2}')
         ->name('day');
 
+    Route::get('transactions/print', [TransactionController::class, 'print'])->name('transactions.print');
     Route::resource('transactions', TransactionController::class)->except('show');
 
     // Literal segments are declared before their resource so the model

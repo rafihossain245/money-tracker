@@ -8,6 +8,7 @@
     'action',
     'method' => 'POST',
     'returnTo' => null,
+    'returnAccountId' => null,
     'compact' => false,
 ])
 
@@ -37,6 +38,9 @@
     @endif
     @if ($returnTo)
         <input type="hidden" name="return_to" value="{{ $returnTo }}">
+    @endif
+    @if ($returnAccountId)
+        <input type="hidden" name="return_account_id" value="{{ $returnAccountId }}">
     @endif
 
     {{-- Type picker. A grid of tiles rather than a dropdown, because the type
@@ -155,15 +159,27 @@
         </div>
 
         <div>
-            <label class="{{ $labelClass }}">Charge / fee</label>
+            <label class="{{ $labelClass }}">Charge / fee <span class="font-normal text-gray-400">(optional)</span></label>
             <div class="relative">
                 <span class="absolute left-3 top-1/2 -translate-y-1/2 text-gray-400 text-sm">৳</span>
                 <input type="number" step="0.01" min="0" name="fee"
                     value="{{ old('fee', (float) $transaction->fee ?: '') }}"
                     class="{{ $inputClass }} pl-7" placeholder="0">
             </div>
-            <p class="mt-1 text-[11px] text-gray-500">Cash-out or send-money charge. Leaves the same account.</p>
+            <p class="mt-1 text-[11px] text-gray-500">Bank or mobile-banking charge; deducted from this account.</p>
             @error('fee')<p class="mt-1 text-xs text-rose-600">{{ $message }}</p>@enderror
+        </div>
+
+        <div>
+            <label class="{{ $labelClass }}">VAT <span class="font-normal text-gray-400">(optional)</span></label>
+            <div class="relative">
+                <span class="absolute left-3 top-1/2 -translate-y-1/2 text-gray-400 text-sm">৳</span>
+                <input type="number" step="0.01" min="0" name="vat"
+                    value="{{ old('vat', (float) $transaction->vat ?: '') }}"
+                    class="{{ $inputClass }} pl-7" placeholder="0">
+            </div>
+            <p class="mt-1 text-[11px] text-gray-500">Enter the actual VAT charged; deducted separately from this account.</p>
+            @error('vat')<p class="mt-1 text-xs text-rose-600">{{ $message }}</p>@enderror
         </div>
     </div>
 

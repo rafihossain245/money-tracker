@@ -210,7 +210,7 @@
         @include('layout.header', ['title' => $title ?? 'Dashboard'])
 
         <!-- Main Content -->
-        <main class="flex-1 p-6">
+        <main class="flex-1 p-4 sm:p-6">
 
             @yield('main-content')
             

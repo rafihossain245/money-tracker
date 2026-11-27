@@ -97,6 +97,8 @@ class AccountController extends Controller
             'title' => $account->name . ' — Ledger',
             'account' => $account,
             'rows' => $rows,
+            'moneyIn' => round($rows->where('delta', '>', 0)->sum('delta'), 2),
+            'moneyOut' => round(abs($rows->where('delta', '<', 0)->sum('delta')), 2),
         ]);
     }
 

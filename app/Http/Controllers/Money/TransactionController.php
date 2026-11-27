@@ -8,64 +8,58 @@ use App\Models\Money\Account;
 use App\Models\Money\Category;
 use App\Models\Money\Person;
 use App\Models\Money\Transaction;
-use App\Services\Money\ReportService;
+use App\Services\Money\TransactionSearch;
 use Illuminate\Http\Request;
-use Illuminate\Support\Carbon;
 
 class TransactionController extends Controller
 {
-    public function __construct(private ReportService $reports) {}
+    public function __construct(
+        private TransactionSearch $search,
+    ) {}
 
     public function index(Request $request)
     {
-        [$from, $to] = $this->resolveRange($request);
-
-        $query = Transaction::query()
-            ->owned()
-            ->with(['account', 'toAccount', 'category.parent', 'person'])
-            ->between($from->toDateString(), $to->toDateString())
-            ->orderByDesc('txn_date')
-            ->orderByDesc('id');
-
-        if ($request->filled('type')) {
-            $query->where('type', $request->type);
-        }
-
-        if ($request->filled('account_id')) {
-            $query->where(function ($q) use ($request) {
-                $q->where('account_id', $request->account_id)
-                    ->orWhere('to_account_id', $request->account_id);
-            });
-        }
-
-        if ($request->filled('category_id')) {
-            $query->where('category_id', $request->category_id);
-        }
-
-        if ($request->filled('person_id')) {
-            $query->where('person_id', $request->person_id);
-        }
-
-        if ($request->filled('q')) {
-            $term = '%' . $request->q . '%';
-            $query->where(function ($q) use ($term) {
-                $q->where('title', 'like', $term)
-                    ->orWhere('note', 'like', $term)
-                    ->orWhere('reference', 'like', $term);
-            });
-        }
+        $filters = $this->search->validatedFilters($request);
+        [$from, $to] = $this->search->dateRange($filters, auth()->id());
+        $query = $this->search->query(auth()->id(), $filters, $from, $to);
+        $summary = $this->search->summary(clone $query);
 
         return view('money.transactions.index', [
             'title' => 'Transactions',
             'transactions' => $query->paginate(25)->withQueryString(),
-            'summary' => $this->reports->summary(auth()->id(), $from, $to),
+            'summary' => $summary,
             'from' => $from,
             'to' => $to,
+            'period' => $filters['period'],
+            'filters' => $filters,
+            'filterAccounts' => Account::owned()->orderBy('sort_order')->orderBy('name')->get(),
+            'filterCategories' => Category::owned()->with('parent')->orderBy('name')->get(),
+            'filterPeople' => Person::owned()->orderBy('name')->get(),
         ] + $this->pickers());
+    }
+
+    public function print(Request $request)
+    {
+        $filters = $this->search->validatedFilters($request);
+        [$from, $to] = $this->search->dateRange($filters, auth()->id());
+        $query = $this->search->query(auth()->id(), $filters, $from, $to);
+
+        return view('money.transactions.print', [
+            'title' => 'Print Transactions',
+            'transactions' => $query->get(),
+            'summary' => $this->search->summary($query),
+            'from' => $from,
+            'to' => $to,
+            'filters' => $filters,
+        ]);
     }
 
     public function create(Request $request)
     {
+        $returnAccount = $request->filled('return_account_id')
+            ? Account::owned()->active()->findOrFail($request->input('return_account_id'))
+            : null;
+
         return view('money.transactions.create', [
             'title' => 'Add Entry',
             'transaction' => new Transaction([
@@ -74,6 +68,7 @@ class TransactionController extends Controller
                 'account_id' => $request->input('account_id'),
                 'person_id' => $request->input('person_id'),
             ]),
+            'returnAccountId' => $returnAccount?->id,
         ] + $this->pickers());
     }
 
@@ -145,24 +140,6 @@ class TransactionController extends Controller
         ];
     }
 
-    /**
-     * Defaults to the current month when no range is supplied.
-     *
-     * @return array{0: Carbon, 1: Carbon}
-     */
-    private function resolveRange(Request $request): array
-    {
-        $from = $request->filled('from')
-            ? Carbon::parse($request->from)->startOfDay()
-            : now()->startOfMonth();
-
-        $to = $request->filled('to')
-            ? Carbon::parse($request->to)->endOfDay()
-            : now()->endOfMonth();
-
-        return $from->lte($to) ? [$from, $to] : [$to, $from];
-    }
-
     private function storeAttachment(Request $request): ?string
     {
         if (!$request->hasFile('attachment')) {
@@ -196,8 +173,24 @@ class TransactionController extends Controller
     private function redirectAfterWrite(Request $request, Transaction $transaction, string $message)
     {
         if ($request->boolean('save_and_new')) {
+            $params = ['date' => $transaction->txn_date->toDateString()];
+
+            if ($request->filled('return_account_id')) {
+                $account = Account::owned()->active()->findOrFail($request->input('return_account_id'));
+                $params['account_id'] = $account->id;
+                $params['return_account_id'] = $account->id;
+            }
+
             return redirect()
-                ->route('money.transactions.create', ['date' => $transaction->txn_date->toDateString()])
+                ->route('money.transactions.create', $params)
+                ->with('success', $message);
+        }
+
+        if ($request->filled('return_account_id')) {
+            $account = Account::owned()->active()->findOrFail($request->input('return_account_id'));
+
+            return redirect()
+                ->route('money.accounts.ledger', $account)
                 ->with('success', $message);
         }
 

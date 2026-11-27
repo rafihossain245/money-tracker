@@ -51,6 +51,9 @@
         @if ((float) $txn->fee > 0)
             <p class="text-[11px] text-gray-400 whitespace-nowrap">charge {{ taka($txn->fee) }}</p>
         @endif
+        @if ((float) $txn->vat > 0)
+            <p class="text-[11px] text-gray-400 whitespace-nowrap">VAT {{ taka($txn->vat) }}</p>
+        @endif
 
         @if ($showActions)
             <div class="mt-1 flex items-center justify-end gap-1 opacity-0 group-hover:opacity-100 focus-within:opacity-100 transition">

@@ -8,6 +8,7 @@ use App\Models\Money\Person;
 use App\Models\Money\Transaction;
 use App\Models\User;
 use Illuminate\Foundation\Testing\RefreshDatabase;
+use Illuminate\Support\Carbon;
 use PHPUnit\Framework\Attributes\DataProvider;
 use Tests\TestCase;
 
@@ -47,6 +48,7 @@ class MoneyRoutesTest extends TestCase
             'day sheet' => ['/day'],
             'a specific day' => ['/day/2026-08-16'],
             'transactions' => ['/transactions'],
+            'print transactions' => ['/transactions/print'],
             'new entry' => ['/transactions/create'],
             'accounts' => ['/accounts'],
             'people' => ['/people'],
@@ -90,9 +92,168 @@ class MoneyRoutesTest extends TestCase
             'title' => 'transportation',
             'type' => 'expense',
             'user_id' => $this->user->id,
+            'fee' => 0,
+            'vat' => 0,
         ]);
 
         $this->assertSame(-2000.0, (float) $this->account->fresh()->current_balance);
+    }
+
+    public function test_a_negative_vat_amount_is_rejected(): void
+    {
+        $this->actingAs($this->user)->post('/transactions', [
+            'type' => 'expense',
+            'amount' => 200,
+            'vat' => -1,
+            'txn_date' => '2026-08-16',
+            'title' => 'invalid vat',
+            'account_id' => $this->account->id,
+            'category_id' => $this->expenseCategory->id,
+        ])->assertSessionHasErrors('vat');
+
+        $this->assertDatabaseCount('mm_transactions', 0);
+    }
+
+    public function test_transaction_date_presets_and_custom_ranges_filter_results(): void
+    {
+        Carbon::setTestNow('2026-08-14 12:00:00');
+
+        try {
+            foreach ([
+                ['title' => 'today transaction', 'date' => '2026-08-14'],
+                ['title' => 'yesterday transaction', 'date' => '2026-08-13'],
+                ['title' => 'this week transaction', 'date' => '2026-08-11'],
+                ['title' => 'older transaction', 'date' => '2026-08-01'],
+            ] as $entry) {
+                Transaction::create([
+                    'user_id' => $this->user->id,
+                    'type' => 'expense',
+                    'amount' => 100,
+                    'txn_date' => $entry['date'],
+                    'title' => $entry['title'],
+                    'account_id' => $this->account->id,
+                    'category_id' => $this->expenseCategory->id,
+                ]);
+            }
+
+            $this->actingAs($this->user)->get('/transactions?period=today')
+                ->assertOk()->assertSee('today transaction')
+                ->assertDontSee('yesterday transaction');
+
+            $this->get('/transactions?period=yesterday')
+                ->assertOk()->assertSee('yesterday transaction')
+                ->assertDontSee('today transaction')
+                ->assertDontSee('older transaction');
+
+            $this->get('/transactions?period=this_week')
+                ->assertOk()->assertSee('today transaction')
+                ->assertSee('this week transaction')
+                ->assertDontSee('older transaction');
+
+            $this->get('/transactions?period=custom&from=2026-08-11&to=2026-08-13')
+                ->assertOk()->assertSee('yesterday transaction')
+                ->assertSee('this week transaction')
+                ->assertDontSee('today transaction')
+                ->assertDontSee('older transaction');
+        } finally {
+            Carbon::setTestNow();
+        }
+    }
+
+    public function test_transaction_search_combines_all_filters_and_matches_related_fields(): void
+    {
+        $person = Person::create([
+            'user_id' => $this->user->id, 'name' => 'Arif Bhai',
+        ]);
+        $match = Transaction::create([
+            'user_id' => $this->user->id,
+            'type' => 'expense',
+            'amount' => 300,
+            'txn_date' => '2026-08-16',
+            'title' => 'Travel payment',
+            'note' => 'Bus fare',
+            'reference' => 'BUS-123',
+            'account_id' => $this->account->id,
+            'category_id' => $this->expenseCategory->id,
+            'person_id' => $person->id,
+        ]);
+        Transaction::create([
+            'user_id' => $this->user->id,
+            'type' => 'expense',
+            'amount' => 300,
+            'txn_date' => '2026-08-16',
+            'title' => 'Different account payment',
+            'account_id' => Account::create([
+                'user_id' => $this->user->id, 'name' => 'DBBL', 'type' => 'bank',
+            ])->id,
+            'category_id' => $this->expenseCategory->id,
+            'person_id' => $person->id,
+        ]);
+
+        $filters = [
+            'period' => 'custom',
+            'from' => '2026-08-16',
+            'to' => '2026-08-16',
+            'type' => 'expense',
+            'account_id' => $this->account->id,
+            'category_id' => $this->expenseCategory->id,
+            'person_id' => $person->id,
+            'q' => 'Arif',
+        ];
+
+        $this->actingAs($this->user)
+            ->get(route('money.transactions.index', $filters))
+            ->assertOk()
+            ->assertSee($match->title)
+            ->assertDontSee('Different account payment');
+    }
+
+    public function test_print_view_contains_every_matching_transaction_not_only_the_current_page(): void
+    {
+        foreach (range(1, 26) as $number) {
+            Transaction::create([
+                'user_id' => $this->user->id,
+                'type' => 'expense',
+                'amount' => 100,
+                'txn_date' => '2026-08-16',
+                'title' => 'Print row ' . $number,
+                'account_id' => $this->account->id,
+                'category_id' => $this->expenseCategory->id,
+            ]);
+        }
+
+        $this->actingAs($this->user)
+            ->get('/transactions/print?period=custom&from=2026-08-16&to=2026-08-16')
+            ->assertOk()
+            ->assertSee('Print row 1')
+            ->assertSee('Print row 26')
+            ->assertSee('26 entries');
+    }
+
+    public function test_a_transfer_can_record_optional_charge_and_vat(): void
+    {
+        $destination = Account::create([
+            'user_id' => $this->user->id, 'name' => 'Bank', 'type' => 'bank', 'opening_balance' => 0,
+        ]);
+
+        $this->actingAs($this->user)->post('/transactions', [
+            'type' => 'transfer',
+            'amount' => 500,
+            'fee' => 12,
+            'vat' => 1.80,
+            'txn_date' => '2026-08-16',
+            'title' => 'bank transfer',
+            'account_id' => $this->account->id,
+            'to_account_id' => $destination->id,
+        ])->assertRedirect();
+
+        $this->assertDatabaseHas('mm_transactions', [
+            'title' => 'bank transfer',
+            'fee' => 12,
+            'vat' => 1.80,
+        ]);
+        $this->assertSame(-513.8, (float) $this->account->fresh()->current_balance);
+        $this->assertSame(500.0, (float) $destination->fresh()->current_balance);
     }
 
     public function test_a_transfer_needs_a_destination(): void
@@ -206,6 +367,67 @@ class MoneyRoutesTest extends TestCase
         $this->actingAs($this->user)->delete("/accounts/{$spare->id}")->assertRedirect();
 
         $this->assertSoftDeleted('mm_accounts', ['id' => $spare->id]);
+    }
+
+    public function test_an_account_ledger_shows_only_transactions_that_touch_that_account(): void
+    {
+        $bank = Account::create([
+            'user_id' => $this->user->id, 'name' => 'DBBL', 'type' => 'bank', 'opening_balance' => 250,
+        ]);
+        $other = Account::create([
+            'user_id' => $this->user->id, 'name' => 'Other', 'type' => 'cash', 'opening_balance' => 0,
+        ]);
+
+        Transaction::create([
+            'user_id' => $this->user->id, 'type' => 'transfer', 'amount' => 500, 'fee' => 20,
+            'txn_date' => '2026-08-16', 'title' => 'cash to bank',
+            'account_id' => $this->account->id, 'to_account_id' => $bank->id,
+        ]);
+        Transaction::create([
+            'user_id' => $this->user->id, 'type' => 'expense', 'amount' => 100,
+            'txn_date' => '2026-08-17', 'title' => 'bank purchase',
+            'account_id' => $bank->id, 'category_id' => $this->expenseCategory->id,
+        ]);
+        Transaction::create([
+            'user_id' => $this->user->id, 'type' => 'expense', 'amount' => 50,
+            'txn_date' => '2026-08-17', 'title' => 'other purchase',
+            'account_id' => $other->id, 'category_id' => $this->expenseCategory->id,
+        ]);
+
+        $this->actingAs($this->user)->get("/accounts/{$bank->id}/ledger")
+            ->assertOk()
+            ->assertSee('cash to bank')
+            ->assertSee('bank purchase')
+            ->assertDontSee('other purchase')
+            ->assertSee('Money in')
+            ->assertSee('Money out')
+            ->assertSee('Add entry');
+    }
+
+    public function test_an_entry_started_from_an_account_returns_to_its_ledger(): void
+    {
+        $this->actingAs($this->user)
+            ->get(route('money.transactions.create', [
+                'account_id' => $this->account->id,
+                'return_account_id' => $this->account->id,
+            ]))
+            ->assertOk()
+            ->assertSee('name="return_account_id" value="' . $this->account->id . '"', false);
+
+        $this->actingAs($this->user)->post('/transactions', [
+            'type' => 'expense',
+            'amount' => 200,
+            'txn_date' => '2026-08-16',
+            'title' => 'account ledger entry',
+            'account_id' => $this->account->id,
+            'category_id' => $this->expenseCategory->id,
+            'return_account_id' => $this->account->id,
+        ])->assertRedirect(route('money.accounts.ledger', $this->account));
+
+        $this->assertDatabaseHas('mm_transactions', [
+            'title' => 'account ledger entry',
+            'account_id' => $this->account->id,
+        ]);
     }
 
     public function test_a_person_ledger_shows_only_that_persons_entries(): void
@@ -369,13 +591,23 @@ class MoneyRoutesTest extends TestCase
         Transaction::create([
             'user_id' => $this->user->id, 'type' => 'expense', 'amount' => 2000,
             'txn_date' => '2026-08-16', 'title' => 'transportation',
+            'reference' => 'BUS-123',
+            'account_id' => $this->account->id, 'category_id' => $this->expenseCategory->id,
+        ]);
+        Transaction::create([
+            'user_id' => $this->user->id, 'type' => 'expense', 'amount' => 500,
+            'txn_date' => '2026-08-16', 'title' => 'groceries',
             'account_id' => $this->account->id, 'category_id' => $this->expenseCategory->id,
         ]);
 
         $response = $this->actingAs($this->user)
-            ->get('/reports/export?from=2026-08-16&to=2026-08-16')
+            ->get('/reports/export?period=custom&from=2026-08-16&to=2026-08-16&q=BUS-123')
             ->assertOk();
 
-        $this->assertStringContainsString('transportation', $response->streamedContent());
+        $content = $response->streamedContent();
+
+        $this->assertStringContainsString('transportation', $content);
+        $this->assertStringNotContainsString('groceries', $content);
+        $this->assertStringContainsString('Fee,VAT,Note', $content);
     }
 }

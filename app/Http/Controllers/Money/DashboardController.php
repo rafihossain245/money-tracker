@@ -19,13 +19,16 @@ class DashboardController extends Controller
         $userId = auth()->id();
         $monthStart = now()->startOfMonth();
         $monthEnd = now()->endOfMonth();
+        $today = now()->startOfDay();
 
         $summary = $this->reports->summary($userId, $monthStart, $monthEnd);
+        $todaySummary = $this->reports->summary($userId, $today, $today->copy()->endOfDay());
         $lending = $this->reports->lendingTotals($userId);
 
         return view('money.dashboard', [
             'title' => 'Money Dashboard',
             'summary' => $summary,
+            'todaySummary' => $todaySummary,
             'lending' => $lending,
             'available' => $this->reports->availableBalance($userId),
             'total' => $this->reports->totalBalance($userId),
