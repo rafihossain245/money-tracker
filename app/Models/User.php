@@ -11,6 +11,7 @@ use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\SoftDeletes;
 use Illuminate\Foundation\Auth\User as Authenticatable;
 use Illuminate\Notifications\Notifiable;
+use Illuminate\Support\Carbon;
 use Illuminate\Support\Str;
 use Spatie\Permission\Traits\HasRoles;
 
@@ -63,6 +64,9 @@ class User extends Authenticatable
     {
         return [
             'email_verified_at' => 'datetime',
+            'trial_ends_at' => 'datetime',
+            'subscription_ends_at' => 'datetime',
+            'is_super_admin' => 'boolean',
             'password' => 'hashed',
         ];
     }
@@ -73,22 +77,46 @@ class User extends Authenticatable
 
         static::creating(function ($user) {
             if (empty($user->username) && ! empty($user->name)) {
-                $user->username = static::generateUniqueUsername($user->name);
+                $user->username = static::generateUniqueUsername($user->name, (string) $user->email);
+            }
+
+            // Everyone new starts on the free trial. The dates are not fillable,
+            // so no form can grant itself more.
+            if (! $user->is_super_admin && ! $user->trial_ends_at && ! $user->subscription_ends_at) {
+                $user->trial_ends_at = now()->addDays((int) config('billing.trial_days', 14))->endOfDay();
             }
         });
     }
 
-    protected static function generateUniqueUsername($name)
+    protected static function generateUniqueUsername($name, string $email = '')
     {
-        $base = Str::slug($name);
+        // A name with no Latin letters can slug to nothing.
+        $base = Str::slug($name) ?: (Str::slug(Str::before($email, '@')) ?: 'user');
         $username = $base;
         $counter = 1;
 
-        while (static::where('username', $username)->exists()) {
+        while (static::withTrashed()->where('username', $username)->exists()) {
             $username = $base.'-'.$counter++;
         }
 
         return $username;
+    }
+
+    /** When the trial or paid time runs out; null means it never does. */
+    public function accessEndsAt(): ?Carbon
+    {
+        if ($this->is_super_admin) {
+            return null;
+        }
+
+        return collect([$this->trial_ends_at, $this->subscription_ends_at])->filter()->max();
+    }
+
+    public function canWrite(): bool
+    {
+        $ends = $this->accessEndsAt();
+
+        return $ends === null || $ends->isFuture();
     }
 
     /** Everything this person has recorded in the money ledger. */

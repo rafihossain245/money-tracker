@@ -1,6 +1,10 @@
 <?php
 
+use App\Http\Controllers\AdminController;
 use App\Http\Controllers\Auth\LoginController;
+use App\Http\Controllers\Auth\PasswordResetController;
+use App\Http\Controllers\Auth\RegisterController;
+use App\Http\Controllers\BillingController;
 use App\Http\Controllers\Money\AccountController;
 use App\Http\Controllers\Money\BudgetController;
 use App\Http\Controllers\Money\CategoryController;
@@ -38,6 +42,14 @@ Route::middleware('guest')->group(function () {
     Route::get('/admin/login', [LoginController::class, 'showLoginForm'])->name('admin.login');
     Route::post('/login', [LoginController::class, 'login'])->name('login.attempt');
     Route::post('/admin/login', [LoginController::class, 'login']);
+
+    Route::get('register', [RegisterController::class, 'create'])->name('register');
+    Route::post('register', [RegisterController::class, 'store']);
+
+    Route::get('forgot-password', [PasswordResetController::class, 'request'])->name('password.request');
+    Route::post('forgot-password', [PasswordResetController::class, 'email'])->middleware('throttle:5,1')->name('password.email');
+    Route::get('reset-password/{token}', [PasswordResetController::class, 'reset'])->name('password.reset');
+    Route::post('reset-password', [PasswordResetController::class, 'update'])->middleware('throttle:5,1')->name('password.update');
 });
 
 // Public: a phone reads these before anyone has signed in.
@@ -48,8 +60,8 @@ Route::get('app-icon/{size}', [PwaController::class, 'icon'])->whereIn('size', [
 
 Route::post('/logout', [LoginController::class, 'logout'])->name('logout');
 
-Route::middleware('auth')->name('money.')->group(function () {
-    Route::post('change-password', [LoginController::class, 'updatePassword'])->name('change.password');
+Route::middleware(['auth', 'account'])->name('money.')->group(function () {
+    Route::post('change-password', [LoginController::class, 'updatePassword'])->name('change.password')->withoutMiddleware('account')->middleware('account:read');
 
     Route::get('/dashboard', [DashboardController::class, 'index'])->name('dashboard');
 
@@ -64,7 +76,7 @@ Route::middleware('auth')->name('money.')->group(function () {
     Route::resource('recurring', RecurringController::class)->only(['index', 'store', 'update', 'destroy']);
 
     Route::get('profile', [ProfileController::class, 'edit'])->name('profile.edit');
-    Route::put('profile', [ProfileController::class, 'update'])->name('profile.update');
+    Route::put('profile', [ProfileController::class, 'update'])->name('profile.update')->withoutMiddleware('account')->middleware('account:read');
     Route::get('transactions/{transaction}/attachment', [TransactionController::class, 'attachment'])->name('transactions.attachment');
 
     // Printable papers.
@@ -97,4 +109,19 @@ Route::middleware('auth')->name('money.')->group(function () {
 
     Route::get('reports/monthly', [ReportController::class, 'monthly'])->name('reports.monthly');
     Route::get('reports/export', [ReportController::class, 'export'])->name('reports.export');
+});
+
+// Paying must work after access has ended, so this sits outside the write gate.
+Route::middleware(['auth', 'account:read'])->group(function () {
+    Route::get('billing', [BillingController::class, 'index'])->name('billing.index');
+    Route::post('billing', [BillingController::class, 'store'])->middleware('throttle:10,1')->name('billing.store');
+    Route::get('billing/payments/{payment}/screenshot', [BillingController::class, 'screenshot'])->name('billing.screenshot');
+});
+
+Route::middleware(['auth', 'account:read', 'super-admin'])->prefix('manage')->name('admin.')->group(function () {
+    Route::get('payments', [AdminController::class, 'payments'])->name('payments');
+    Route::post('payments/{payment}/approve', [AdminController::class, 'approve'])->name('payments.approve');
+    Route::post('payments/{payment}/reject', [AdminController::class, 'reject'])->name('payments.reject');
+    Route::get('users', [AdminController::class, 'users'])->name('users');
+    Route::post('users/{user}/toggle', [AdminController::class, 'toggle'])->name('users.toggle');
 });

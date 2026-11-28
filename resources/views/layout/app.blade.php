@@ -136,6 +136,7 @@
         <!-- Main Content -->
         <main class="flex-1 p-4 pb-8 sm:p-6">
 
+            @include('layout.access-banner')
             @yield('main-content')
             
         </main>

@@ -18,6 +18,18 @@
             ['route' => 'money.reports.monthly', 'active' => 'money.reports.*', 'icon' => 'fa-chart-column', 'label' => 'Reports'],
         ],
     ];
+
+    if (auth()->user()->is_super_admin) {
+        $pending = \App\Models\SubscriptionPayment::where('status', 'pending')->count();
+        $sections['Admin'] = [
+            ['route' => 'admin.payments', 'active' => 'admin.payments*', 'icon' => 'fa-receipt', 'label' => 'Payments', 'badge' => $pending],
+            ['route' => 'admin.users', 'active' => 'admin.users*', 'icon' => 'fa-users-gear', 'label' => 'Users'],
+        ];
+    } else {
+        $sections['Account'] = [
+            ['route' => 'billing.index', 'active' => 'billing.*', 'icon' => 'fa-credit-card', 'label' => 'Subscription'],
+        ];
+    }
 @endphp
 
 <aside id="sidebar"
@@ -45,6 +57,9 @@
                     class="sidebar-item flex items-center px-3 py-2 cursor-pointer {{ request()->routeIs($item['active']) ? 'active' : '' }}">
                     <i class="fas {{ $item['icon'] }} w-6 text-center mr-2"></i>
                     <span>{{ $item['label'] }}</span>
+                    @if (! empty($item['badge']))
+                        <span class="ml-auto rounded-full bg-orange-700 px-2 py-0.5 text-xs font-bold text-white">{{ $item['badge'] }}</span>
+                    @endif
                 </a>
             @endforeach
         @endforeach
