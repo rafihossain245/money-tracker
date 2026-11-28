@@ -7,6 +7,7 @@ use App\Models\Money\Category;
 use App\Models\Money\Person;
 use App\Models\Money\Transaction;
 use App\Models\User;
+use App\Services\Money\ReportService;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Carbon;
 use PHPUnit\Framework\Attributes\DataProvider;
@@ -21,7 +22,9 @@ class MoneyRoutesTest extends TestCase
     use RefreshDatabase;
 
     private User $user;
+
     private Account $account;
+
     private Category $expenseCategory;
 
     protected function setUp(): void
@@ -216,7 +219,7 @@ class MoneyRoutesTest extends TestCase
                 'type' => 'expense',
                 'amount' => 100,
                 'txn_date' => '2026-08-16',
-                'title' => 'Print row ' . $number,
+                'title' => 'Print row '.$number,
                 'account_id' => $this->account->id,
                 'category_id' => $this->expenseCategory->id,
             ]);
@@ -412,7 +415,7 @@ class MoneyRoutesTest extends TestCase
                 'return_account_id' => $this->account->id,
             ]))
             ->assertOk()
-            ->assertSee('name="return_account_id" value="' . $this->account->id . '"', false);
+            ->assertSee('name="return_account_id" value="'.$this->account->id.'"', false);
 
         $this->actingAs($this->user)->post('/transactions', [
             'type' => 'expense',
@@ -517,7 +520,7 @@ class MoneyRoutesTest extends TestCase
         $this->assertSame(-8500.0, (float) $person->opening_balance);
         $this->assertSame(-8500.0, $person->balance());
 
-        $totals = app(\App\Services\Money\ReportService::class)->lendingTotals($this->user->id);
+        $totals = app(ReportService::class)->lendingTotals($this->user->id);
         $this->assertSame(8500.0, $totals['payable']);
         $this->assertSame(0.0, $totals['receivable']);
     }
@@ -559,7 +562,7 @@ class MoneyRoutesTest extends TestCase
             'note' => 'house advance', 'is_active' => true,
         ]);
 
-        $row = app(\App\Services\Money\ReportService::class)
+        $row = app(ReportService::class)
             ->peopleBalances($this->user->id)
             ->firstOrFail();
 

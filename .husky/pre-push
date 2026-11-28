@@ -1,0 +1,25 @@
+#!/bin/sh
+# The same checks CI runs (.github/workflows/ci.yml), before anything leaves
+# this machine. A push to main deploys, so a failure here stops the push.
+# Bypass only with `git push --no-verify`, and only when you have a reason.
+set -e
+
+# A cached config ignores phpunit.xml, and the tests would wipe the real database.
+if [ -f bootstrap/cache/config.php ]; then
+    echo "pre-push: config is cached. Run: php artisan config:clear"
+    exit 1
+fi
+
+echo "pre-push: formatting (Pint)"
+php vendor/bin/pint --test || { echo "Fix with: composer format"; exit 1; }
+
+echo "pre-push: static analysis (Larastan)"
+php vendor/bin/phpstan analyse --no-progress --memory-limit=1G
+
+echo "pre-push: front-end build"
+npm run build --silent
+
+echo "pre-push: tests (needs MySQL running, database moneytracker_testing)"
+php artisan test
+
+echo "pre-push: ok"

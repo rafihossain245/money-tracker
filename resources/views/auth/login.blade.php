@@ -3,111 +3,40 @@
 <head>
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
-    <title>Admin Login</title>
-    <style>
-        * {
-            margin: 0;
-            padding: 0;
-            box-sizing: border-box;
-            font-family: Arial, Helvetica, sans-serif;
-        }
-
-        body {
-            min-height: 100vh;
-            display: flex;
-            align-items: center;
-            justify-content: center;
-            background-color: #f4f5f7;
-        }
-
-        .admin-login-card {
-            width: 100%;
-            max-width: 380px;
-            background: #fff;
-            border-radius: 8px;
-            box-shadow: 0 2px 12px rgba(0, 0, 0, 0.08);
-            padding: 32px;
-        }
-
-        .admin-login-card h1 {
-            font-size: 22px;
-            text-align: center;
-            margin-bottom: 24px;
-            color: #222;
-        }
-
-        .form-group {
-            margin-bottom: 16px;
-        }
-
-        .form-group label {
-            display: block;
-            margin-bottom: 6px;
-            font-size: 14px;
-            color: #444;
-        }
-
-        .form-group input {
-            width: 100%;
-            padding: 10px 12px;
-            border: 1px solid #d0d5dd;
-            border-radius: 6px;
-            font-size: 14px;
-        }
-
-        .form-group input:focus {
-            outline: none;
-            border-color: #4a6cf7;
-        }
-
-        .alert-danger {
-            background: #fdecea;
-            color: #b42318;
-            border: 1px solid #f5c2c0;
-            border-radius: 6px;
-            padding: 10px 12px;
-            margin-bottom: 16px;
-            font-size: 13px;
-        }
-
-        .btn-submit {
-            width: 100%;
-            padding: 11px;
-            border: none;
-            border-radius: 6px;
-            background-color: #4a6cf7;
-            color: #fff;
-            font-size: 15px;
-            cursor: pointer;
-        }
-
-        .btn-submit:hover {
-            background-color: #3a5ce0;
-        }
-    </style>
+    @include('layout.pwa')
+    <title>Sign in — {{ config('app.name') }}</title>
+    @if (file_exists(public_path('build/manifest.json')) || file_exists(public_path('hot')))
+        @vite(['resources/css/app.css'])
+    @endif
 </head>
-<body>
-    <div class="admin-login-card">
-        <h1>Admin Login</h1>
+<body class="flex min-h-screen items-center justify-center bg-gray-100 p-4 font-sans">
+    <main class="w-full max-w-sm rounded-xl bg-white p-8 shadow-md">
+        <h1 class="mb-6 text-center text-2xl font-bold text-emerald-950">{{ config('app.name') }}</h1>
 
         @if ($errors->any())
-            <div class="alert-danger">
+            <div role="alert" class="mb-4 rounded-lg border border-rose-200 bg-rose-50 px-3 py-2 text-sm text-rose-700">
                 {{ $errors->first() }}
             </div>
         @endif
 
-        <form action="{{ route('admin.login') }}" method="post">
+        <form action="{{ route('admin.login') }}" method="post" class="space-y-4">
             @csrf
-            <div class="form-group">
-                <label for="email">Username</label>
-                <input type="email" name="email" id="email" value="{{ old('email') }}" required autofocus>
+            <div>
+                <label for="email" class="mb-1 block text-sm text-gray-700">Email</label>
+                <input type="email" name="email" id="email" value="{{ old('email') }}" required autofocus autocomplete="username"
+                    class="w-full rounded-lg border border-gray-300 px-3 py-2.5 text-sm focus:border-emerald-600 focus:outline-none focus:ring-2 focus:ring-emerald-200">
             </div>
-            <div class="form-group">
-                <label for="password">Password</label>
-                <input type="password" name="password" id="password" required>
+            <div>
+                <label for="password" class="mb-1 block text-sm text-gray-700">Password</label>
+                <input type="password" name="password" id="password" required autocomplete="current-password"
+                    class="w-full rounded-lg border border-gray-300 px-3 py-2.5 text-sm focus:border-emerald-600 focus:outline-none focus:ring-2 focus:ring-emerald-200">
             </div>
-            <button type="submit" class="btn-submit">Login</button>
+            <label class="flex items-center gap-2 text-sm text-gray-700">
+                <input type="checkbox" name="remember" value="1" class="h-4 w-4 accent-emerald-800">
+                Keep me signed in
+            </label>
+            <button type="submit" class="w-full rounded-lg bg-emerald-900 py-2.5 text-sm font-semibold text-white hover:bg-emerald-800">Sign in</button>
         </form>
-    </div>
+    </main>
 </body>
 </html>

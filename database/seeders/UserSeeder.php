@@ -19,7 +19,7 @@ class UserSeeder extends Seeder
                 'is_super_admin' => true,
             ]
         );
-        
+
         User::updateOrCreate(
             ['email' => 'admin@gmail.com'],
             [
@@ -28,6 +28,6 @@ class UserSeeder extends Seeder
                 'password' => Hash::make('12345678'),
                 'is_super_admin' => false,
             ]
-        );        
+        );
     }
 }

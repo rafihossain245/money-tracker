@@ -15,13 +15,13 @@ use Illuminate\Database\Eloquent\SoftDeletes;
  */
 class Transaction extends Model
 {
-    use SoftDeletes, BelongsToOwner;
+    use BelongsToOwner, SoftDeletes;
 
     protected $table = 'mm_transactions';
 
     protected $fillable = [
         'user_id', 'type', 'amount', 'fee', 'vat', 'account_id', 'to_account_id',
-        'category_id', 'person_id', 'txn_date', 'title', 'note', 'reference', 'attachment',
+        'category_id', 'person_id', 'txn_date', 'due_date', 'title', 'note', 'reference', 'attachment',
     ];
 
     protected $casts = [
@@ -29,6 +29,7 @@ class Transaction extends Model
         'fee' => 'decimal:2',
         'vat' => 'decimal:2',
         'txn_date' => 'date',
+        'due_date' => 'date',
     ];
 
     public const TYPES = [

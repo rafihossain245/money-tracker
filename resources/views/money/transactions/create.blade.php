@@ -8,7 +8,7 @@
     <div class="max-w-3xl">
         <div class="flex items-center gap-3 mb-5">
             <a href="{{ url()->previous() }}"
-                class="w-9 h-9 rounded-lg border border-gray-300 bg-white text-gray-600 hover:bg-gray-50 flex items-center justify-center">
+                class="w-9 h-9 rounded-lg border border-gray-300 bg-white text-gray-600 hover:bg-gray-50 flex items-center justify-center" aria-label="Back">
                 <i class="fas fa-arrow-left text-xs"></i>
             </a>
             <div>

@@ -25,7 +25,7 @@
                 <h1 class="text-xl font-bold text-gray-900">{{ $day->format('d F Y') }}</h1>
                 <p class="text-sm text-gray-500">
                     {{ $day->format('l') }}
-                    @if ($isToday) · <span class="text-emerald-600 font-semibold">Today</span> @endif
+                    @if ($isToday) · <span class="text-emerald-700 font-semibold">Today</span> @endif
                 </p>
             </div>
 
@@ -36,9 +36,14 @@
 
         <div class="flex flex-wrap items-center gap-2">
             {{-- Jumping to a date is a plain GET, so the picker just navigates. --}}
-            <input type="date" value="{{ $day->toDateString() }}"
+            <input type="date" value="{{ $day->toDateString() }}" aria-label="Jump to date"
                 onchange="if (this.value) window.location = '{{ url('day') }}/' + this.value"
                 class="rounded-lg border border-gray-300 px-3 py-2 text-sm focus:border-emerald-500 focus:ring-2 focus:ring-emerald-100 focus:outline-none">
+
+            <a href="{{ route('money.day.print', ['date' => $day->toDateString()]) }}" target="_blank" rel="noopener"
+                class="inline-flex items-center gap-2 px-3.5 py-2 rounded-lg border border-gray-300 bg-white text-sm font-semibold text-gray-700 hover:bg-gray-50">
+                <i class="fas fa-print"></i>Print
+            </a>
 
             @unless ($isToday)
                 <a href="{{ route('money.day') }}"
@@ -51,7 +56,7 @@
     <div class="grid grid-cols-2 xl:grid-cols-4 gap-4 mb-4">
         <x-money.stat label="Money in" :value="taka($dayIn)" icon="fa-arrow-down" tone="emerald" />
         <x-money.stat label="Money out" :value="taka($dayOut)" icon="fa-arrow-up" tone="rose"
-            :sub="$summary['fees'] + $summary['vat'] > 0 ? 'includes ' . taka($summary['fees']) . ' charges and VAT' : null" />
+            :sub="$summary['fees'] + $summary['vat'] > 0 ? 'includes ' . taka($summary['fees'] + $summary['vat']) . ' charges and VAT' : null" />
         <x-money.stat label="Day net" :value="taka($dayIn - $dayOut)" icon="fa-scale-balanced"
             :tone="$dayIn - $dayOut >= 0 ? 'emerald' : 'rose'" />
         <x-money.stat label="Balance after this day" :value="taka($closingBalance)" icon="fa-wallet" tone="slate"
@@ -65,7 +70,7 @@
                 :subtitle="$entries->count() . ' ' . \Illuminate\Support\Str::plural('entry', $entries->count())" :padded="false">
                 <x-slot:action>
                     <a href="{{ route('money.transactions.create', ['date' => $day->toDateString()]) }}"
-                        class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-emerald-600 text-white text-xs font-semibold hover:bg-emerald-700">
+                        class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-emerald-700 text-white text-xs font-semibold hover:bg-emerald-800">
                         <i class="fas fa-plus"></i>Add
                     </a>
                 </x-slot:action>

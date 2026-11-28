@@ -80,7 +80,7 @@ class PersonController extends Controller
         })->reverse()->values();
 
         return view('money.people.ledger', [
-            'title' => $person->name . ' — Ledger',
+            'title' => $person->name.' — Ledger',
             'person' => $person,
             'rows' => $rows,
             'balance' => round($running, 2),

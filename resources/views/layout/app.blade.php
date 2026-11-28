@@ -6,6 +6,7 @@
     <meta name="csrf-token" content="{{ csrf_token() }}">
     <link rel="shortcut icon" href="{{ asset('favicon.ico') }}" type="image/x-icon">
     @yield('meta-information')
+    @include('layout.pwa')
     <!-- Tailwind CSS CDN -->
     @if (file_exists(public_path('build/manifest.json')) || file_exists(public_path('hot')))
         @vite(['resources/css/app.css', 'resources/js/app.js'])
@@ -18,7 +19,7 @@
     @yield('import-script')
     <!-- Font Awesome for Icons -->
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css" />
-    <script src="//unpkg.com/alpinejs" defer></script>    
+    <script src="https://unpkg.com/alpinejs@3.17.5/dist/cdn.min.js" defer></script>    
     <!-- Custom Style -->
     <style>
         /* Alpine hides these until it boots, so type-dependent form fields do
@@ -42,7 +43,7 @@
             font-size: 11px;
             letter-spacing: .08em;
             text-transform: uppercase;
-            color: #9ca3af;
+            color: #6b7280;
             font-weight: 700;
             padding: 0 12px;
             margin: 18px 0 6px;
@@ -72,7 +73,7 @@
         }
 
         .sidebar-item i {
-            color: #9ca3af;
+            color: #6b7280;
         }
 
         .sidebar-badge {
@@ -113,90 +114,13 @@
             box-shadow: 0 10px 15px -3px rgba(0, 0, 0, 0.1), 0 4px 6px -2px rgba(0, 0, 0, 0.05);
         }
 
-        /* Pagination.
-           AppServiceProvider calls Paginator::useBootstrapFive(), so every ->links()
-           emits Bootstrap 5 markup. The storefront loads bootstrap.min.css and renders
-           it fine, but the admin never loads Bootstrap — so the responsive wrappers
-           never collapsed and both the mobile ("Previous/Next") and desktop (numbered)
-           blocks rendered at once, stacked as bare bullet lists. These rules cover only
-           the utilities that template actually uses. */
-        .pagination {
-            display: flex;
-            list-style: none;
-            margin: 0;
-            padding: 0;
-            gap: 4px;
-            flex-wrap: wrap;
-        }
-
-        .pagination .page-item .page-link {
-            display: block;
-            min-width: 34px;
-            padding: 6px 11px;
-            text-align: center;
-            font-size: .85rem;
-            line-height: 1.35;
-            color: #374151;
-            background: #fff;
-            border: 1px solid #e5e7eb;
-            border-radius: 7px;
-            text-decoration: none;
-            transition: background .12s, border-color .12s, color .12s;
-        }
-
-        .pagination .page-item .page-link:hover {
-            background: #f3f4f6;
-            border-color: #d1d5db;
-            color: #111827;
-        }
-
-        .pagination .page-item.active .page-link {
-            background: #2563eb;
-            border-color: #2563eb;
-            color: #fff;
-            font-weight: 600;
-        }
-
-        .pagination .page-item.disabled .page-link {
-            color: #b6bcc6;
-            background: #fafafa;
-            border-color: #f1f2f4;
-            cursor: default;
-        }
-
-        /* Bootstrap display/flex utilities the paginator relies on. No other admin
-           view uses these class names, so defining them here is self-contained. */
-        .d-flex { display: flex; }
-        .d-none { display: none; }
-        .flex-fill { flex: 1 1 auto; }
-        .justify-content-between { justify-content: space-between; }
-        .justify-items-center { justify-items: center; }
-        .pagination + .pagination { margin-top: 0; }
-
-        @media (min-width: 576px) {
-            .d-sm-none { display: none; }
-            .d-sm-flex { display: flex; }
-            .flex-sm-fill { flex: 1 1 auto; }
-            .align-items-sm-center { align-items: center; }
-            .justify-content-sm-between { justify-content: space-between; }
-        }
-
-        /* The "Showing 1 to 20 of 31 results" line. Scoped to the paginator's <nav>
-           because invoices/show and orders/show also use .text-muted.small. */
-        nav .small.text-muted {
-            font-size: .82rem;
-            color: #6b7280;
-            margin: 0;
-        }
-
-        nav .fw-semibold { font-weight: 600; color: #374151; }
     </style>
     @include('change-password-css')
 </head>
 <body class="bg-gray-50">
 
     <!-- Mobile Menu Button -->
-    <button id="mobileMenuButton" class="md:hidden fixed top-4 left-4 z-30 bg-blue-600 text-white p-2 rounded-lg shadow-lg">
+    <button id="mobileMenuButton" aria-label="Open menu" class="md:hidden fixed top-4 left-4 z-30 bg-emerald-700 text-white p-2 rounded-lg shadow-lg">
         <i class="fas fa-bars"></i>
     </button>
 
@@ -210,39 +134,18 @@
         @include('layout.header', ['title' => $title ?? 'Dashboard'])
 
         <!-- Main Content -->
-        <main class="flex-1 p-4 sm:p-6">
+        <main class="flex-1 p-4 pb-8 sm:p-6">
 
             @yield('main-content')
             
         </main>
 
-        <!-- Admin Footer -->
-        <footer class="admin-footer py-3 mx-4 mt-4" style="background: #f8fafc; border-top: 1px solid #e2e8f0;">
-            <div class="container mx-auto">
-                <div class="flex flex-col md:flex-row justify-between items-center space-y-2 md:space-y-0">
-                    <div class="flex items-center space-x-6">
-                        <span class="text-gray-500 text-sm">
-                            &copy; {{ date('Y') }} {{ config('app.name') }}. All rights reserved.
-                        </span>
-                        <span class="hidden md:block text-gray-400 text-xs">|</span>
-                        <span class="text-gray-400 text-xs">
-                            Last Active On: Today, {{ date('h:i A') }}
-                        </span>
-                    </div>
-                    <div class="flex items-center space-x-4">
-                        <span class="text-gray-400 text-xs">
-                            v1.0.0
-                        </span>
-                        <span class="text-gray-400 text-xs">|</span>
-                        <span class="text-gray-400 text-xs">
-                            <i class="fas fa-circle text-green-500 mr-1"></i> System Online
-                        </span>
-                    </div>
-                </div>
-            </div>
+        <footer class="mx-4 mt-4 mb-24 border-t border-gray-200 py-4 text-center text-sm text-gray-500 md:mb-0">
+            &copy; {{ date('Y') }} {{ config('app.name') }}
         </footer>
         
     </div>
+    @include('layout.bottom-nav')
     @include('change-password')
 
     <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
@@ -318,12 +221,13 @@
     @if (session('success'))
         <script>
             Swal.fire({
+                toast: true,
+                position: 'top-end',
                 icon: 'success',
-                title: 'Success',
-                text: "{{ session('success') }}",
-                showConfirmButton: true,
-                confirmButtonColor: '#3085d6',
-                timer: 4000
+                title: @js(session('success')),
+                showConfirmButton: false,
+                timer: 3000,
+                timerProgressBar: true
             });
         </script>
     @endif
@@ -333,7 +237,7 @@
             Swal.fire({
                 icon: 'error',
                 title: 'Error',
-                text: "{{ session('error') }}",
+                text: @js(session('error')),
                 showConfirmButton: true,
                 confirmButtonColor: '#d33',
                 timer: 4000
@@ -346,7 +250,7 @@
             Swal.fire({
                 icon: 'info',
                 title: 'Information',
-                text: "{{ session('info') }}",
+                text: @js(session('info')),
                 showConfirmButton: true,
                 confirmButtonColor: '#3085d6',
                 timer: 4000
@@ -359,7 +263,7 @@
             Swal.fire({
                 icon: 'warning',
                 title: 'Warning',
-                text: "{{ session('warning') }}",
+                text: @js(session('warning')),
                 showConfirmButton: true,
                 confirmButtonColor: '#f6c23e',
                 timer: 4000
@@ -370,17 +274,6 @@
     {{-- Field validation is rendered inline under each input by the forms themselves.
          Only server/exception failures (session('error') above) surface as a popup. --}}
 
-    @if(session('success') || session('error'))
-        <div
-            x-data="{ show: true }"
-            x-init="setTimeout(() => show = false, 4000)"
-            x-show="show"
-            x-transition
-            class="fixed bottom-4 right-4 px-4 py-3 rounded shadow-lg text-white text-sm z-50
-                {{ session('success') ? 'bg-green-600' : 'bg-red-600' }}">
-            {{ session('success') ?? session('error') }}
-        </div>
-    @endif
 
 </body>
 </html>

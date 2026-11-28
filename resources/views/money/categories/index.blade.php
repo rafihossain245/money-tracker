@@ -87,23 +87,23 @@
 
                 <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
                     <div class="sm:col-span-2">
-                        <label class="{{ $label }}">Name <span class="text-rose-500">*</span></label>
-                        <input type="text" name="name" required x-model="form.name" class="{{ $input }}"
+                        <label for="categories-index-name" class="{{ $label }}">Name <span class="text-rose-500">*</span></label>
+                        <input id="categories-index-name" type="text" name="name" required x-model="form.name" class="{{ $input }}"
                             placeholder="Transportation / House rent / Salary">
                         @error('name')<p class="mt-1 text-xs text-rose-600">{{ $message }}</p>@enderror
                     </div>
 
                     <div>
-                        <label class="{{ $label }}">Type <span class="text-rose-500">*</span></label>
-                        <select name="type" required x-model="form.type" class="{{ $input }}">
+                        <label for="categories-index-type" class="{{ $label }}">Type <span class="text-rose-500">*</span></label>
+                        <select id="categories-index-type" name="type" required x-model="form.type" class="{{ $input }}">
                             <option value="expense">Expense</option>
                             <option value="income">Income</option>
                         </select>
                     </div>
 
                     <div>
-                        <label class="{{ $label }}">Sits under</label>
-                        <select name="parent_id" x-model="form.parent_id" class="{{ $input }}">
+                        <label for="categories-index-parent_id" class="{{ $label }}">Sits under</label>
+                        <select id="categories-index-parent_id" name="parent_id" x-model="form.parent_id" class="{{ $input }}">
                             <option value="">Top level</option>
                             <template x-for="parent in parentOptions" :key="parent.id">
                                 <option :value="parent.id" x-text="parent.name"></option>
@@ -113,26 +113,26 @@
                     </div>
 
                     <div>
-                        <label class="{{ $label }}">Colour</label>
-                        <input type="color" name="color" x-model="form.color"
+                        <label for="categories-index-color" class="{{ $label }}">Colour</label>
+                        <input id="categories-index-color" type="color" name="color" x-model="form.color"
                             class="w-full h-10 rounded-lg border border-gray-300 px-1 cursor-pointer">
                     </div>
 
                     <div>
-                        <label class="{{ $label }}">Sort order</label>
-                        <input type="number" name="sort_order" min="0" x-model="form.sort_order" class="{{ $input }}">
+                        <label for="categories-index-sort_order" class="{{ $label }}">Sort order</label>
+                        <input id="categories-index-sort_order" type="number" name="sort_order" min="0" x-model="form.sort_order" class="{{ $input }}">
                     </div>
 
                     <label class="sm:col-span-2 flex items-center gap-2 cursor-pointer">
                         <input type="checkbox" name="is_active" value="1" x-model="form.is_active"
-                            class="rounded border-gray-300 text-emerald-600 focus:ring-emerald-500">
+                            class="rounded border-gray-300 text-emerald-700 focus:ring-emerald-500">
                         <span class="text-xs font-semibold text-gray-700">Active — offer this in the entry form</span>
                     </label>
                 </div>
 
                 <div class="mt-5 flex items-center gap-2">
                     <button type="submit"
-                        class="px-4 py-2 rounded-lg bg-emerald-600 text-white text-sm font-semibold hover:bg-emerald-700">Save</button>
+                        class="px-4 py-2 rounded-lg bg-emerald-700 text-white text-sm font-semibold hover:bg-emerald-800">Save</button>
                     <button type="button" x-on:click="open = false"
                         class="px-4 py-2 rounded-lg border border-gray-300 text-sm font-semibold text-gray-700 hover:bg-gray-50">Cancel</button>
                 </div>

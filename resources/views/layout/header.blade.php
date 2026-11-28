@@ -22,7 +22,7 @@
             </a>
 
             <div class="relative">
-                <button id="userMenuButton"
+                <button id="userMenuButton" aria-label="Account menu"
                     class="flex items-center gap-2 p-2 rounded-lg hover:bg-gray-100 transition-colors duration-200">
                     <div class="w-8 h-8 rounded-full flex items-center justify-center text-white text-xs font-bold"
                         style="background:#0b3d2e">
@@ -44,6 +44,10 @@
                         <a href="{{ route('money.dashboard') }}"
                             class="flex items-center px-3 py-2 text-sm text-gray-700 hover:bg-gray-100 rounded-lg">
                             <i class="fas fa-chart-pie mr-3 text-gray-500"></i>Dashboard
+                        </a>
+                        <a href="{{ route('money.profile.edit') }}"
+                            class="flex items-center px-3 py-2 text-sm text-gray-700 hover:bg-gray-100 rounded-lg">
+                            <i class="fas fa-user mr-3 text-gray-500"></i>Profile
                         </a>
                         <a class="changePasswordBtn flex items-center px-3 py-2 text-sm text-gray-700 hover:bg-gray-100 rounded-lg"
                             style="cursor: pointer">

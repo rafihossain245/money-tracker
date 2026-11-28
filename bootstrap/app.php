@@ -30,8 +30,8 @@ return Application::configure(basePath: dirname(__DIR__))
         // arrives empty and the user gets a bare 413. Turn it into something actionable.
         $exceptions->render(function (PostTooLargeException $e, $request) {
             $message = 'The upload is too large. The server accepts up to '
-                . ini_get('post_max_size') . ' per submission and '
-                . ini_get('upload_max_filesize') . ' per file. Please upload a smaller file.';
+                .ini_get('post_max_size').' per submission and '
+                .ini_get('upload_max_filesize').' per file. Please upload a smaller file.';
 
             if ($request->expectsJson()) {
                 return response()->json(['success' => false, 'message' => $message], 413);

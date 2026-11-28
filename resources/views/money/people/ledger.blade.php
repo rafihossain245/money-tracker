@@ -8,7 +8,7 @@
     <div class="flex flex-wrap items-center justify-between gap-3 mb-5">
         <div class="flex items-center gap-3">
             <a href="{{ route('money.people.index') }}"
-                class="w-9 h-9 rounded-lg border border-gray-300 bg-white text-gray-600 hover:bg-gray-50 flex items-center justify-center">
+                class="w-9 h-9 rounded-lg border border-gray-300 bg-white text-gray-600 hover:bg-gray-50 flex items-center justify-center" aria-label="Back">
                 <i class="fas fa-arrow-left text-xs"></i>
             </a>
             <span class="w-10 h-10 rounded-full bg-gray-100 text-gray-600 font-bold flex items-center justify-center">
@@ -26,12 +26,12 @@
             <div class="text-right">
                 @if (abs($balance) < 0.01)
                     <p class="text-xs font-semibold uppercase tracking-wide text-gray-500">Position</p>
-                    <p class="text-2xl font-bold text-gray-400">Settled</p>
+                    <p class="text-2xl font-bold text-gray-500">Settled</p>
                 @else
-                    <p class="text-xs font-semibold uppercase tracking-wide {{ $balance > 0 ? 'text-amber-600' : 'text-indigo-600' }}">
+                    <p class="text-xs font-semibold uppercase tracking-wide {{ $balance > 0 ? 'text-amber-700' : 'text-indigo-600' }}">
                         {{ $balance > 0 ? 'আমি পাবো' : 'আমি দিবো' }}
                     </p>
-                    <p class="text-2xl font-bold {{ $balance > 0 ? 'text-amber-600' : 'text-indigo-600' }}">
+                    <p class="text-2xl font-bold {{ $balance > 0 ? 'text-amber-700' : 'text-indigo-600' }}">
                         {{ taka(abs($balance)) }}
                     </p>
                 @endif
@@ -47,8 +47,13 @@
                 };
             @endphp
 
+            <a href="{{ route('money.people.statement', $person) }}" target="_blank" rel="noopener"
+                class="inline-flex items-center gap-2 px-3.5 py-2 rounded-lg border border-gray-300 bg-white text-sm font-semibold text-gray-700 hover:bg-gray-50">
+                <i class="fas fa-print"></i>Statement
+            </a>
+
             <a href="{{ route('money.transactions.create', ['type' => $nextType, 'person_id' => $person->id]) }}"
-                class="inline-flex items-center gap-2 px-3.5 py-2 rounded-lg bg-emerald-600 text-white text-sm font-semibold hover:bg-emerald-700">
+                class="inline-flex items-center gap-2 px-3.5 py-2 rounded-lg bg-emerald-700 text-white text-sm font-semibold hover:bg-emerald-800">
                 <i class="fas fa-plus"></i>Record payment
             </a>
         </div>
@@ -84,11 +89,14 @@
                                         <a href="{{ route('money.transactions.edit', $txn) }}"
                                             class="font-semibold text-gray-900 hover:text-emerald-700 hover:underline">{{ $txn->title }}</a>
                                     </div>
+                                    @if ($txn->due_date)
+                                        <p class="text-xs text-amber-700 mt-0.5">ফেরতের তারিখ {{ $txn->due_date->format('d M Y') }}</p>
+                                    @endif
                                     @if ($txn->account)
                                         <p class="text-xs text-gray-500 mt-0.5">through {{ $txn->account->name }}</p>
                                     @endif
                                 </td>
-                                <td class="px-3 py-3 text-right whitespace-nowrap align-top font-semibold {{ $row['delta'] >= 0 ? 'text-amber-600' : 'text-indigo-600' }}">
+                                <td class="px-3 py-3 text-right whitespace-nowrap align-top font-semibold {{ $row['delta'] >= 0 ? 'text-amber-700' : 'text-indigo-600' }}">
                                     {{ $row['delta'] >= 0 ? '+' : '−' }}{{ taka(abs($row['delta'])) }}
                                 </td>
                                 <td class="px-5 py-3 text-right whitespace-nowrap align-top font-bold {{ $row['balance'] >= 0 ? 'text-amber-700' : 'text-indigo-700' }}">

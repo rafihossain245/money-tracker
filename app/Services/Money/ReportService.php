@@ -235,7 +235,7 @@ class ReportService
             ->where('include_in_total', true)
             ->sum('opening_balance');
 
-        $moneyIn = "'" . implode("','", Transaction::MONEY_IN) . "'";
+        $moneyIn = "'".implode("','", Transaction::MONEY_IN)."'";
 
         // Transfers between two counted accounts cancel out; the join to the
         // account table is what keeps an excluded account from leaking in.

@@ -12,6 +12,7 @@
             ['route' => 'money.categories.index', 'active' => 'money.categories.*', 'icon' => 'fa-tags', 'label' => 'Categories'],
         ],
         'Planning' => [
+            ['route' => 'money.recurring.index', 'active' => 'money.recurring.*', 'icon' => 'fa-repeat', 'label' => 'Recurring'],
             ['route' => 'money.budgets.index', 'active' => 'money.budgets.*', 'icon' => 'fa-bullseye', 'label' => 'Budgets'],
             ['route' => 'money.goals.index', 'active' => 'money.goals.*', 'icon' => 'fa-piggy-bank', 'label' => 'Savings Goals'],
             ['route' => 'money.reports.monthly', 'active' => 'money.reports.*', 'icon' => 'fa-chart-column', 'label' => 'Reports'],
@@ -29,7 +30,7 @@
             </div>
             <div class="text-lg font-bold text-gray-900">{{ config('app.name') }}</div>
         </a>
-        <button id="closeSidebar" class="text-gray-400 hover:text-gray-700 text-xl md:hidden">
+        <button id="closeSidebar" aria-label="Close menu" class="text-gray-500 hover:text-gray-700 text-xl md:hidden">
             <i class="fas fa-times"></i>
         </button>
     </div>
@@ -50,7 +51,7 @@
 
         {{-- Straight to today's entry form, which is what most visits are for. --}}
         <a href="{{ route('money.transactions.create') }}"
-            class="mt-5 mb-2 mx-1 flex items-center justify-center gap-2 px-3 py-2.5 rounded-lg bg-emerald-600 text-white text-sm font-semibold hover:bg-emerald-700 transition">
+            class="mt-5 mb-2 mx-1 flex items-center justify-center gap-2 px-3 py-2.5 rounded-lg bg-emerald-700 text-white text-sm font-semibold hover:bg-emerald-800 transition">
             <i class="fas fa-plus"></i>
             <span>Add Entry</span>
         </a>

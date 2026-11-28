@@ -25,7 +25,7 @@
 
     <div class="flex flex-wrap items-center justify-between gap-3 mb-5">
         <div class="flex items-center gap-2">
-            <a href="{{ route('money.reports.monthly', ['month' => $month->copy()->subMonth()->format('Y-m')]) }}"
+            <a href="{{ route('money.reports.monthly', ['month' => $month->copy()->subMonth()->format('Y-m')]) }}" aria-label="Previous month"
                 class="w-9 h-9 rounded-lg border border-gray-300 bg-white text-gray-600 hover:bg-gray-50 flex items-center justify-center">
                 <i class="fas fa-chevron-left text-xs"></i>
             </a>
@@ -33,7 +33,7 @@
                 <h1 class="text-xl font-bold text-gray-900">{{ $month->format('F Y') }}</h1>
                 <p class="text-sm text-gray-500">{{ $summary['entries'] }} entries recorded</p>
             </div>
-            <a href="{{ route('money.reports.monthly', ['month' => $month->copy()->addMonth()->format('Y-m')]) }}"
+            <a href="{{ route('money.reports.monthly', ['month' => $month->copy()->addMonth()->format('Y-m')]) }}" aria-label="Next month"
                 class="w-9 h-9 rounded-lg border border-gray-300 bg-white text-gray-600 hover:bg-gray-50 flex items-center justify-center">
                 <i class="fas fa-chevron-right text-xs"></i>
             </a>
@@ -41,9 +41,13 @@
 
         <div class="flex flex-wrap items-center gap-2">
             <form method="GET">
-                <input type="month" name="month" value="{{ $month->format('Y-m') }}" onchange="this.form.submit()"
+                <input type="month" name="month" aria-label="Month shown" value="{{ $month->format('Y-m') }}" onchange="this.form.submit()"
                     class="rounded-lg border border-gray-300 px-3 py-2 text-sm focus:border-emerald-500 focus:ring-2 focus:ring-emerald-100 focus:outline-none">
             </form>
+            <a href="{{ route('money.reports.monthly.print', ['month' => $month->format('Y-m')]) }}" target="_blank" rel="noopener"
+                class="inline-flex items-center gap-2 px-3.5 py-2 rounded-lg border border-gray-300 bg-white text-sm font-semibold text-gray-700 hover:bg-gray-50">
+                <i class="fas fa-print"></i>Print
+            </a>
             <a href="{{ route('money.reports.export', ['from' => $month->toDateString(), 'to' => $month->copy()->endOfMonth()->toDateString()]) }}"
                 class="inline-flex items-center gap-2 px-3.5 py-2 rounded-lg border border-gray-300 bg-white text-sm font-semibold text-gray-700 hover:bg-gray-50">
                 <i class="fas fa-file-csv"></i>Export
@@ -85,7 +89,7 @@
                                 title="{{ $entry['label'] }} · out {{ taka($entry['expense']) }}"></div>
                         </div>
                         <a href="{{ route('money.day', ['date' => $entry['date']]) }}"
-                            class="text-[9px] text-gray-400 hover:text-emerald-600">{{ \Illuminate\Support\Carbon::parse($entry['date'])->format('j') }}</a>
+                            class="text-[9px] text-gray-500 hover:text-emerald-700">{{ \Illuminate\Support\Carbon::parse($entry['date'])->format('j') }}</a>
                     </div>
                 @endforeach
             </div>
@@ -104,7 +108,7 @@
                         <span class="font-semibold text-gray-700 truncate pr-2">{{ $row->name }}</span>
                         <span class="text-gray-600 whitespace-nowrap">
                             {{ taka($row->total) }}
-                            <span class="text-gray-400">
+                            <span class="text-gray-500">
                                 ({{ $summary['expense'] > 0 ? round($row->total / $summary['expense'] * 100) : 0 }}%)
                             </span>
                         </span>
@@ -126,7 +130,7 @@
                         <span class="font-semibold text-gray-700 truncate pr-2">{{ $row->name }}</span>
                         <span class="text-gray-600 whitespace-nowrap">
                             {{ taka($row->total) }}
-                            <span class="text-gray-400">
+                            <span class="text-gray-500">
                                 ({{ $summary['income'] > 0 ? round($row->total / $summary['income'] * 100) : 0 }}%)
                             </span>
                         </span>
@@ -161,7 +165,7 @@
                                     <a href="{{ route('money.accounts.ledger', $account) }}"
                                         class="font-semibold text-gray-800 hover:text-emerald-700 hover:underline">{{ $account->name }}</a>
                                 </td>
-                                <td class="px-3 py-2.5 text-right text-emerald-600 whitespace-nowrap">{{ taka($account->moved_in) }}</td>
+                                <td class="px-3 py-2.5 text-right text-emerald-700 whitespace-nowrap">{{ taka($account->moved_in) }}</td>
                                 <td class="px-3 py-2.5 text-right text-rose-600 whitespace-nowrap">{{ taka($account->moved_out) }}</td>
                                 <td class="px-5 py-2.5 text-right font-bold text-gray-900 whitespace-nowrap">{{ taka($account->current_balance) }}</td>
                             </tr>

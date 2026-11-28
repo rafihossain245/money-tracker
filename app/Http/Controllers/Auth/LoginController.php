@@ -6,7 +6,9 @@ use App\Http\Controllers\Controller;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Hash;
+use Illuminate\Support\Facades\RateLimiter;
 use Illuminate\Support\Facades\Validator;
+use Illuminate\Support\Str;
 use Illuminate\Validation\ValidationException;
 
 class LoginController extends Controller
@@ -27,11 +29,24 @@ class LoginController extends Controller
             'password' => ['required', 'string'],
         ]);
 
-        if (!Auth::attempt($credentials, $request->boolean('remember'))) {
+        // Five wrong tries per email and address, then a one minute wait.
+        $key = 'login|'.Str::lower($credentials['email']).'|'.$request->ip();
+
+        if (RateLimiter::tooManyAttempts($key, 5)) {
+            throw ValidationException::withMessages([
+                'email' => 'Too many attempts. Try again in '.RateLimiter::availableIn($key).' seconds.',
+            ]);
+        }
+
+        if (! Auth::attempt($credentials, $request->boolean('remember'))) {
+            RateLimiter::hit($key, 60);
+
             throw ValidationException::withMessages([
                 'email' => 'Those details do not match our records.',
             ]);
         }
+
+        RateLimiter::clear($key);
 
         // A fresh session id on login, so a stolen pre-login cookie is useless.
         $request->session()->regenerate();
@@ -66,7 +81,7 @@ class LoginController extends Controller
             ]);
         }
 
-        if (!Hash::check($request->current_password, Auth::user()->password)) {
+        if (! Hash::check($request->current_password, Auth::user()->password)) {
             return response()->json([
                 'success' => false,
                 'message' => 'Current password is incorrect.',

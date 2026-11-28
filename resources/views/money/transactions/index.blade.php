@@ -92,7 +92,7 @@
                 <div>
                     <label for="q" class="mb-1 block text-xs font-semibold text-gray-700">Search anything</label>
                     <div class="relative">
-                        <i class="fas fa-magnifying-glass absolute left-3 top-1/2 -translate-y-1/2 text-xs text-gray-400"></i>
+                        <i class="fas fa-magnifying-glass absolute left-3 top-1/2 -translate-y-1/2 text-xs text-gray-500"></i>
                         <input id="q" type="search" name="q" value="{{ $filters['q'] ?? '' }}"
                             placeholder="Title, note, person, account…" class="{{ $filterInput }} pl-9">
                     </div>
@@ -147,7 +147,7 @@
             </div>
 
             <div class="flex flex-wrap items-center justify-between gap-3 border-t border-gray-100 pt-3">
-                <p class="text-xs text-gray-400">Searches descriptions, notes, references, accounts, categories, people and exact amounts.</p>
+                <p class="text-xs text-gray-500">Searches descriptions, notes, references, accounts, categories, people and exact amounts.</p>
                 <button type="submit"
                     class="inline-flex items-center gap-2 rounded-lg bg-gray-900 px-4 py-2 text-sm font-semibold text-white hover:bg-gray-800">
                     <i class="fas fa-filter"></i>Apply filters

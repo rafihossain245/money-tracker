@@ -23,8 +23,11 @@ class LedgerTest extends TestCase
     use RefreshDatabase;
 
     private User $user;
+
     private Account $cash;
+
     private Account $bank;
+
     private Person $person;
 
     protected function setUp(): void

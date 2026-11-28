@@ -4,8 +4,10 @@ namespace App\Http\Controllers\Money;
 
 use App\Http\Controllers\Controller;
 use App\Models\Money\Account;
+use App\Models\Money\Category;
 use App\Models\Money\Transaction;
 use App\Services\Money\BalanceService;
+use App\Services\Money\StatementService;
 use Illuminate\Http\Request;
 use Illuminate\Validation\Rule;
 
@@ -94,12 +96,48 @@ class AccountController extends Controller
         })->reverse()->values();
 
         return view('money.accounts.ledger', [
-            'title' => $account->name . ' — Ledger',
+            'title' => $account->name.' — Ledger',
             'account' => $account,
             'rows' => $rows,
             'moneyIn' => round($rows->where('delta', '>', 0)->sum('delta'), 2),
             'moneyOut' => round(abs($rows->where('delta', '<', 0)->sum('delta')), 2),
         ]);
+    }
+
+    /**
+     * Balance milano: what is really in hand or in the bank today. The gap is
+     * written as an ordinary entry, so it stays visible and can be deleted.
+     */
+    public function reconcile(Request $request, Account $account, StatementService $statements)
+    {
+        abort_unless($account->user_id === auth()->id() && $account->is_active, 404);
+
+        $data = $request->validate(['actual' => ['required', 'numeric', 'min:-999999999', 'max:999999999']]);
+
+        $today = now()->startOfDay();
+        $difference = round((float) $data['actual'] - $statements->account($account, null, $today)['closing'], 2);
+
+        if (abs($difference) < 0.01) {
+            return back()->with('info', 'The balance already matches.');
+        }
+
+        $type = $difference > 0 ? 'income' : 'expense';
+        $category = Category::firstOrCreate(
+            ['user_id' => auth()->id(), 'name' => 'Balance Adjustment', 'type' => $type],
+            ['is_active' => true],
+        );
+
+        Transaction::create([
+            'type' => $type,
+            'amount' => abs($difference),
+            'account_id' => $account->id,
+            'category_id' => $category->id,
+            'txn_date' => $today->toDateString(),
+            'title' => 'Balance adjustment',
+            'note' => 'Matched to an actual balance of '.taka($data['actual'], 2),
+        ]);
+
+        return back()->with('success', 'Adjusted by '.taka($difference, 2).'.');
     }
 
     /** Manual repair for when data was changed outside the app. */

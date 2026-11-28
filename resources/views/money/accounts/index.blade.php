@@ -46,7 +46,7 @@
                     </button>
                 </form>
                 <button type="button" x-on:click="openCreate()"
-                    class="inline-flex items-center gap-2 px-3.5 py-2 rounded-lg bg-emerald-600 text-white text-sm font-semibold hover:bg-emerald-700">
+                    class="inline-flex items-center gap-2 px-3.5 py-2 rounded-lg bg-emerald-700 text-white text-sm font-semibold hover:bg-emerald-800">
                     <i class="fas fa-plus"></i>Add account
                 </button>
             </div>
@@ -95,7 +95,7 @@
 
                     <div class="flex items-center gap-1 shrink-0">
                         <a href="{{ route('money.accounts.ledger', $account) }}"
-                            class="w-8 h-8 rounded-lg text-gray-400 hover:text-gray-700 hover:bg-gray-100 flex items-center justify-center"
+                            class="w-8 h-8 rounded-lg text-gray-500 hover:text-gray-700 hover:bg-gray-100 flex items-center justify-center"
                             title="View transactions" aria-label="View transactions for {{ $account->name }}"><i class="fas fa-list text-xs"></i></a>
                         <button type="button"
                             x-on:click="openEdit(@js([
@@ -110,13 +110,13 @@
                                 'include_in_total' => (bool) $account->include_in_total,
                                 'is_active' => (bool) $account->is_active,
                             ]))"
-                            class="w-8 h-8 rounded-lg text-gray-400 hover:text-indigo-600 hover:bg-indigo-50 flex items-center justify-center"
+                            class="w-8 h-8 rounded-lg text-gray-500 hover:text-indigo-600 hover:bg-indigo-50 flex items-center justify-center"
                             title="Edit"><i class="fas fa-pen text-xs"></i></button>
                         <form method="POST" action="{{ route('money.accounts.destroy', $account) }}" data-confirm-delete
                             data-confirm-delete-message="Accounts with transactions are deactivated instead of deleted.">
                             @csrf @method('DELETE')
                             <button type="submit"
-                                class="w-8 h-8 rounded-lg text-gray-400 hover:text-rose-600 hover:bg-rose-50 flex items-center justify-center"
+                                class="w-8 h-8 rounded-lg text-gray-500 hover:text-rose-600 hover:bg-rose-50 flex items-center justify-center"
                                 title="Delete"><i class="fas fa-trash text-xs"></i></button>
                         </form>
                     </div>
@@ -135,15 +135,15 @@
 
                 <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
                     <div class="sm:col-span-2">
-                        <label class="{{ $label }}">Name <span class="text-rose-500">*</span></label>
-                        <input type="text" name="name" required x-model="form.name" class="{{ $input }}"
+                        <label for="accounts-index-name" class="{{ $label }}">Name <span class="text-rose-500">*</span></label>
+                        <input id="accounts-index-name" type="text" name="name" required x-model="form.name" class="{{ $input }}"
                             placeholder="DBBL / Cash / bKash / Abbu SB">
                         @error('name')<p class="mt-1 text-xs text-rose-600">{{ $message }}</p>@enderror
                     </div>
 
                     <div>
-                        <label class="{{ $label }}">Type <span class="text-rose-500">*</span></label>
-                        <select name="type" required x-model="form.type" class="{{ $input }}">
+                        <label for="accounts-index-type" class="{{ $label }}">Type <span class="text-rose-500">*</span></label>
+                        <select id="accounts-index-type" name="type" required x-model="form.type" class="{{ $input }}">
                             @foreach ($types as $value => $text)
                                 <option value="{{ $value }}">{{ $text }}</option>
                             @endforeach
@@ -152,32 +152,32 @@
                     </div>
 
                     <div>
-                        <label class="{{ $label }}">Account number</label>
-                        <input type="text" name="account_number" x-model="form.account_number" class="{{ $input }}">
+                        <label for="accounts-index-account_number" class="{{ $label }}">Account number</label>
+                        <input id="accounts-index-account_number" type="text" name="account_number" x-model="form.account_number" class="{{ $input }}">
                     </div>
 
                     <div>
-                        <label class="{{ $label }}">Opening balance</label>
-                        <input type="number" step="0.01" name="opening_balance" x-model="form.opening_balance"
+                        <label for="accounts-index-opening_balance" class="{{ $label }}">Opening balance</label>
+                        <input id="accounts-index-opening_balance" type="number" step="0.01" name="opening_balance" x-model="form.opening_balance"
                             class="{{ $input }}" placeholder="0">
                         <p class="mt-1 text-[11px] text-gray-500">What was in it before tracking started.</p>
                         @error('opening_balance')<p class="mt-1 text-xs text-rose-600">{{ $message }}</p>@enderror
                     </div>
 
                     <div>
-                        <label class="{{ $label }}">Colour</label>
-                        <input type="color" name="color" x-model="form.color"
+                        <label for="accounts-index-color" class="{{ $label }}">Colour</label>
+                        <input id="accounts-index-color" type="color" name="color" x-model="form.color"
                             class="w-full h-10 rounded-lg border border-gray-300 px-1 cursor-pointer">
                     </div>
 
                     <div class="sm:col-span-2">
-                        <label class="{{ $label }}">Note</label>
-                        <textarea name="note" rows="2" x-model="form.note" class="{{ $input }}"></textarea>
+                        <label for="accounts-index-note" class="{{ $label }}">Note</label>
+                        <textarea id="accounts-index-note" name="note" rows="2" x-model="form.note" class="{{ $input }}"></textarea>
                     </div>
 
                     <label class="flex items-start gap-2 cursor-pointer">
                         <input type="checkbox" name="include_in_total" value="1" x-model="form.include_in_total"
-                            class="mt-0.5 rounded border-gray-300 text-emerald-600 focus:ring-emerald-500">
+                            class="mt-0.5 rounded border-gray-300 text-emerald-700 focus:ring-emerald-500">
                         <span class="text-xs text-gray-700">
                             <span class="font-semibold block">Count in my total</span>
                             Turn this off for investments or money held by someone else.
@@ -186,7 +186,7 @@
 
                     <label class="flex items-start gap-2 cursor-pointer">
                         <input type="checkbox" name="is_active" value="1" x-model="form.is_active"
-                            class="mt-0.5 rounded border-gray-300 text-emerald-600 focus:ring-emerald-500">
+                            class="mt-0.5 rounded border-gray-300 text-emerald-700 focus:ring-emerald-500">
                         <span class="text-xs text-gray-700">
                             <span class="font-semibold block">Active</span>
                             Inactive accounts stay in reports but stop appearing in the entry form.
@@ -196,7 +196,7 @@
 
                 <div class="mt-5 flex items-center gap-2">
                     <button type="submit"
-                        class="px-4 py-2 rounded-lg bg-emerald-600 text-white text-sm font-semibold hover:bg-emerald-700">Save</button>
+                        class="px-4 py-2 rounded-lg bg-emerald-700 text-white text-sm font-semibold hover:bg-emerald-800">Save</button>
                     <button type="button" x-on:click="open = false"
                         class="px-4 py-2 rounded-lg border border-gray-300 text-sm font-semibold text-gray-700 hover:bg-gray-50">Cancel</button>
                 </div>

@@ -10,6 +10,7 @@ use App\Models\Money\Person;
 use App\Models\Money\Transaction;
 use App\Services\Money\TransactionSearch;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Storage;
 
 class TransactionController extends Controller
 {
@@ -44,7 +45,7 @@ class TransactionController extends Controller
         [$from, $to] = $this->search->dateRange($filters, auth()->id());
         $query = $this->search->query(auth()->id(), $filters, $from, $to);
 
-        return view('money.transactions.print', [
+        return view('money.print.transactions', [
             'title' => 'Print Transactions',
             'transactions' => $query->get(),
             'summary' => $this->search->summary($query),
@@ -140,29 +141,36 @@ class TransactionController extends Controller
         ];
     }
 
+    /** The receipt, shown only to the person who owns the entry. */
+    public function attachment(Transaction $transaction)
+    {
+        abort_unless($transaction->user_id === auth()->id() && $transaction->attachment, 404);
+
+        $path = $this->attachmentPath($transaction->attachment);
+        abort_unless(is_file($path), 404);
+
+        return response()->file($path);
+    }
+
+    /** Receipts uploaded before they went private still sit under public/. */
+    private function attachmentPath(string $stored): string
+    {
+        return str_starts_with($stored, 'uploads/')
+            ? public_path($stored)
+            : Storage::disk('local')->path($stored);
+    }
+
     private function storeAttachment(Request $request): ?string
     {
-        if (!$request->hasFile('attachment')) {
-            return null;
-        }
-
-        $path = 'uploads/money/';
-
-        if (!file_exists(public_path($path))) {
-            mkdir(public_path($path), 0755, true);
-        }
-
-        $file = $request->file('attachment');
-        $name = uniqid('mm_') . '.' . strtolower($file->getClientOriginalExtension());
-        $file->move(public_path($path), $name);
-
-        return $path . $name;
+        return $request->hasFile('attachment')
+            ? $request->file('attachment')->store('receipts', 'local')
+            : null;
     }
 
     private function deleteAttachment(?string $path): void
     {
-        if ($path && file_exists(public_path($path))) {
-            unlink(public_path($path));
+        if ($path && is_file($this->attachmentPath($path))) {
+            unlink($this->attachmentPath($path));
         }
     }
 

@@ -4,21 +4,23 @@ namespace App\Models;
 
 // use Illuminate\Contracts\Auth\MustVerifyEmail;
 
+use App\Models\Money\Account;
+use App\Models\Money\Transaction;
+use Database\Factories\UserFactory;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\SoftDeletes;
 use Illuminate\Foundation\Auth\User as Authenticatable;
 use Illuminate\Notifications\Notifiable;
-use Spatie\Permission\Traits\HasRoles;
 use Illuminate\Support\Str;
+use Spatie\Permission\Traits\HasRoles;
 
 class User extends Authenticatable
 {
-    /** @use HasFactory<\Database\Factories\UserFactory> */
+    /** @use HasFactory<UserFactory> */
     use HasFactory, Notifiable;
 
-    use SoftDeletes;
-
     use HasRoles;
+    use SoftDeletes;
 
     /**
      * The attributes that are mass assignable.
@@ -65,13 +67,12 @@ class User extends Authenticatable
         ];
     }
 
-
     protected static function boot()
     {
         parent::boot();
 
         static::creating(function ($user) {
-            if (empty($user->username) && !empty($user->name)) {
+            if (empty($user->username) && ! empty($user->name)) {
                 $user->username = static::generateUniqueUsername($user->name);
             }
         });
@@ -84,7 +85,7 @@ class User extends Authenticatable
         $counter = 1;
 
         while (static::where('username', $username)->exists()) {
-            $username = $base . '-' . $counter++;
+            $username = $base.'-'.$counter++;
         }
 
         return $username;
@@ -93,11 +94,11 @@ class User extends Authenticatable
     /** Everything this person has recorded in the money ledger. */
     public function transactions()
     {
-        return $this->hasMany(\App\Models\Money\Transaction::class);
+        return $this->hasMany(Transaction::class);
     }
 
     public function accounts()
     {
-        return $this->hasMany(\App\Models\Money\Account::class);
+        return $this->hasMany(Account::class);
     }
 }

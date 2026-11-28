@@ -9,3 +9,65 @@
     --font-sans: 'Instrument Sans', ui-sans-serif, system-ui, sans-serif, 'Apple Color Emoji', 'Segoe UI Emoji',
         'Segoe UI Symbol', 'Noto Color Emoji';
 }
+
+/* Printable papers (resources/views/money/print). Scoped to .print-page so the
+   short names cannot collide with anything on screen. */
+@page {
+    size: A4;
+    margin: 12mm;
+}
+
+@layer components {
+    .print-page {
+        @apply m-0 min-h-screen bg-gray-100 p-6 text-xs leading-normal text-gray-900;
+
+        .toolbar { @apply mx-auto mb-3.5 flex max-w-[800px] flex-wrap items-center justify-between gap-2; }
+        .toolbar form { @apply flex flex-wrap items-center gap-2; }
+        .toolbar input { @apply rounded-md border border-gray-300 bg-white px-2 py-1.5; }
+        .toolbar a { @apply font-bold text-emerald-700 underline; }
+        button { @apply cursor-pointer rounded-md bg-emerald-800 px-4 py-2 font-bold text-white; }
+        button.secondary { @apply bg-gray-700; }
+        .sheet { @apply mx-auto max-w-[800px] bg-white p-8 shadow-md; }
+        .head { @apply flex justify-between gap-4 border-b-[3px] border-emerald-950 pb-3; }
+        .head h1 { @apply text-xl font-bold text-emerald-950; }
+        .head .doc { @apply text-right; }
+        .head .doc strong { @apply block text-[15px] uppercase tracking-wider; }
+        .muted { @apply text-gray-600; }
+        .meta { @apply my-3.5 flex flex-wrap justify-between gap-4; }
+        .meta h2 { @apply mb-0.5 text-[10px] font-bold uppercase tracking-wider text-gray-600; }
+        .summary { @apply my-3.5 flex flex-wrap gap-2; }
+        .summary div { @apply min-w-[120px] flex-1 rounded-md border border-gray-200 px-2.5 py-2; }
+        .summary span { @apply block text-[10px] font-bold uppercase text-gray-600; }
+        .summary strong { @apply mt-1 block text-[15px]; }
+        .scroll { @apply overflow-x-auto; }
+        table { @apply mb-3.5 w-full border-collapse; }
+        th, td { @apply border border-gray-200 px-1.5 py-1.5 text-left align-top; }
+        th { @apply bg-emerald-50 text-[10px] font-bold uppercase tracking-wide; }
+        .num { @apply whitespace-nowrap text-right tabular-nums; }
+        .nowrap { @apply whitespace-nowrap; }
+        .strong, tfoot td { @apply font-bold; }
+        .detail { @apply text-[11px] text-gray-600; }
+        .empty { @apply p-6 text-center text-gray-600; }
+        .words { @apply rounded-md border border-dashed border-gray-400 px-2.5 py-2; }
+        .signatures { @apply mt-14 flex justify-between gap-10; }
+        .signatures div { @apply w-[200px] border-t border-gray-700 pt-1 text-center; }
+        .foot { @apply mt-5 flex justify-between gap-3 border-t border-gray-200 pt-2 text-[10px] text-gray-600; }
+        h3 { @apply mb-2 mt-1 text-[13px] font-bold; }
+    }
+
+    @media print {
+        .print-page {
+            @apply bg-white p-0;
+            print-color-adjust: exact;
+            -webkit-print-color-adjust: exact;
+
+            .toolbar { @apply hidden; }
+            .sheet { @apply max-w-none p-0 shadow-none; }
+            .scroll { @apply overflow-visible; }
+            tr { break-inside: avoid; }
+            thead { display: table-header-group; }
+            /* Totals belong once, at the end, not repeated on every page. */
+            tfoot { display: table-row-group; }
+        }
+    }
+}

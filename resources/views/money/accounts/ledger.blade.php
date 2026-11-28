@@ -8,7 +8,7 @@
     <div class="flex flex-wrap items-center justify-between gap-3 mb-5">
         <div class="flex items-center gap-3">
             <a href="{{ route('money.accounts.index') }}"
-                class="w-9 h-9 rounded-lg border border-gray-300 bg-white text-gray-600 hover:bg-gray-50 flex items-center justify-center">
+                class="w-9 h-9 rounded-lg border border-gray-300 bg-white text-gray-600 hover:bg-gray-50 flex items-center justify-center" aria-label="Back">
                 <i class="fas fa-arrow-left text-xs"></i>
             </a>
             <span class="w-10 h-10 rounded-lg flex items-center justify-center text-white"
@@ -22,9 +22,13 @@
         </div>
 
         <div class="flex flex-wrap items-center gap-2">
+            <a href="{{ route('money.accounts.statement', $account) }}" target="_blank" rel="noopener"
+                class="inline-flex items-center gap-2 px-3.5 py-2 rounded-lg border border-gray-300 bg-white text-sm font-semibold text-gray-700 hover:bg-gray-50">
+                <i class="fas fa-print"></i>Statement
+            </a>
             @if ($account->is_active)
                 <a href="{{ route('money.transactions.create', ['account_id' => $account->id, 'return_account_id' => $account->id]) }}"
-                    class="inline-flex items-center gap-2 px-3.5 py-2 rounded-lg bg-emerald-600 text-white text-sm font-semibold hover:bg-emerald-700">
+                    class="inline-flex items-center gap-2 px-3.5 py-2 rounded-lg bg-emerald-700 text-white text-sm font-semibold hover:bg-emerald-800">
                     <i class="fas fa-plus"></i>Add entry
                 </a>
             @endif
@@ -36,6 +40,27 @@
             </div>
         </div>
     </div>
+
+    @if ($account->is_active)
+        <div x-data="{ open: {{ $errors->has('actual') ? 'true' : 'false' }} }" class="mb-4">
+            <button type="button" @click="open = !open" class="text-sm font-semibold text-emerald-700 hover:underline">
+                <i class="fas fa-scale-balanced mr-1"></i>Balance মিলান
+            </button>
+            <form x-show="open" x-cloak method="POST" action="{{ route('money.accounts.reconcile', $account) }}"
+                onsubmit="this.querySelector('button').disabled = true"
+                class="mt-2 flex flex-wrap items-end gap-2 rounded-xl border border-gray-200 bg-white p-4">
+                @csrf
+                <div>
+                    <label for="actual" class="block text-xs font-semibold text-gray-700 mb-1">আজ আসলে কত আছে?</label>
+                    <input id="actual" type="number" step="0.01" name="actual" required
+                        class="w-48 rounded-lg border border-gray-300 px-3 py-2 text-sm">
+                </div>
+                <button type="submit" class="px-4 py-2 rounded-lg bg-emerald-700 text-white text-sm font-semibold hover:bg-emerald-800">Adjust</button>
+                <p class="w-full text-xs text-gray-500">পার্থক্যটা "Balance Adjustment" নামে income বা expense হিসেবে যোগ হবে।</p>
+                @error('actual')<p class="w-full text-xs text-rose-600">{{ $message }}</p>@enderror
+            </form>
+        </div>
+    @endif
 
     <div class="grid grid-cols-1 sm:grid-cols-3 gap-3 mb-4">
         <x-money.stat label="Opening balance" :value="taka($account->opening_balance)" icon="fa-right-to-bracket" tone="slate" />
@@ -91,7 +116,7 @@
                                         <p class="text-xs text-gray-500 mt-0.5">{{ $meta }}</p>
                                     @endif
                                 </td>
-                                <td class="px-3 py-3 text-right whitespace-nowrap align-top font-semibold {{ $row['delta'] >= 0 ? 'text-emerald-600' : 'text-rose-600' }}">
+                                <td class="px-3 py-3 text-right whitespace-nowrap align-top font-semibold {{ $row['delta'] >= 0 ? 'text-emerald-700' : 'text-rose-600' }}">
                                     {{ $row['delta'] >= 0 ? '+' : '−' }}{{ taka(abs($row['delta'])) }}
                                 </td>
                                 <td class="px-5 py-3 text-right whitespace-nowrap align-top font-bold {{ $row['balance'] < 0 ? 'text-rose-600' : 'text-gray-900' }}">

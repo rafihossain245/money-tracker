@@ -19,7 +19,7 @@
             </div>
             <div class="flex flex-wrap items-center gap-2">
                 <form method="GET" class="flex items-center gap-2">
-                    <input type="month" name="month" value="{{ $month->format('Y-m') }}"
+                    <input type="month" name="month" value="{{ $month->format('Y-m') }}" aria-label="Month shown"
                         onchange="this.form.submit()" class="{{ $input }}">
                 </form>
 
@@ -33,7 +33,7 @@
                 </form>
 
                 <button type="button" x-on:click="open = true"
-                    class="inline-flex items-center gap-2 px-3.5 py-2 rounded-lg bg-emerald-600 text-white text-sm font-semibold hover:bg-emerald-700">
+                    class="inline-flex items-center gap-2 px-3.5 py-2 rounded-lg bg-emerald-700 text-white text-sm font-semibold hover:bg-emerald-800">
                     <i class="fas fa-plus"></i>Set budget
                 </button>
             </div>
@@ -60,14 +60,14 @@
 
                         <p class="text-sm whitespace-nowrap">
                             <span class="{{ $budget->over ? 'text-rose-600 font-bold' : 'text-gray-900 font-semibold' }}">{{ taka($budget->spent) }}</span>
-                            <span class="text-gray-400">/ {{ taka($budget->amount) }}</span>
+                            <span class="text-gray-500">/ {{ taka($budget->amount) }}</span>
                         </p>
 
                         <form method="POST" action="{{ route('money.budgets.destroy', $budget) }}" data-confirm-delete
                             data-confirm-delete-message="The budget line is removed; the spending stays.">
                             @csrf @method('DELETE')
                             <button type="submit"
-                                class="w-7 h-7 rounded-lg text-gray-400 hover:text-rose-600 hover:bg-rose-50 flex items-center justify-center"
+                                class="w-7 h-7 rounded-lg text-gray-500 hover:text-rose-600 hover:bg-rose-50 flex items-center justify-center"
                                 title="Remove"><i class="fas fa-trash text-[11px]"></i></button>
                         </form>
                     </div>
@@ -98,8 +98,8 @@
 
                 <div class="space-y-4">
                     <div>
-                        <label class="{{ $label }}">Category <span class="text-rose-500">*</span></label>
-                        <select name="category_id" required class="{{ $input }}">
+                        <label for="budgets-index-category_id" class="{{ $label }}">Category <span class="text-rose-500">*</span></label>
+                        <select id="budgets-index-category_id" name="category_id" required class="{{ $input }}">
                             <option value="">Select category…</option>
                             @foreach ($categories as $category)
                                 <option value="{{ $category->id }}" @selected(old('category_id') == $category->id)>
@@ -111,10 +111,10 @@
                     </div>
 
                     <div>
-                        <label class="{{ $label }}">Monthly limit <span class="text-rose-500">*</span></label>
+                        <label for="budgets-index-amount" class="{{ $label }}">Monthly limit <span class="text-rose-500">*</span></label>
                         <div class="relative">
-                            <span class="absolute left-3 top-1/2 -translate-y-1/2 text-gray-400 text-sm">৳</span>
-                            <input type="number" step="0.01" min="0" name="amount" required value="{{ old('amount') }}"
+                            <span class="absolute left-3 top-1/2 -translate-y-1/2 text-gray-500 text-sm">৳</span>
+                            <input id="budgets-index-amount" type="number" step="0.01" min="0" name="amount" required value="{{ old('amount') }}"
                                 class="{{ $input }} pl-7" placeholder="0">
                         </div>
                         @error('amount')<p class="mt-1 text-xs text-rose-600">{{ $message }}</p>@enderror
@@ -127,7 +127,7 @@
 
                 <div class="mt-5 flex items-center gap-2">
                     <button type="submit"
-                        class="px-4 py-2 rounded-lg bg-emerald-600 text-white text-sm font-semibold hover:bg-emerald-700">Save</button>
+                        class="px-4 py-2 rounded-lg bg-emerald-700 text-white text-sm font-semibold hover:bg-emerald-800">Save</button>
                     <button type="button" x-on:click="open = false"
                         class="px-4 py-2 rounded-lg border border-gray-300 text-sm font-semibold text-gray-700 hover:bg-gray-50">Cancel</button>
                 </div>

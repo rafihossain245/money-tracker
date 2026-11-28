@@ -1,0 +1,11 @@
+includes:
+    - vendor/larastan/larastan/extension.neon
+
+parameters:
+    # Raise one step at a time; keep it passing without a baseline.
+    level: 1
+    paths:
+        - app
+        - routes
+        - database/seeders
+    tmpDir: storage/framework/phpstan

@@ -36,7 +36,7 @@
                 <p class="text-sm text-gray-500">কে কত পাবে, কাকে কত দিতে হবে</p>
             </div>
             <button type="button" x-on:click="openCreate()"
-                class="inline-flex items-center gap-2 px-3.5 py-2 rounded-lg bg-emerald-600 text-white text-sm font-semibold hover:bg-emerald-700">
+                class="inline-flex items-center gap-2 px-3.5 py-2 rounded-lg bg-emerald-700 text-white text-sm font-semibold hover:bg-emerald-800">
                 <i class="fas fa-user-plus"></i>Add person
             </button>
         </div>
@@ -68,12 +68,12 @@
 
                     <div class="text-right">
                         @if (abs($person->balance) < 0.01)
-                            <p class="text-sm font-semibold text-gray-400 whitespace-nowrap">Settled</p>
+                            <p class="text-sm font-semibold text-gray-500 whitespace-nowrap">Settled</p>
                         @else
-                            <p class="text-base font-bold {{ $person->balance > 0 ? 'text-amber-600' : 'text-indigo-600' }} whitespace-nowrap">
+                            <p class="text-base font-bold {{ $person->balance > 0 ? 'text-amber-700' : 'text-indigo-600' }} whitespace-nowrap">
                                 {{ taka(abs($person->balance)) }}
                             </p>
-                            <p class="text-[11px] font-semibold {{ $person->balance > 0 ? 'text-amber-600' : 'text-indigo-600' }}">
+                            <p class="text-[11px] font-semibold {{ $person->balance > 0 ? 'text-amber-700' : 'text-indigo-600' }}">
                                 {{ $person->balance > 0 ? 'পাবো — they owe me' : 'দিবো — I owe them' }}
                             </p>
                         @endif
@@ -91,10 +91,10 @@
 
                     <div class="flex items-center gap-1 shrink-0">
                         <a href="{{ route('money.transactions.create', ['type' => $nextType, 'person_id' => $person->id]) }}"
-                            class="w-8 h-8 rounded-lg text-gray-400 hover:text-emerald-600 hover:bg-emerald-50 flex items-center justify-center"
+                            class="w-8 h-8 rounded-lg text-gray-500 hover:text-emerald-700 hover:bg-emerald-50 flex items-center justify-center"
                             title="Record a payment"><i class="fas fa-plus text-xs"></i></a>
                         <a href="{{ route('money.people.ledger', $person->id) }}"
-                            class="w-8 h-8 rounded-lg text-gray-400 hover:text-gray-700 hover:bg-gray-100 flex items-center justify-center"
+                            class="w-8 h-8 rounded-lg text-gray-500 hover:text-gray-700 hover:bg-gray-100 flex items-center justify-center"
                             title="Ledger"><i class="fas fa-list text-xs"></i></a>
                         <button type="button"
                             x-on:click="openEdit(@js([
@@ -109,13 +109,13 @@
                                 'note' => $person->note,
                                 'is_active' => (bool) $person->is_active,
                             ]))"
-                            class="w-8 h-8 rounded-lg text-gray-400 hover:text-indigo-600 hover:bg-indigo-50 flex items-center justify-center"
+                            class="w-8 h-8 rounded-lg text-gray-500 hover:text-indigo-600 hover:bg-indigo-50 flex items-center justify-center"
                             title="Edit"><i class="fas fa-pen text-xs"></i></button>
                         <form method="POST" action="{{ route('money.people.destroy', $person->id) }}" data-confirm-delete
                             data-confirm-delete-message="People with transactions are deactivated instead of deleted.">
                             @csrf @method('DELETE')
                             <button type="submit"
-                                class="w-8 h-8 rounded-lg text-gray-400 hover:text-rose-600 hover:bg-rose-50 flex items-center justify-center"
+                                class="w-8 h-8 rounded-lg text-gray-500 hover:text-rose-600 hover:bg-rose-50 flex items-center justify-center"
                                 title="Remove"><i class="fas fa-trash text-xs"></i></button>
                         </form>
                     </div>
@@ -134,15 +134,15 @@
 
                 <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
                     <div class="sm:col-span-2">
-                        <label class="{{ $label }}">Name <span class="text-rose-500">*</span></label>
-                        <input type="text" name="name" required x-model="form.name" class="{{ $input }}"
+                        <label for="people-index-name" class="{{ $label }}">Name <span class="text-rose-500">*</span></label>
+                        <input id="people-index-name" type="text" name="name" required x-model="form.name" class="{{ $input }}"
                             placeholder="আরিফ ভাই">
                         @error('name')<p class="mt-1 text-xs text-rose-600">{{ $message }}</p>@enderror
                     </div>
 
                     <div>
-                        <label class="{{ $label }}">Relation</label>
-                        <select name="relation" x-model="form.relation" class="{{ $input }}">
+                        <label for="people-index-relation" class="{{ $label }}">Relation</label>
+                        <select id="people-index-relation" name="relation" x-model="form.relation" class="{{ $input }}">
                             <option value="">—</option>
                             @foreach ($relations as $relation)
                                 <option value="{{ $relation }}">{{ $relation }}</option>
@@ -151,8 +151,8 @@
                     </div>
 
                     <div>
-                        <label class="{{ $label }}">Phone</label>
-                        <input type="text" name="phone" x-model="form.phone" class="{{ $input }}">
+                        <label for="people-index-phone" class="{{ $label }}">Phone</label>
+                        <input id="people-index-phone" type="text" name="phone" x-model="form.phone" class="{{ $input }}">
                     </div>
 
                     <div class="sm:col-span-2">
@@ -183,8 +183,8 @@
                         </div>
 
                         <div class="relative">
-                            <span class="absolute left-3 top-1/2 -translate-y-1/2 text-gray-400 text-sm">৳</span>
-                            <input type="number" step="0.01" min="0" name="opening_balance"
+                            <span class="absolute left-3 top-1/2 -translate-y-1/2 text-gray-500 text-sm">৳</span>
+                            <input aria-label="Opening balance amount" type="number" step="0.01" min="0" name="opening_balance"
                                 x-model="form.opening_balance" class="{{ $input }} pl-7" placeholder="0">
                         </div>
 
@@ -198,20 +198,20 @@
                     </div>
 
                     <div class="sm:col-span-2">
-                        <label class="{{ $label }}">Note</label>
-                        <textarea name="note" rows="2" x-model="form.note" class="{{ $input }}"></textarea>
+                        <label for="people-index-note" class="{{ $label }}">Note</label>
+                        <textarea id="people-index-note" name="note" rows="2" x-model="form.note" class="{{ $input }}"></textarea>
                     </div>
 
                     <label class="sm:col-span-2 flex items-center gap-2 cursor-pointer">
                         <input type="checkbox" name="is_active" value="1" x-model="form.is_active"
-                            class="rounded border-gray-300 text-emerald-600 focus:ring-emerald-500">
+                            class="rounded border-gray-300 text-emerald-700 focus:ring-emerald-500">
                         <span class="text-xs font-semibold text-gray-700">Active</span>
                     </label>
                 </div>
 
                 <div class="mt-5 flex items-center gap-2">
                     <button type="submit"
-                        class="px-4 py-2 rounded-lg bg-emerald-600 text-white text-sm font-semibold hover:bg-emerald-700">Save</button>
+                        class="px-4 py-2 rounded-lg bg-emerald-700 text-white text-sm font-semibold hover:bg-emerald-800">Save</button>
                     <button type="button" x-on:click="open = false"
                         class="px-4 py-2 rounded-lg border border-gray-300 text-sm font-semibold text-gray-700 hover:bg-gray-50">Cancel</button>
                 </div>

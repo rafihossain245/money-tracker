@@ -10,6 +10,8 @@
         $categoryMax = max(1, (float) $byCategory->max('total'));
     @endphp
 
+    @include('money._reminders')
+
     <section class="relative isolate overflow-hidden rounded-2xl bg-gradient-to-br from-emerald-950 via-emerald-900 to-teal-800 px-5 py-6 text-white shadow-lg sm:px-8 sm:py-8">
         <div class="pointer-events-none absolute -right-12 -top-20 -z-10 h-64 w-64 rounded-full border-[28px] border-white/5"></div>
         <div class="pointer-events-none absolute bottom-[-7rem] right-36 -z-10 h-56 w-56 rounded-full bg-emerald-400/10 blur-2xl"></div>
@@ -90,7 +92,7 @@
         {{-- Accounts --}}
         <x-money.card title="Accounts" subtitle="Balance in each wallet" class="overflow-hidden border-gray-200 shadow-sm lg:col-span-2" :padded="false">
             <x-slot:action>
-                <a href="{{ route('money.accounts.index') }}" class="text-xs font-semibold text-emerald-600 hover:underline">Manage</a>
+                <a href="{{ route('money.accounts.index') }}" class="text-xs font-semibold text-emerald-700 hover:underline">Manage</a>
             </x-slot:action>
 
             @forelse ($accounts as $account)
@@ -105,7 +107,7 @@
                         <p class="text-xs text-gray-500">
                             {{ $account->typeLabel() }}
                             @unless ($account->include_in_total)
-                                · <span class="text-amber-600 font-semibold">not counted</span>
+                                · <span class="text-amber-700 font-semibold">not counted</span>
                             @endunless
                         </p>
                     </div>
@@ -123,7 +125,7 @@
         {{-- People --}}
         <x-money.card title="কে কত পাবে / দিবে" subtitle="Outstanding with people" class="overflow-hidden border-gray-200 shadow-sm" :padded="false">
             <x-slot:action>
-                <a href="{{ route('money.people.index') }}" class="text-xs font-semibold text-emerald-600 hover:underline">All</a>
+                <a href="{{ route('money.people.index') }}" class="text-xs font-semibold text-emerald-700 hover:underline">All</a>
             </x-slot:action>
 
             @forelse ($people as $person)
@@ -134,11 +136,11 @@
                     </span>
                     <div class="min-w-0 flex-1">
                         <p class="text-sm font-semibold text-gray-900 truncate">{{ $person->name }}</p>
-                        <p class="text-xs {{ $person->balance > 0 ? 'text-amber-600' : 'text-indigo-600' }}">
+                        <p class="text-xs {{ $person->balance > 0 ? 'text-amber-700' : 'text-indigo-600' }}">
                             {{ $person->balance > 0 ? 'পাবো' : 'দিবো' }}
                         </p>
                     </div>
-                    <p class="text-sm font-bold {{ $person->balance > 0 ? 'text-amber-600' : 'text-indigo-600' }} whitespace-nowrap">
+                    <p class="text-sm font-bold {{ $person->balance > 0 ? 'text-amber-700' : 'text-indigo-600' }} whitespace-nowrap">
                         {{ taka(abs($person->balance)) }}
                     </p>
                 </a>
@@ -197,7 +199,7 @@
         {{-- Recent activity --}}
         <x-money.card title="Recent entries" class="lg:col-span-2" :padded="false">
             <x-slot:action>
-                <a href="{{ route('money.transactions.index') }}" class="text-xs font-semibold text-emerald-600 hover:underline">See all</a>
+                <a href="{{ route('money.transactions.index') }}" class="text-xs font-semibold text-emerald-700 hover:underline">See all</a>
             </x-slot:action>
 
             @forelse ($recent as $txn)
@@ -215,7 +217,7 @@
             {{-- Budgets --}}
             <x-money.card title="Budgets" subtitle="{{ now()->format('F') }} so far">
                 <x-slot:action>
-                    <a href="{{ route('money.budgets.index') }}" class="text-xs font-semibold text-emerald-600 hover:underline">Set</a>
+                    <a href="{{ route('money.budgets.index') }}" class="text-xs font-semibold text-emerald-700 hover:underline">Set</a>
                 </x-slot:action>
 
                 @forelse ($budgets as $budget)
@@ -234,7 +236,7 @@
                 @empty
                     <p class="text-xs text-gray-500 py-2">
                         No budget set for {{ now()->format('F') }}.
-                        <a href="{{ route('money.budgets.index') }}" class="text-emerald-600 font-semibold hover:underline">Set one</a>
+                        <a href="{{ route('money.budgets.index') }}" class="text-emerald-700 font-semibold hover:underline">Set one</a>
                         to see how much room is left.
                     </p>
                 @endforelse
@@ -243,7 +245,7 @@
             {{-- Savings goals --}}
             <x-money.card title="Savings goals">
                 <x-slot:action>
-                    <a href="{{ route('money.goals.index') }}" class="text-xs font-semibold text-emerald-600 hover:underline">All</a>
+                    <a href="{{ route('money.goals.index') }}" class="text-xs font-semibold text-emerald-700 hover:underline">All</a>
                 </x-slot:action>
 
                 @forelse ($goals as $goal)
@@ -263,7 +265,7 @@
                 @empty
                     <p class="text-xs text-gray-500 py-2">
                         No goal yet.
-                        <a href="{{ route('money.goals.index') }}" class="text-emerald-600 font-semibold hover:underline">Add one</a>
+                        <a href="{{ route('money.goals.index') }}" class="text-emerald-700 font-semibold hover:underline">Add one</a>
                         to give the savings a target.
                     </p>
                 @endforelse

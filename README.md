@@ -213,3 +213,20 @@ Snapshots from the build, in `/home/rafi/www/moneytracker-backup/`:
 
 `.env.backup-pre-strip` in the project root is the `.env` from before the
 storefront keys were removed.
+
+---
+
+## Development and maintenance
+
+```
+composer install && npm install     # npm install also enables the git hooks
+npm run dev                         # Tailwind / Vite while working
+composer format                     # fix code style (Pint)
+composer check                      # style + static analysis + tests
+```
+
+- Tests use the MySQL database `moneytracker_testing` and wipe it.
+- `git push` runs the same checks through Husky (`.husky/pre-push`).
+- Pull requests run `.github/workflows/ci.yml`; a push to `main` runs the same
+  checks and then deploys (`deploy.yml`, see the variables listed at its top).
+- Front end: Tailwind only. Run `npm run build` after adding classes.

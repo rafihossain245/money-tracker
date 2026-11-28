@@ -41,7 +41,7 @@ class CategoryController extends Controller
             $data['parent_id'] = null;
         }
 
-        if (!empty($data['parent_id']) && $category->children()->exists()) {
+        if (! empty($data['parent_id']) && $category->children()->exists()) {
             return back()->with('error', 'Move or delete the sub-categories first.');
         }
 

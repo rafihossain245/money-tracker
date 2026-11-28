@@ -28,7 +28,7 @@ class MoneySetupSeeder extends Seeder
             $this->seedCategories($user->id);
         }
 
-        $this->command?->info('Money defaults ready for ' . $users->count() . ' user(s).');
+        $this->command?->info('Money defaults ready for '.$users->count().' user(s).');
     }
 
     private function seedAccounts(int $userId): void

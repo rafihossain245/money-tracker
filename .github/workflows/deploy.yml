@@ -1,17 +1,36 @@
 name: Deploy to cPanel via SSH
 
+# Repository variables (Settings > Secrets and variables > Actions > Variables).
+# Each step stays off until its variable is set, because both depend on how the
+# server is laid out.
+#   APP_PATH        server folder of the app, e.g. /home/USER/public_html
+#   BUILD_PATH      server folder the built assets belong in, ending in /build
+#   RUN_MIGRATIONS  "true" to run `artisan migrate --force` after each deploy
+#   PHP_BIN         PHP binary on the server, if plain `php` is the wrong one
+
 on:
   push:
     branches:
-      - main  # adjust if needed
+      - main
+
+concurrency:
+  group: deploy
+  cancel-in-progress: false
+
+permissions:
+  contents: read
 
 jobs:
+  checks:
+    uses: ./.github/workflows/ci.yml
+
   deploy:
+    needs: checks
     runs-on: ubuntu-latest
 
     steps:
       - name: Checkout code
-        uses: actions/checkout@v3
+        uses: actions/checkout@v4
 
       - name: Set up SSH key
         run: |
@@ -36,5 +55,29 @@ jobs:
             --exclude '/node_modules/' \
             --exclude '/storage/' \
             --exclude '/.github/' \
+            --exclude '/.husky/' \
             --exclude '/.git/' \
             ./ ${{ secrets.CPANEL_USERNAME }}@${{ secrets.CPANEL_HOST }}:/home/${{ secrets.CPANEL_USERNAME }}/public_html/
+
+      - uses: actions/setup-node@v4
+        if: vars.BUILD_PATH != ''
+        with:
+          node-version: '22'
+          cache: npm
+
+      - name: Build and upload front-end assets
+        if: vars.BUILD_PATH != ''
+        run: |
+          case "${{ vars.BUILD_PATH }}" in
+            */build) ;;
+            *) echo "BUILD_PATH must end in /build"; exit 1 ;;
+          esac
+          npm ci
+          npm run build
+          rsync -az public/build/ "${{ secrets.CPANEL_USERNAME }}@${{ secrets.CPANEL_HOST }}:${{ vars.BUILD_PATH }}/"
+
+      - name: Run database migrations
+        if: vars.RUN_MIGRATIONS == 'true' && vars.APP_PATH != ''
+        run: |
+          ssh ${{ secrets.CPANEL_USERNAME }}@${{ secrets.CPANEL_HOST }} \
+            "cd '${{ vars.APP_PATH }}' && ${{ vars.PHP_BIN || 'php' }} artisan migrate --force && ${{ vars.PHP_BIN || 'php' }} artisan view:clear"

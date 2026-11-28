@@ -32,6 +32,6 @@ trait BelongsToOwner
      */
     public function scopeOwned(Builder $query, ?int $userId = null): Builder
     {
-        return $query->where($this->getTable() . '.user_id', $userId ?? Auth::id());
+        return $query->where($this->getTable().'.user_id', $userId ?? Auth::id());
     }
 }

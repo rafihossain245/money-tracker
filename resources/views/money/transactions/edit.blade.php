@@ -9,7 +9,7 @@
         <div class="flex flex-wrap items-center justify-between gap-3 mb-5">
             <div class="flex items-center gap-3">
                 <a href="{{ route('money.day', ['date' => $transaction->txn_date->toDateString()]) }}"
-                    class="w-9 h-9 rounded-lg border border-gray-300 bg-white text-gray-600 hover:bg-gray-50 flex items-center justify-center">
+                    class="w-9 h-9 rounded-lg border border-gray-300 bg-white text-gray-600 hover:bg-gray-50 flex items-center justify-center" aria-label="Back">
                     <i class="fas fa-arrow-left text-xs"></i>
                 </a>
                 <div>
@@ -19,6 +19,11 @@
                     </p>
                 </div>
             </div>
+
+            <a href="{{ route('money.transactions.receipt', $transaction) }}" target="_blank" rel="noopener"
+                class="ml-auto inline-flex items-center gap-2 px-3.5 py-2 rounded-lg border border-gray-300 bg-white text-sm font-semibold text-gray-700 hover:bg-gray-50">
+                <i class="fas fa-print"></i>Receipt
+            </a>
 
             <form method="POST" action="{{ route('money.transactions.destroy', $transaction) }}" data-confirm-delete
                 data-confirm-delete-message="Balances will be recalculated without this entry.">

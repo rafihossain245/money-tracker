@@ -2,6 +2,7 @@
 
 namespace App\Http\Requests\Money;
 
+use App\Models\Money\Category;
 use App\Models\Money\Transaction;
 use Illuminate\Foundation\Http\FormRequest;
 use Illuminate\Validation\Rule;
@@ -37,6 +38,7 @@ class TransactionRequest extends FormRequest
             'fee' => ['nullable', 'numeric', 'min:0', 'max:999999999'],
             'vat' => ['nullable', 'numeric', 'min:0', 'max:999999999'],
             'txn_date' => ['required', 'date'],
+            'due_date' => ['nullable', 'date', 'after_or_equal:txn_date'],
             'title' => ['required', 'string', 'max:255'],
             'note' => ['nullable', 'string', 'max:2000'],
             'reference' => ['nullable', 'string', 'max:255'],
@@ -83,6 +85,8 @@ class TransactionRequest extends FormRequest
         $type = $this->input('type');
 
         $this->merge([
+            // Only money lent or borrowed is expected back.
+            'due_date' => in_array($type, ['lend', 'borrow'], true) ? $this->input('due_date') : null,
             'fee' => $this->filled('fee') ? $this->input('fee') : 0,
             'vat' => $this->filled('vat') ? $this->input('vat') : 0,
             'to_account_id' => $type === 'transfer' ? $this->input('to_account_id') : null,
@@ -99,11 +103,11 @@ class TransactionRequest extends FormRequest
             $type = $this->input('type');
             $categoryId = $this->input('category_id');
 
-            if (!$categoryId || !in_array($type, Transaction::CATEGORY_TYPES, true)) {
+            if (! $categoryId || ! in_array($type, Transaction::CATEGORY_TYPES, true)) {
                 return;
             }
 
-            $categoryType = \App\Models\Money\Category::whereKey($categoryId)->value('type');
+            $categoryType = Category::whereKey($categoryId)->value('type');
 
             if ($categoryType && $categoryType !== $type) {
                 $validator->errors()->add('category_id', "That is a {$categoryType} category — pick a {$type} one.");
