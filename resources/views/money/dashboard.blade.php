@@ -25,11 +25,11 @@
         </x-slot:meta>
         <x-slot:actions>
             <a href="{{ route('money.transactions.create') }}"
-                class="inline-flex flex-1 items-center justify-center gap-2 rounded-lg bg-brand-700 px-4 py-3 sm:flex-none sm:py-2.5 text-sm font-semibold text-white hover:bg-brand-800">
+                class="inline-flex items-center gap-2 rounded-lg bg-brand-700 px-4 py-2.5 max-md:hidden text-sm font-semibold text-white hover:bg-brand-800">
                 <i class="fas fa-plus"></i>Add entry
             </a>
             <a href="{{ route('money.day') }}"
-                class="inline-flex flex-1 items-center justify-center gap-2 rounded-lg bg-white px-4 py-3 sm:flex-none sm:py-2.5 text-sm font-semibold text-slate-900 hover:bg-gray-100">
+                class="inline-flex items-center gap-2 rounded-lg bg-white px-4 py-2.5 max-md:hidden text-sm font-semibold text-slate-900 hover:bg-gray-100">
                 <i class="fas fa-calendar-day"></i>Today's sheet
             </a>
         </x-slot:actions>
@@ -223,7 +223,7 @@
 
             @forelse ($recent as $txn)
                 <div class="border-b border-gray-50 last:border-0">
-                    <x-money.txn-row :txn="$txn" show-date :return-to="route('money.dashboard')" />
+                    <x-money.txn-row :txn="$txn" show-date :show-actions="false" />
                 </div>
             @empty
                 <x-money.empty icon="fa-receipt" title="No entries yet"

@@ -13,6 +13,8 @@
     $amountClass = $txn->isTransfer() ? 'text-indigo-600' : ($txn->isMoneyIn() ? 'text-emerald-700' : 'text-rose-600');
 
     $context = collect([
+        // On the second line, so it never wraps awkwardly after a long title.
+        $showDate ? $txn->txn_date->format('d M Y') : null,
         $txn->category?->fullName(),
         $txn->person?->name,
         $txn->isTransfer()
@@ -32,9 +34,6 @@
         <div class="flex flex-wrap items-center gap-2">
             <x-money.type-badge :type="$txn->type" :label="$txn->shortTypeLabel()" />
             <span class="text-sm font-semibold text-gray-900 break-words">{{ $txn->title }}</span>
-            @if ($showDate)
-                <span class="text-[11px] text-gray-500">{{ $txn->txn_date->format('d M Y') }}</span>
-            @endif
         </div>
 
         @if ($context)

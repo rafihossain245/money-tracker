@@ -1,4 +1,5 @@
-{{-- Tabs for the screens that belong together, shown above the page. --}}
+{{-- Tabs for the screens that belong together, shown above the page. The first
+     group is left out on phones: the bottom bar already holds all of it. --}}
 @php
     $groups = [
         [
@@ -30,7 +31,7 @@
 @endphp
 
 @if ($current)
-    <nav aria-label="Section" class="mb-4 flex gap-1 overflow-x-auto [scrollbar-width:none] rounded-xl border border-gray-200 bg-white p-1 shadow-sm">
+    <nav aria-label="Section" class="{{ $current === $groups[0] ? 'max-md:hidden' : '' }} mb-4 flex gap-1 overflow-x-auto [scrollbar-width:none] rounded-xl border border-gray-200 bg-white p-1 shadow-sm">
         @foreach ($current as [$route, $pattern, $icon, $label])
             @php $active = request()->routeIs($pattern); @endphp
             <a href="{{ route($route) }}" @if ($active) aria-current="page" @endif

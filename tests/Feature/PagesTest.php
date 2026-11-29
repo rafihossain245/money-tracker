@@ -34,6 +34,11 @@ class PagesTest extends TestCase
 
         $this->actingAs($user);
 
+        // The dashboard only shows recent entries; changing them happens elsewhere.
+        $this->get(route('money.dashboard'))->assertOk()->assertSee('lunch')
+            ->assertDontSee(route('money.transactions.edit', Transaction::sole()))
+            ->assertDontSee('title="Delete"', false);
+
         $this->get(route('money.goals.index'))->assertOk()->assertSee('Edit Laptop')->assertSee('বাকি');
         // A yearly bill counts as a twelfth of itself each month.
         $this->get(route('money.recurring.index'))->assertOk()->assertSee('Edit Mess bill')->assertSee('৳100');
