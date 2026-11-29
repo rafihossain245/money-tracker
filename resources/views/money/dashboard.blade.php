@@ -57,7 +57,7 @@
                         <i class="fas {{ $icon }} text-base text-brand-700"></i>{{ $label }}
                     </a>
                 @endforeach
-                <button type="button" x-on:click="lending = true" class="{{ $quickClass }}">
+                <button type="button" data-write x-on:click="lending = true" class="{{ $quickClass }}">
                     <i class="fas fa-handshake text-base text-brand-700"></i>{{ __('terms.debt') }}
                 </button>
             </nav>
