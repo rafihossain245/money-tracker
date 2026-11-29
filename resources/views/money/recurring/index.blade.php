@@ -26,7 +26,7 @@
                 ['মাসে যায় (আন্দাজ)', taka($perMonth(['expense'])), 'out'],
             ]">
             <x-slot:actions>
-                <button type="button" @click="open = !open" class="btn btn-primary"><i class="fas fa-plus"></i>যোগ করুন</button>
+                <button type="button" data-write @click="open = !open" class="btn btn-primary"><i class="fas fa-plus"></i>যোগ করুন</button>
             </x-slot:actions>
         </x-money.hero>
 

@@ -27,7 +27,7 @@
 
     </style>
 </head>
-<body class="bg-paper text-slate-800">
+<body class="bg-paper text-slate-800 {{ auth()->user()->canWrite() ? '' : 'read-only' }}">
 
     <!-- Sidebar -->
     @include('layout.sidebar')

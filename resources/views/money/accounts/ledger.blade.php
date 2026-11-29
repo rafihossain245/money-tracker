@@ -34,9 +34,9 @@
                     <a href="{{ route('money.transactions.create', ['type' => 'income'] + $entry) }}" x-on:click.prevent="$dispatch('open-entry', 'income')" class="btn btn-secondary"><i class="fas fa-arrow-down text-emerald-700"></i>আয় যোগ</a>
                     <a href="{{ route('money.transactions.create', ['type' => 'expense'] + $entry) }}" x-on:click.prevent="$dispatch('open-entry', 'expense')" class="btn btn-secondary"><i class="fas fa-arrow-up text-rose-700"></i>খরচ যোগ</a>
                     <a href="{{ route('money.transactions.create', ['type' => 'transfer'] + $entry) }}" x-on:click.prevent="$dispatch('open-entry', 'transfer')" class="btn btn-secondary"><i class="fas fa-right-left"></i>Transfer</a>
-                    <button type="button" @click="milan = !milan" :aria-expanded="milan" class="btn btn-soft"><i class="fas fa-scale-balanced"></i>{{ __('terms.reconcile') }}</button>
+                    <button type="button" data-write @click="milan = !milan" :aria-expanded="milan" class="btn btn-soft"><i class="fas fa-scale-balanced"></i>{{ __('terms.reconcile') }}</button>
                 @endif
-                <button type="button" x-data x-on:click="$dispatch('edit-account', @js($asForm($account)))" class="btn btn-quiet !px-3" aria-label="Edit {{ $account->name }}"><i class="fas fa-pen"></i></button>
+                <button type="button" data-write x-data x-on:click="$dispatch('edit-account', @js($asForm($account)))" class="btn btn-quiet !px-3" aria-label="Edit {{ $account->name }}"><i class="fas fa-pen"></i></button>
             </x-slot:actions>
         </x-money.hero>
 

@@ -91,6 +91,8 @@ class SubscriptionTest extends TestCase
         $this->actingAs($this->expired());
 
         $this->get(route('money.dashboard'))->assertOk()->assertSee('Renew');
+        // Controls that change things are hidden, not just refused.
+        $this->get(route('money.accounts.index'))->assertSee('read-only', false)->assertSee('data-write', false);
         $this->get(route('money.reports.export'))->assertOk();
         $this->post(route('money.accounts.store'), ['name' => 'X', 'type' => 'cash'])->assertRedirect(route('billing.index'));
         $this->assertSame(0, Account::count());

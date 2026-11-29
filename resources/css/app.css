@@ -233,3 +233,18 @@
     .fold-table td:first-child { width: 100%; }
     .fold-table td[data-label]::before { content: attr(data-label) ' '; font-weight: 400; color: var(--color-slate-500); }
 }
+
+/* An ended subscription can read, print and export. Controls that would change
+   something are not offered; the server refuses them regardless. */
+.read-only [data-write],
+.read-only a[href*='/transactions/create'],
+.read-only a[href*='recurring?edit='],
+.read-only button[aria-label^='Edit '],
+.read-only button[aria-label^='Delete '],
+.read-only button[aria-label^='Remove '],
+.read-only form[action*='/recurring/'],
+.read-only form[action$='/accounts/recalculate'],
+.read-only form[action$='/reconcile'],
+.read-only form[action$='/copy-previous'] {
+    display: none !important;
+}

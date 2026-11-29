@@ -38,7 +38,7 @@
                 ['দিনে খরচ করতে পারেন', $daysLeft && $left > 0 ? taka($left / $daysLeft) : '—', 'plain'],
             ]">
             <x-slot:actions>
-                <button type="button" x-on:click="set()" class="btn btn-primary"><i class="fas fa-plus"></i>Budget দিন</button>
+                <button type="button" data-write x-on:click="set()" class="btn btn-primary"><i class="fas fa-plus"></i>Budget দিন</button>
             </x-slot:actions>
         </x-money.hero>
 
@@ -121,7 +121,7 @@
                         <div class="mt-3 flex items-center gap-1 border-t border-gray-100 pt-2">
                             <a href="{{ route('money.transactions.index', $range + ['category_id' => $budget->category_id]) }}"
                                 class="section-link mr-auto">খরচগুলো দেখুন</a>
-                            <button type="button" x-on:click="set({{ (int) $budget->category_id }}, {{ (float) $budget->amount }})"
+                            <button type="button" data-write x-on:click="set({{ (int) $budget->category_id }}, {{ (float) $budget->amount }})"
                                 class="icon-btn"
                                 title="Change limit" aria-label="Change limit for {{ $name }}"><i class="fas fa-pen text-xs"></i></button>
                             <form method="POST" action="{{ route('money.budgets.destroy', $budget) }}" data-confirm-delete="The budget line is removed; the spending stays.">
@@ -142,7 +142,7 @@
                         <span class="h-2.5 w-2.5 shrink-0 rounded-full" style="background: {{ $row['category']->displayColor() }}"></span>
                         <p class="min-w-0 flex-1 break-words text-sm font-semibold text-slate-900">{{ $row['category']->fullName() }}</p>
                         <p class="text-sm font-bold tabular-nums text-slate-900">{{ taka($row['spent']) }}</p>
-                        <button type="button" x-on:click="set({{ $row['category']->id }})"
+                        <button type="button" data-write x-on:click="set({{ $row['category']->id }})"
                             class="btn btn-soft">Budget দিন</button>
                     </div>
                 @endforeach

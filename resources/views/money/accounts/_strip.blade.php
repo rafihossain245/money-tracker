@@ -48,7 +48,7 @@
             [__('terms.all_active'), taka($all), 'plain'],
         ]">
             <x-slot:actions>
-                <button type="button" x-on:click="openCreate()" class="btn btn-primary"><i class="fas fa-plus"></i>Account যোগ</button>
+                <button type="button" data-write x-on:click="openCreate()" class="btn btn-primary"><i class="fas fa-plus"></i>Account যোগ</button>
                 <form method="POST" action="{{ route('money.accounts.recalculate') }}">
                     @csrf
                     <button type="submit" title="সব লেনদেন থেকে balance আবার হিসাব করুন" aria-label="Recalculate balances" class="btn btn-secondary !px-3"><i class="fas fa-rotate"></i></button>
@@ -77,7 +77,7 @@
                             </span>
                         </a>
                         <div x-data="{ menu: false }" class="relative shrink-0" x-on:keydown.escape="menu = false">
-                            <button type="button" x-on:click="menu = !menu" :aria-expanded="menu" aria-label="{{ $account->name }} এর আরও কাজ" class="icon-btn"><i class="fas fa-ellipsis-vertical"></i></button>
+                            <button type="button" data-write x-on:click="menu = !menu" :aria-expanded="menu" aria-label="{{ $account->name }} এর আরও কাজ" class="icon-btn"><i class="fas fa-ellipsis-vertical"></i></button>
                             <div x-show="menu" x-cloak x-on:click.outside="menu = false" class="absolute right-0 top-11 z-20 w-44 rounded-xl border border-gray-200 bg-white p-1 shadow-lg">
                                 <button type="button" x-on:click="menu = false; openEdit(@js($asForm($account)))" aria-label="Edit {{ $account->name }}"
                                     class="flex min-h-11 w-full items-center gap-3 rounded-lg px-3 text-sm font-medium text-slate-800 hover:bg-gray-100"><i class="fas fa-pen w-4"></i>Edit</button>

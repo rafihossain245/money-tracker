@@ -37,7 +37,7 @@
                 ['পাবো − দেবো', taka($totals['net']), $totals['net'] >= 0 ? 'plain' : 'out'],
             ]">
             <x-slot:actions>
-                <button type="button" x-on:click="openCreate()" class="btn btn-primary"><i class="fas fa-user-plus"></i>মানুষ যোগ</button>
+                <button type="button" data-write x-on:click="openCreate()" class="btn btn-primary"><i class="fas fa-user-plus"></i>মানুষ যোগ</button>
             </x-slot:actions>
         </x-money.hero>
 

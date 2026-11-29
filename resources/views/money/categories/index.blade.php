@@ -40,8 +40,8 @@
                 [__('terms.income'), taka($earned), 'in'],
             ]">
             <x-slot:actions>
-                <button type="button" x-on:click="openCreate('expense')" class="btn btn-primary"><i class="fas fa-plus"></i>খরচের category</button>
-                <button type="button" x-on:click="openCreate('income')" class="btn btn-secondary"><i class="fas fa-plus"></i>আয়ের category</button>
+                <button type="button" data-write x-on:click="openCreate('expense')" class="btn btn-primary"><i class="fas fa-plus"></i>খরচের category</button>
+                <button type="button" data-write x-on:click="openCreate('income')" class="btn btn-secondary"><i class="fas fa-plus"></i>আয়ের category</button>
             </x-slot:actions>
         </x-money.hero>
 

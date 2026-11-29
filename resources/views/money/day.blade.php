@@ -43,7 +43,7 @@
 
         <div class="section-head">
             <h2>{{ $entries->count() }} টা লেনদেন</h2>
-            <button type="button" x-on:click="add = !add" :aria-expanded="add" class="btn btn-primary"><i class="fas fa-plus"></i>এই দিনে যোগ করুন</button>
+            <button type="button" data-write x-on:click="add = !add" :aria-expanded="add" class="btn btn-primary"><i class="fas fa-plus"></i>এই দিনে যোগ করুন</button>
         </div>
 
         <div x-show="add" x-cloak class="surface mb-3 px-4 pt-4">

@@ -41,7 +41,7 @@
                 ['আরও লাগবে', taka($live->sum(fn ($goal) => $goal->remaining())), 'plain'],
             ]">
             <x-slot:actions>
-                <button type="button" x-on:click="openCreate()" class="btn btn-primary"><i class="fas fa-plus"></i>লক্ষ্য যোগ</button>
+                <button type="button" data-write x-on:click="openCreate()" class="btn btn-primary"><i class="fas fa-plus"></i>লক্ষ্য যোগ</button>
             </x-slot:actions>
         </x-money.hero>
 
@@ -103,7 +103,7 @@
                                     'account_id' => $goal->account_id ?? '',
                                     'status' => $goal->status,
                                     'note' => $goal->note ?? '',
-                                ]))" class="btn btn-soft mr-auto">জমা কত হলো লিখুন</button>
+                                ]))" data-write class="btn btn-soft mr-auto">জমা কত হলো লিখুন</button>
                                 @endif
                                 <button type="button" x-on:click="openEdit(@js([
                                     'id' => $goal->id,
