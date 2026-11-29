@@ -59,7 +59,7 @@ jobs:
             --exclude '/.git/' \
             ./ ${{ secrets.CPANEL_USERNAME }}@${{ secrets.CPANEL_HOST }}:/home/${{ secrets.CPANEL_USERNAME }}/public_html/
 
-      - uses: actions/setup-node@v4
+      - uses: actions/setup-node@v7
         if: vars.BUILD_PATH != ''
         with:
           node-version: '22'
