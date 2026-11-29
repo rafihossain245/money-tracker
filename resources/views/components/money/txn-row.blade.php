@@ -33,7 +33,7 @@
 <a href="{{ $card['edit'] }}" x-on:click.prevent="entry = @js($card)" aria-label="Details of {{ $txn->title }}"
     class="flex items-center gap-3 px-4 py-3 transition-colors hover:bg-gray-50 focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-brand-700">
     @if ($number !== null)
-        <span class="w-5 shrink-0 text-center text-xs font-semibold text-slate-400">{{ $number }}</span>
+        <span class="w-5 shrink-0 text-center text-xs font-semibold text-slate-600">{{ $number }}</span>
     @endif
     <span aria-hidden="true" class="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-gray-100 text-sm text-slate-600"
         @if ($txn->category?->color) style="color: {{ $txn->category->color }}; background: {{ $txn->category->color }}1a" @endif>

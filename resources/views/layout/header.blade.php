@@ -17,7 +17,7 @@
         </div>
 
         <div class="flex items-center gap-1">
-            <a href="{{ route('money.day') }}" class="btn btn-quiet font-medium">
+            <a href="{{ route('money.day') }}" class="btn btn-quiet whitespace-nowrap font-medium max-[359px]:hidden">
                 <i class="fas fa-calendar-day"></i>{{ now()->format('d M') }}
             </a>
             <button type="button" x-data x-on:click="$dispatch('open-more')" aria-label="Account and more"

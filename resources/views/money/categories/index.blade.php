@@ -51,13 +51,13 @@
                     @forelse ($list as $category)
                         <div class="border-b border-gray-100 last:border-0">
                             <div class="flex items-center gap-3 py-1 pl-4 pr-1 {{ $category->is_active ? '' : 'opacity-60' }}">
-                                <span class="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl text-sm font-bold text-white" style="background: {{ $category->displayColor() }}">{{ mb_strtoupper(mb_substr($category->name, 0, 1)) }}</span>
+                                <span aria-hidden="true" class="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl text-sm font-bold text-white" style="background: {{ $category->displayColor() }}">{{ mb_strtoupper(mb_substr($category->name, 0, 1)) }}</span>
                                 <p class="min-w-0 flex-1 break-words text-sm font-semibold text-slate-900">
                                     {{ $category->name }}
                                     @unless ($category->is_active)<span class="ml-1 text-[11px] font-normal text-slate-500">(বন্ধ)</span>@endunless
                                 </p>
                                 @php $total = (float) ($monthTotals[$category->id] ?? 0); @endphp
-                                <p class="figure text-sm font-bold {{ $total > 0 ? $tone : 'text-slate-400' }}">{{ $total > 0 ? taka($total) : '—' }}</p>
+                                <p class="figure text-sm font-bold {{ $total > 0 ? $tone : 'text-slate-500' }}">{{ $total > 0 ? taka($total) : '—' }}</p>
                                 @include('money.categories._actions', ['category' => $category])
                             </div>
 
@@ -66,7 +66,7 @@
                                 <div class="flex items-center gap-3 bg-paper pl-14 pr-1 {{ $child->is_active ? '' : 'opacity-60' }}">
                                     <span class="h-2 w-2 shrink-0 rounded-full" style="background: {{ $child->displayColor() }}"></span>
                                     <p class="min-w-0 flex-1 break-words text-sm text-slate-700">{{ $child->name }}</p>
-                                    <p class="figure text-sm font-semibold {{ $total > 0 ? $tone : 'text-slate-400' }}">{{ $total > 0 ? taka($total) : '—' }}</p>
+                                    <p class="figure text-sm font-semibold {{ $total > 0 ? $tone : 'text-slate-500' }}">{{ $total > 0 ? taka($total) : '—' }}</p>
                                     @include('money.categories._actions', ['category' => $child])
                                 </div>
                             @endforeach

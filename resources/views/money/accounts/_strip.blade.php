@@ -55,7 +55,7 @@
                 </form>
             </x-slot:actions>
         </x-money.hero>
-        <p class="-mt-2 mb-3 text-xs text-slate-500">যে account “হিসাবে ধরা” আছে, শুধু সেগুলোই ব্যবহারযোগ্য টাকায় যোগ হয়।</p>
+        <p class="-mt-2 mb-3 text-xs text-slate-600">যে account “হিসাবে ধরা” আছে, শুধু সেগুলোই ব্যবহারযোগ্য টাকায় যোগ হয়।</p>
 
         @if ($accounts->isEmpty())
             <x-money.card class="mb-4">

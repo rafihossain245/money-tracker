@@ -46,7 +46,7 @@
     <div id="ledger" x-data="{ entry: null }" class="surface scroll-mt-20 overflow-hidden">
         @include('money._ledger-toolbar', ['shown' => $visible->total(), 'total' => $rows->count()])
 
-        <div class="overflow-x-auto">
+        <div class="relative overflow-x-auto">
             <table class="stack-table w-full text-sm">
                 <thead class="bg-gray-50">
                     <tr>

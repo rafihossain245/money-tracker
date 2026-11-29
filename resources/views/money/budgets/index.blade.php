@@ -42,7 +42,7 @@
             </x-slot:actions>
         </x-money.hero>
 
-        <p class="-mt-2 mb-3 text-xs text-slate-500">শুধু যে category-তে budget দিয়েছেন সেই category-র খরচের অঙ্ক ধরা হয়। চার্জ, ভ্যাট আর ভেতরের sub-category-র খরচ এতে যোগ হয় না।</p>
+        <p class="-mt-2 mb-3 text-xs text-slate-600">শুধু যে category-তে budget দিয়েছেন সেই category-র খরচের অঙ্ক ধরা হয়। চার্জ, ভ্যাট আর ভেতরের sub-category-র খরচ এতে যোগ হয় না।</p>
 
         {{-- Month, then which budgets to look at. --}}
         <div class="mb-4 flex flex-wrap items-center gap-2 rounded-2xl border border-gray-200 bg-white p-3 shadow-sm">
@@ -90,7 +90,7 @@
                     <li x-show="show === 'all' || show === '{{ $key }}'"
                         class="flex flex-col rounded-2xl border bg-white p-4 {{ $budget->over ? 'border-rose-200' : 'border-gray-200' }}">
                         <div class="flex items-center gap-3">
-                            <span class="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl text-sm font-bold text-white shadow-inner" style="background: {{ $color }}">
+                            <span aria-hidden="true" class="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl text-sm font-bold text-white" style="background: {{ $color }}">
                                 {{ mb_strtoupper(mb_substr($name, 0, 1)) }}
                             </span>
                             <h2 class="min-w-0 flex-1 break-words text-base font-semibold text-slate-900">{{ $name }}</h2>
