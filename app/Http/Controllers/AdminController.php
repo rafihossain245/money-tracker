@@ -21,7 +21,7 @@ class AdminController extends Controller
             'payments' => SubscriptionPayment::with('user')
                 ->orderByRaw("status = 'pending' DESC")
                 ->latest('id')
-                ->paginate(25),
+                ->paginate(10),
         ]);
     }
 
@@ -29,7 +29,7 @@ class AdminController extends Controller
     {
         return view('admin.users', [
             'title' => 'Users',
-            'users' => User::orderByDesc('id')->paginate(25),
+            'users' => User::orderByDesc('id')->paginate(10),
         ]);
     }
 

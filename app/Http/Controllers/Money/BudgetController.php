@@ -45,11 +45,30 @@ class BudgetController extends Controller
             ->sortByDesc('percent')
             ->values();
 
+        $categories = Category::owned()->active()->expense()->with('parent')->orderBy('name')->get();
+
+        // Spending that has no ceiling yet is the part a budget page usually hides.
+        $unbudgeted = $categories
+            ->reject(fn (Category $category) => $budgets->contains('category_id', $category->id))
+            ->map(fn (Category $category) => ['category' => $category, 'spent' => (float) ($spent[$category->id] ?? 0)])
+            ->filter(fn (array $row) => $row['spent'] > 0)
+            ->sortByDesc('spent')
+            ->values();
+
+        // Days still to be lived on what is left, counting today.
+        $daysLeft = match (true) {
+            $month->isSameMonth(now()) => (int) now()->startOfDay()->diffInDays($month->copy()->endOfMonth()->startOfDay()) + 1,
+            $month->isFuture() => $month->daysInMonth,
+            default => 0,
+        };
+
         return view('money.budgets.index', [
             'title' => 'Budgets',
             'month' => $month,
             'budgets' => $budgets,
-            'categories' => Category::owned()->active()->expense()->orderBy('name')->get(),
+            'unbudgeted' => $unbudgeted,
+            'daysLeft' => $daysLeft,
+            'categories' => $categories,
             'totalBudget' => $budgets->sum('amount'),
             'totalSpent' => $budgets->sum('spent'),
         ]);

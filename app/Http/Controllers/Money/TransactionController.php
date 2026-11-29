@@ -27,7 +27,7 @@ class TransactionController extends Controller
 
         return view('money.transactions.index', [
             'title' => 'Transactions',
-            'transactions' => $query->paginate(25)->withQueryString(),
+            'transactions' => $query->paginate(10)->withQueryString(),
             'summary' => $summary,
             'from' => $from,
             'to' => $to,

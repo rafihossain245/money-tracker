@@ -39,11 +39,8 @@ trait ReadsPeriod
      */
     private function paginate(Collection $rows, Request $request): LengthAwarePaginator
     {
-        $data = $request->validate([
-            'page' => ['nullable', 'integer', 'min:1'],
-            'per_page' => ['nullable', 'in:25,50,100'],
-        ]);
-        $size = (int) ($data['per_page'] ?? 25);
+        $data = $request->validate(['page' => ['nullable', 'integer', 'min:1']]);
+        $size = 10;
         // Past the end, for example after deleting the last row, means the last page.
         $page = min((int) ($data['page'] ?? 1), max(1, (int) ceil($rows->count() / $size)));
 

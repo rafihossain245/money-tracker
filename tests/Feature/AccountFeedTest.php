@@ -85,7 +85,7 @@ class AccountFeedTest extends TestCase
     {
         $food = Category::first();
 
-        foreach (range(1, 30) as $n) {
+        foreach (range(1, 15) as $n) {
             Transaction::create([
                 'user_id' => $this->user->id, 'type' => 'expense', 'amount' => 1, 'title' => "row {$n}.",
                 'txn_date' => '2026-09-30', 'account_id' => $this->cash->id, 'category_id' => $food->id,
@@ -93,8 +93,8 @@ class AccountFeedTest extends TestCase
         }
 
         foreach ([route('money.accounts.index'), route('money.accounts.ledger', $this->cash)] as $url) {
-            $first = $this->get($url)->assertSee('aria-label="Edit row 30."', false)->assertDontSee('aria-label="Edit row 1."', false);
-            $this->assertCount(25, $first->viewData('visible'));
+            $first = $this->get($url)->assertSee('aria-label="Edit row 15."', false)->assertDontSee('aria-label="Edit row 1."', false);
+            $this->assertCount(10, $first->viewData('visible'));
             $closing = $first->viewData('closing');
 
             $second = $this->get($url.'?page=2')->assertSee('aria-label="Edit row 1."', false)->assertViewHas('closing', $closing);
@@ -102,7 +102,6 @@ class AccountFeedTest extends TestCase
 
             // Past the end lands on the last page, not on an empty one.
             $this->assertSame(2, $this->get($url.'?page=99')->viewData('visible')->currentPage());
-            $this->assertSame(1, $this->get($url.'?per_page=50')->viewData('visible')->lastPage());
         }
 
         $ledger = route('money.accounts.ledger', $this->cash);

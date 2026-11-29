@@ -24,11 +24,6 @@
         @endforeach
     @endif
 
-    {{-- A new search or date keeps the chosen page size, and starts on page one. --}}
-    @if (request('per_page'))
-        <input type="hidden" name="per_page" value="{{ request('per_page') }}">
-    @endif
-
     <div class="relative min-w-0 flex-1 basis-56">
         <i class="fas fa-magnifying-glass pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 text-xs text-slate-400"></i>
         <input type="search" name="q" value="{{ $q }}" aria-label="Search entries" placeholder="Search description, reference or amount…"
