@@ -82,27 +82,27 @@ class TransactionSearch
             ->orderByDesc('txn_date')
             ->orderByDesc('id');
 
-        if (!empty($filters['type'])) {
+        if (! empty($filters['type'])) {
             $query->where('type', $filters['type']);
         }
 
-        if (!empty($filters['account_id'])) {
+        if (! empty($filters['account_id'])) {
             $query->where(function (Builder $q) use ($filters) {
                 $q->where('account_id', $filters['account_id'])
                     ->orWhere('to_account_id', $filters['account_id']);
             });
         }
 
-        if (!empty($filters['category_id'])) {
+        if (! empty($filters['category_id'])) {
             $query->where('category_id', $filters['category_id']);
         }
 
-        if (!empty($filters['person_id'])) {
+        if (! empty($filters['person_id'])) {
             $query->where('person_id', $filters['person_id']);
         }
 
-        if (!empty($filters['q'])) {
-            $term = '%' . trim($filters['q']) . '%';
+        if (! empty($filters['q'])) {
+            $term = '%'.trim($filters['q']).'%';
             $query->where(function (Builder $q) use ($term, $filters) {
                 $q->where('title', 'like', $term)
                     ->orWhere('note', 'like', $term)
@@ -190,7 +190,7 @@ class TransactionSearch
             ->selectRaw('MIN(txn_date) AS first_date, MAX(txn_date) AS last_date')
             ->first();
 
-        if (!$range?->first_date) {
+        if (! $range?->first_date) {
             return [$today->copy(), $today->copy()->endOfDay()];
         }
 

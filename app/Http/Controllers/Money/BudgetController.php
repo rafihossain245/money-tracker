@@ -15,7 +15,7 @@ class BudgetController extends Controller
     public function index(Request $request)
     {
         $month = $request->filled('month')
-            ? Carbon::parse($request->month . '-01')->startOfMonth()
+            ? Carbon::parse($request->month.'-01')->startOfMonth()
             : now()->startOfMonth();
 
         $userId = auth()->id();
@@ -45,11 +45,30 @@ class BudgetController extends Controller
             ->sortByDesc('percent')
             ->values();
 
+        $categories = Category::owned()->active()->expense()->with('parent')->orderBy('name')->get();
+
+        // Spending that has no ceiling yet is the part a budget page usually hides.
+        $unbudgeted = $categories
+            ->reject(fn (Category $category) => $budgets->contains('category_id', $category->id))
+            ->map(fn (Category $category) => ['category' => $category, 'spent' => (float) ($spent[$category->id] ?? 0)])
+            ->filter(fn (array $row) => $row['spent'] > 0)
+            ->sortByDesc('spent')
+            ->values();
+
+        // Days still to be lived on what is left, counting today.
+        $daysLeft = match (true) {
+            $month->isSameMonth(now()) => (int) now()->startOfDay()->diffInDays($month->copy()->endOfMonth()->startOfDay()) + 1,
+            $month->isFuture() => $month->daysInMonth,
+            default => 0,
+        };
+
         return view('money.budgets.index', [
             'title' => 'Budgets',
             'month' => $month,
             'budgets' => $budgets,
-            'categories' => Category::owned()->active()->expense()->orderBy('name')->get(),
+            'unbudgeted' => $unbudgeted,
+            'daysLeft' => $daysLeft,
+            'categories' => $categories,
             'totalBudget' => $budgets->sum('amount'),
             'totalSpent' => $budgets->sum('spent'),
         ]);
@@ -74,7 +93,7 @@ class BudgetController extends Controller
             [
                 'user_id' => $userId,
                 'category_id' => $data['category_id'],
-                'month' => Carbon::parse($data['month'] . '-01')->startOfMonth()->toDateString(),
+                'month' => Carbon::parse($data['month'].'-01')->startOfMonth()->toDateString(),
             ],
             ['amount' => $data['amount']]
         );
@@ -94,7 +113,7 @@ class BudgetController extends Controller
     /** Copy last month's ceilings forward, so budgets do not have to be retyped. */
     public function copyPrevious(Request $request)
     {
-        $month = Carbon::parse($request->input('month', now()->format('Y-m')) . '-01')->startOfMonth();
+        $month = Carbon::parse($request->input('month', now()->format('Y-m')).'-01')->startOfMonth();
         $previous = $month->copy()->subMonth();
         $userId = auth()->id();
 
@@ -110,8 +129,8 @@ class BudgetController extends Controller
 
         return back()->with(
             $copied ? 'success' : 'info',
-            $copied ? "Copied {$copied} budgets from " . $previous->format('F Y') . '.'
-                    : 'Nothing to copy — ' . $previous->format('F Y') . ' had no budgets.'
+            $copied ? "Copied {$copied} budgets from ".$previous->format('F Y').'.'
+                    : 'Nothing to copy — '.$previous->format('F Y').' had no budgets.'
         );
     }
 }

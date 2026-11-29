@@ -7,60 +7,27 @@
         ->implode('');
 @endphp
 
-<header class="header sticky top-0 z-10">
-    <div class="flex items-center justify-between p-4">
-        <div class="flex items-center gap-3 pl-10 md:pl-0">
-            <div class="text-sm text-gray-600 font-medium">{{ $title ?? 'Dashboard' }}</div>
+<header class="sticky top-0 z-10 border-b border-gray-200 bg-paper/95 backdrop-blur">
+    <div class="flex min-h-14 items-center justify-between gap-3 px-4 sm:px-6">
+        <div class="flex min-w-0 items-center gap-2">
+            <a href="{{ route('money.dashboard') }}" class="shrink-0 md:hidden" aria-label="Home">
+                <x-logo :wordmark="false" size="h-8 w-8" />
+            </a>
+            <p class="truncate text-base font-semibold text-slate-900">{{ $title ?? 'Home' }}</p>
         </div>
 
-        <div class="flex items-center gap-2">
-            {{-- Straight to the day sheet: the most common thing to want next. --}}
-            <a href="{{ route('money.day') }}"
-                class="hidden sm:inline-flex items-center gap-2 px-3 py-1.5 rounded-lg text-sm font-semibold text-gray-600 hover:bg-gray-100">
-                <i class="fas fa-calendar-day"></i>
-                <span>{{ now()->format('d M Y') }}</span>
+        <div class="flex items-center gap-1">
+            <a href="{{ route('money.day') }}" class="btn btn-quiet whitespace-nowrap font-medium max-[359px]:hidden">
+                <i class="fas fa-calendar-day"></i>{{ now()->format('d M') }}
             </a>
-
-            <div class="relative">
-                <button id="userMenuButton"
-                    class="flex items-center gap-2 p-2 rounded-lg hover:bg-gray-100 transition-colors duration-200">
-                    <div class="w-8 h-8 rounded-full flex items-center justify-center text-white text-xs font-bold"
-                        style="background:#0b3d2e">
-                        {{ $initials ?: 'U' }}
-                    </div>
-                    <div class="hidden md:block text-left">
-                        <p class="text-sm font-medium text-gray-800">{{ $user->name }}</p>
-                        <p class="text-xs text-gray-500">{{ $user->email }}</p>
-                    </div>
-                    <i class="fas fa-chevron-down text-gray-500 text-xs"></i>
-                </button>
-
-                <div id="userDropdown" class="user-dropdown absolute right-0 mt-2 w-56 bg-white rounded-lg shadow-lg hidden">
-                    <div class="p-4 border-b border-gray-200">
-                        <p class="text-sm font-medium text-gray-800">{{ $user->name }}</p>
-                        <p class="text-xs text-gray-500">{{ $user->email }}</p>
-                    </div>
-                    <div class="p-2">
-                        <a href="{{ route('money.dashboard') }}"
-                            class="flex items-center px-3 py-2 text-sm text-gray-700 hover:bg-gray-100 rounded-lg">
-                            <i class="fas fa-chart-pie mr-3 text-gray-500"></i>Dashboard
-                        </a>
-                        <a class="changePasswordBtn flex items-center px-3 py-2 text-sm text-gray-700 hover:bg-gray-100 rounded-lg"
-                            style="cursor: pointer">
-                            <i class="fas fa-lock mr-3 text-gray-500"></i>Change Password
-                        </a>
-                    </div>
-                    <div class="p-2 border-t border-gray-200">
-                        <button type="button" onclick="document.getElementById('logout-form').submit();"
-                            class="w-full flex items-center px-3 py-2 text-sm text-red-600 hover:bg-gray-100 rounded-lg">
-                            <i class="fas fa-sign-out-alt mr-3"></i>Sign Out
-                        </button>
-                        <form id="logout-form" action="{{ route('logout') }}" method="POST" class="hidden">
-                            @csrf
-                        </form>
-                    </div>
-                </div>
-            </div>
+            <button type="button" x-data x-on:click="$dispatch('open-more')" aria-label="Account and more"
+                class="flex h-11 w-11 items-center justify-center md:hidden">
+                <span class="flex h-8 w-8 items-center justify-center rounded-full bg-slate-900 text-xs font-bold text-white">{{ $initials ?: 'U' }}</span>
+            </button>
+            <a href="{{ route('money.profile.edit') }}" class="hidden items-center gap-2 rounded-xl px-2 py-1.5 hover:bg-gray-100 md:flex">
+                <span class="flex h-8 w-8 items-center justify-center rounded-full bg-slate-900 text-xs font-bold text-white">{{ $initials ?: 'U' }}</span>
+                <span class="text-sm font-medium text-slate-800">{{ $user->name }}</span>
+            </a>
         </div>
     </div>
 </header>

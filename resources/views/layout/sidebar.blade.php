@@ -1,58 +1,41 @@
 @php
-    // Nav is defined as data so the markup below stays a single loop.
-    $sections = [
-        'Daily' => [
-            ['route' => 'money.dashboard', 'active' => 'money.dashboard', 'icon' => 'fa-chart-pie', 'label' => 'Dashboard'],
-            ['route' => 'money.day', 'active' => 'money.day', 'icon' => 'fa-calendar-day', 'label' => 'Day Sheet'],
-            ['route' => 'money.transactions.index', 'active' => 'money.transactions.*', 'icon' => 'fa-right-left', 'label' => 'Transactions'],
-        ],
-        'Money' => [
-            ['route' => 'money.accounts.index', 'active' => 'money.accounts.*', 'icon' => 'fa-wallet', 'label' => 'Accounts'],
-            ['route' => 'money.people.index', 'active' => 'money.people.*', 'icon' => 'fa-user-group', 'label' => 'People'],
-            ['route' => 'money.categories.index', 'active' => 'money.categories.*', 'icon' => 'fa-tags', 'label' => 'Categories'],
-        ],
-        'Planning' => [
-            ['route' => 'money.budgets.index', 'active' => 'money.budgets.*', 'icon' => 'fa-bullseye', 'label' => 'Budgets'],
-            ['route' => 'money.goals.index', 'active' => 'money.goals.*', 'icon' => 'fa-piggy-bank', 'label' => 'Savings Goals'],
-            ['route' => 'money.reports.monthly', 'active' => 'money.reports.*', 'icon' => 'fa-chart-column', 'label' => 'Reports'],
-        ],
-    ];
+    $groups = require resource_path('views/layout/nav.php');
+    $pending = auth()->user()->is_super_admin ? \App\Models\SubscriptionPayment::where('status', 'pending')->count() : 0;
+    $link = 'flex min-h-10 w-full items-center gap-3 rounded-xl px-3 text-sm font-medium transition-colors';
+    $on = 'bg-brand-50 font-semibold text-brand-800';
+    $off = 'text-slate-700 hover:bg-gray-100 hover:text-slate-900';
 @endphp
 
-<aside id="sidebar"
-    class="sidebar fixed top-0 left-0 h-full w-64 z-20 transform -translate-x-full md:translate-x-0 transition-transform duration-300 ease-in-out overflow-y-auto">
-    <!-- Brand -->
-    <div class="sidebar-brand flex justify-between items-center px-5 py-4">
-        <a href="{{ route('money.dashboard') }}" class="flex items-center text-left">
-            <div class="w-10 h-10 rounded-lg flex items-center justify-center mr-3" style="background:#0b3d2e">
-                <i class="fas fa-wallet text-white"></i>
-            </div>
-            <div class="text-lg font-bold text-gray-900">{{ config('app.name') }}</div>
-        </a>
-        <button id="closeSidebar" class="text-gray-400 hover:text-gray-700 text-xl md:hidden">
-            <i class="fas fa-times"></i>
-        </button>
+{{-- Desktop only. Phones use the bar at the bottom and its More sheet. --}}
+<aside id="sidebar" class="fixed left-0 top-0 z-20 hidden h-full w-60 flex-col border-r border-gray-200 bg-white md:flex">
+    <a href="{{ route('money.dashboard') }}" class="block px-5 py-4">
+        <x-logo />
+    </a>
+
+    <div class="px-3">
+        <a href="{{ route('money.transactions.create') }}" class="btn btn-primary w-full"><i class="fas fa-plus"></i>নতুন লেনদেন</a>
     </div>
 
-    <!-- Navigation -->
-    <nav class="px-2">
-        @foreach ($sections as $heading => $items)
-            <p class="sidebar-section">{{ $heading }}</p>
-
-            @foreach ($items as $item)
-                <a href="{{ route($item['route']) }}"
-                    class="sidebar-item flex items-center px-3 py-2 cursor-pointer {{ request()->routeIs($item['active']) ? 'active' : '' }}">
-                    <i class="fas {{ $item['icon'] }} w-6 text-center mr-2"></i>
-                    <span>{{ $item['label'] }}</span>
+    <nav aria-label="Main" class="mt-2 flex-1 overflow-y-auto px-3 pb-6 [scrollbar-width:thin]">
+        @foreach ($groups as $heading => $items)
+            <p class="mb-1 mt-4 px-3 text-xs font-semibold text-slate-500">{{ $heading }}</p>
+            @foreach ($items as [$route, $pattern, $icon, $label])
+                @php $active = request()->routeIs($pattern); @endphp
+                <a href="{{ route($route) }}" @if ($active) aria-current="page" @endif class="{{ $link }} {{ $active ? $on : $off }}">
+                    <i class="fas {{ $icon }} w-5 text-center {{ $active ? 'text-brand-700' : 'text-slate-400' }}"></i>
+                    <span>{{ $label }}</span>
+                    @if ($route === 'admin.payments' && $pending)
+                        <span class="ml-auto rounded-full bg-brand-700 px-2 text-xs font-bold text-white">{{ $pending }}</span>
+                    @endif
                 </a>
             @endforeach
         @endforeach
-
-        {{-- Straight to today's entry form, which is what most visits are for. --}}
-        <a href="{{ route('money.transactions.create') }}"
-            class="mt-5 mb-2 mx-1 flex items-center justify-center gap-2 px-3 py-2.5 rounded-lg bg-emerald-600 text-white text-sm font-semibold hover:bg-emerald-700 transition">
-            <i class="fas fa-plus"></i>
-            <span>Add Entry</span>
-        </a>
+        <button type="button" class="changePasswordBtn {{ $link }} {{ $off }} mt-1">
+            <i class="fas fa-lock w-5 text-center text-slate-400"></i>Change password
+        </button>
+        <form method="POST" action="{{ route('logout') }}">
+            @csrf
+            <button type="submit" class="{{ $link }} {{ $off }}"><i class="fas fa-arrow-right-from-bracket w-5 text-center text-slate-400"></i>Sign out</button>
+        </form>
     </nav>
 </aside>

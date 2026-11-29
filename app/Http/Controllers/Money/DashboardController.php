@@ -5,8 +5,10 @@ namespace App\Http\Controllers\Money;
 use App\Http\Controllers\Controller;
 use App\Models\Money\Account;
 use App\Models\Money\Budget;
+use App\Models\Money\Recurring;
 use App\Models\Money\SavingsGoal;
 use App\Models\Money\Transaction;
+use App\Services\Money\ReminderService;
 use App\Services\Money\ReportService;
 use Illuminate\Support\Facades\DB;
 
@@ -14,7 +16,7 @@ class DashboardController extends Controller
 {
     public function __construct(private ReportService $reports) {}
 
-    public function index()
+    public function index(ReminderService $reminders)
     {
         $userId = auth()->id();
         $monthStart = now()->startOfMonth();
@@ -26,7 +28,9 @@ class DashboardController extends Controller
         $lending = $this->reports->lendingTotals($userId);
 
         return view('money.dashboard', [
-            'title' => 'Money Dashboard',
+            'title' => 'Home',
+            'dueRecurring' => Recurring::owned()->due()->orderBy('next_date')->get(),
+            'dueLoans' => $reminders->loans($userId),
             'summary' => $summary,
             'todaySummary' => $todaySummary,
             'lending' => $lending,

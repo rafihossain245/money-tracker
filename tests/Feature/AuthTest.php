@@ -22,7 +22,7 @@ class AuthTest extends TestCase
 
     public function test_the_login_screen_loads(): void
     {
-        $this->get('/login')->assertOk()->assertSee('Admin Login', false);
+        $this->get('/login')->assertOk()->assertSee('Sign in', false);
         $this->get('/admin/login')->assertOk();
     }
 

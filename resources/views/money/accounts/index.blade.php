@@ -6,201 +6,133 @@
 
 @section('main-content')
     @php
-        $input = 'w-full rounded-lg border border-gray-300 px-3 py-2 text-sm focus:border-emerald-500 focus:ring-2 focus:ring-emerald-100 focus:outline-none';
-        $label = 'block text-xs font-semibold text-gray-700 mb-1';
+        $period = array_filter(['from' => $from?->toDateString(), 'to' => $to?->toDateString()]);
+        $url = fn (array $query = []) => route('money.accounts.index', $query);
+        // The print page takes both ends of a range.
+        $printUrl = route('money.transactions.print', $from || $to
+            ? ['period' => 'custom', 'from' => ($from ?? $to)->toDateString(), 'to' => ($to ?? now())->toDateString()]
+            : ['period' => 'all_time']);
 
-        // On a validation failure the modal reopens with what was typed.
-        $initial = [
-            'id' => null,
-            'name' => old('name', ''),
-            'type' => old('type', 'cash'),
-            'account_number' => old('account_number', ''),
-            'opening_balance' => old('opening_balance', ''),
-            'color' => old('color', '#16a34a'),
-            'note' => old('note', ''),
-            'sort_order' => old('sort_order', 0),
-            'include_in_total' => (bool) old('include_in_total', true),
-            'is_active' => (bool) old('is_active', true),
+        $day = now()->startOfDay();
+        $presets = [
+            'Today' => [$day, $day],
+            'Yesterday' => [$day->copy()->subDay(), $day->copy()->subDay()],
+            'This week' => [$day->copy()->startOfWeek(\Carbon\CarbonInterface::SUNDAY), $day->copy()->endOfWeek(\Carbon\CarbonInterface::SATURDAY)],
+            'Last 14 days' => [$day->copy()->subDays(13), null],
+            'This month' => [$day->copy()->startOfMonth(), $day->copy()->endOfMonth()],
+            'All' => [null, null],
         ];
+        $showing = match (true) {
+            ! $from && ! $to => 'All time',
+            $from?->isSameDay($day->copy()->subDays(13)) && ! $to => 'Last 14 days',
+            default => ($from?->format('d M Y') ?? 'Beginning') . ' – ' . ($to?->format('d M Y') ?? 'today'),
+        };
+        $net = $in - $out;
+        $th = 'border-b border-gray-200 px-3 py-3 text-xs font-semibold text-slate-500';
     @endphp
 
-    <div x-data="{
-        open: {{ $errors->any() ? 'true' : 'false' }},
-        form: @js($initial),
-        blank: @js($initial),
-        openCreate() { this.form = { ...this.blank, id: null }; this.open = true },
-        openEdit(account) { this.form = { ...account }; this.open = true },
-    }">
-        <div class="flex flex-wrap items-center justify-between gap-3 mb-5">
-            <div>
-                <h1 class="text-xl font-bold text-gray-900">Accounts</h1>
-                <p class="text-sm text-gray-500">Every wallet money passes through</p>
-            </div>
-            <div class="flex flex-wrap items-center gap-2">
-                <form method="POST" action="{{ route('money.accounts.recalculate') }}">
-                    @csrf
-                    <button type="submit"
-                        class="inline-flex items-center gap-2 px-3.5 py-2 rounded-lg border border-gray-300 bg-white text-sm font-semibold text-gray-700 hover:bg-gray-50"
-                        title="Rebuild every balance from the transactions">
-                        <i class="fas fa-rotate"></i>Recalculate
-                    </button>
-                </form>
-                <button type="button" x-on:click="openCreate()"
-                    class="inline-flex items-center gap-2 px-3.5 py-2 rounded-lg bg-emerald-600 text-white text-sm font-semibold hover:bg-emerald-700">
-                    <i class="fas fa-plus"></i>Add account
-                </button>
-            </div>
-        </div>
+    @include('money.accounts._strip', ['selected' => null])
 
-        <div class="grid grid-cols-1 sm:grid-cols-3 gap-4 mb-4">
-            <x-money.stat label="Counted toward total" :value="taka($counted)" icon="fa-wallet" tone="emerald"
-                sub="Spendable balance" />
-            <x-money.stat label="Parked elsewhere" :value="taka($parked)" icon="fa-lock" tone="amber"
-                sub="Investments and money held by others" />
-            <x-money.stat label="Everything" :value="taka($counted + $parked)" icon="fa-sack-dollar" tone="slate" />
-        </div>
-
-        <x-money.card :padded="false">
-            @forelse ($accounts as $account)
-                <div class="group flex flex-wrap items-center gap-3 px-5 py-3.5 border-b border-gray-50 last:border-0 hover:bg-gray-50/80 transition {{ $account->is_active ? '' : 'opacity-60' }}">
-                    <a href="{{ route('money.accounts.ledger', $account) }}"
-                        aria-label="View transactions for {{ $account->name }}"
-                        class="flex min-w-0 flex-1 flex-wrap items-center gap-3 rounded-lg focus:outline-none focus-visible:ring-2 focus-visible:ring-emerald-500">
-                        <span class="w-10 h-10 rounded-lg flex items-center justify-center text-white shrink-0"
-                            style="background: {{ $account->displayColor() }}">
-                            <i class="fas {{ $account->displayIcon() }}"></i>
-                        </span>
-
-                        <div class="min-w-0 flex-1">
-                            <div class="flex flex-wrap items-center gap-2">
-                                <span class="text-sm font-semibold text-gray-900 group-hover:text-emerald-700">{{ $account->name }}</span>
-                                @unless ($account->is_active)
-                                    <span class="px-2 py-0.5 rounded-full bg-gray-100 text-gray-600 text-[11px] font-semibold">Inactive</span>
-                                @endunless
-                                @unless ($account->include_in_total)
-                                    <span class="px-2 py-0.5 rounded-full bg-amber-50 text-amber-700 text-[11px] font-semibold">Not counted</span>
-                                @endunless
-                            </div>
-                            <p class="text-xs text-gray-500">
-                                {{ $account->typeLabel() }}
-                                @if ($account->account_number) · {{ $account->account_number }} @endif
-                                · opened at {{ taka($account->opening_balance) }}
-                            </p>
-                        </div>
-
-                        <p class="text-base font-bold {{ (float) $account->current_balance < 0 ? 'text-rose-600' : 'text-gray-900' }} whitespace-nowrap">
-                            {{ taka($account->current_balance) }}
-                        </p>
-                    </a>
-
-                    <div class="flex items-center gap-1 shrink-0">
-                        <a href="{{ route('money.accounts.ledger', $account) }}"
-                            class="w-8 h-8 rounded-lg text-gray-400 hover:text-gray-700 hover:bg-gray-100 flex items-center justify-center"
-                            title="View transactions" aria-label="View transactions for {{ $account->name }}"><i class="fas fa-list text-xs"></i></a>
-                        <button type="button"
-                            x-on:click="openEdit(@js([
-                                'id' => $account->id,
-                                'name' => $account->name,
-                                'type' => $account->type,
-                                'account_number' => $account->account_number,
-                                'opening_balance' => (float) $account->opening_balance,
-                                'color' => $account->displayColor(),
-                                'note' => $account->note,
-                                'sort_order' => $account->sort_order,
-                                'include_in_total' => (bool) $account->include_in_total,
-                                'is_active' => (bool) $account->is_active,
-                            ]))"
-                            class="w-8 h-8 rounded-lg text-gray-400 hover:text-indigo-600 hover:bg-indigo-50 flex items-center justify-center"
-                            title="Edit"><i class="fas fa-pen text-xs"></i></button>
-                        <form method="POST" action="{{ route('money.accounts.destroy', $account) }}" data-confirm-delete
-                            data-confirm-delete-message="Accounts with transactions are deactivated instead of deleted.">
-                            @csrf @method('DELETE')
-                            <button type="submit"
-                                class="w-8 h-8 rounded-lg text-gray-400 hover:text-rose-600 hover:bg-rose-50 flex items-center justify-center"
-                                title="Delete"><i class="fas fa-trash text-xs"></i></button>
-                        </form>
-                    </div>
-                </div>
-            @empty
-                <x-money.empty icon="fa-wallet" title="No accounts yet"
-                    message="Start with the ones from the notebook: Cash, DBBL, bKash, Invest, and any balance parked with family." />
-            @endforelse
-        </x-money.card>
-
-        <x-money.modal title-expr="form.id ? 'Edit account' : 'Add account'">
-            <form method="POST"
-                x-bind:action="form.id ? '{{ url('accounts') }}/' + form.id : '{{ route('money.accounts.store') }}'">
-                @csrf
-                <template x-if="form.id"><input type="hidden" name="_method" value="PUT"></template>
-
-                <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
-                    <div class="sm:col-span-2">
-                        <label class="{{ $label }}">Name <span class="text-rose-500">*</span></label>
-                        <input type="text" name="name" required x-model="form.name" class="{{ $input }}"
-                            placeholder="DBBL / Cash / bKash / Abbu SB">
-                        @error('name')<p class="mt-1 text-xs text-rose-600">{{ $message }}</p>@enderror
-                    </div>
-
-                    <div>
-                        <label class="{{ $label }}">Type <span class="text-rose-500">*</span></label>
-                        <select name="type" required x-model="form.type" class="{{ $input }}">
-                            @foreach ($types as $value => $text)
-                                <option value="{{ $value }}">{{ $text }}</option>
-                            @endforeach
-                        </select>
-                        @error('type')<p class="mt-1 text-xs text-rose-600">{{ $message }}</p>@enderror
-                    </div>
-
-                    <div>
-                        <label class="{{ $label }}">Account number</label>
-                        <input type="text" name="account_number" x-model="form.account_number" class="{{ $input }}">
-                    </div>
-
-                    <div>
-                        <label class="{{ $label }}">Opening balance</label>
-                        <input type="number" step="0.01" name="opening_balance" x-model="form.opening_balance"
-                            class="{{ $input }}" placeholder="0">
-                        <p class="mt-1 text-[11px] text-gray-500">What was in it before tracking started.</p>
-                        @error('opening_balance')<p class="mt-1 text-xs text-rose-600">{{ $message }}</p>@enderror
-                    </div>
-
-                    <div>
-                        <label class="{{ $label }}">Colour</label>
-                        <input type="color" name="color" x-model="form.color"
-                            class="w-full h-10 rounded-lg border border-gray-300 px-1 cursor-pointer">
-                    </div>
-
-                    <div class="sm:col-span-2">
-                        <label class="{{ $label }}">Note</label>
-                        <textarea name="note" rows="2" x-model="form.note" class="{{ $input }}"></textarea>
-                    </div>
-
-                    <label class="flex items-start gap-2 cursor-pointer">
-                        <input type="checkbox" name="include_in_total" value="1" x-model="form.include_in_total"
-                            class="mt-0.5 rounded border-gray-300 text-emerald-600 focus:ring-emerald-500">
-                        <span class="text-xs text-gray-700">
-                            <span class="font-semibold block">Count in my total</span>
-                            Turn this off for investments or money held by someone else.
-                        </span>
-                    </label>
-
-                    <label class="flex items-start gap-2 cursor-pointer">
-                        <input type="checkbox" name="is_active" value="1" x-model="form.is_active"
-                            class="mt-0.5 rounded border-gray-300 text-emerald-600 focus:ring-emerald-500">
-                        <span class="text-xs text-gray-700">
-                            <span class="font-semibold block">Active</span>
-                            Inactive accounts stay in reports but stop appearing in the entry form.
-                        </span>
-                    </label>
-                </div>
-
-                <div class="mt-5 flex items-center gap-2">
-                    <button type="submit"
-                        class="px-4 py-2 rounded-lg bg-emerald-600 text-white text-sm font-semibold hover:bg-emerald-700">Save</button>
-                    <button type="button" x-on:click="open = false"
-                        class="px-4 py-2 rounded-lg border border-gray-300 text-sm font-semibold text-gray-700 hover:bg-gray-50">Cancel</button>
-                </div>
-            </form>
-        </x-money.modal>
+    <div class="section-head">
+        <h2>সব account-এর লেনদেন</h2>
+        <a href="{{ route('money.transactions.create') }}" x-data x-on:click.prevent="$dispatch('open-entry', 'expense')" class="section-link"><i class="fas fa-plus mr-1"></i>নতুন</a>
     </div>
+
+    <details class="surface mb-3 overflow-hidden">
+        <summary class="flex min-h-11 cursor-pointer items-center justify-between gap-2 px-4 py-2 text-sm text-slate-700">
+            <span class="font-semibold">{{ $showing }} · {{ $rows->count() }} টা</span>
+            <span class="figure">{{ ($net >= 0 ? '+' : '') . taka($net, 2) }} <i class="fas fa-chevron-down ml-1 text-xs"></i></span>
+        </summary>
+        <dl class="stat-grid border-t border-gray-100 bg-gray-100">
+            @foreach ([
+                [__('terms.cash_in'), taka($in, 2), 'text-emerald-700'],
+                [__('terms.cash_out'), taka($out, 2), 'text-rose-700'],
+                [__('terms.closing').' (সব account)', taka($closing, 2), 'text-slate-900'],
+                ['আজ এসেছে', taka($today['in'], 2), 'text-emerald-700'],
+                ['আজ গেছে', taka($today['out'], 2), 'text-rose-700'],
+            ] as [$name, $value, $tone])
+                <div class="bg-white px-4 py-3"><dt class="text-sm text-slate-600">{{ $name }}</dt><dd class="figure text-base font-bold {{ $tone }}">{{ $value }}</dd></div>
+            @endforeach
+        </dl>
+        <p class="px-4 py-2 text-xs text-slate-500">এই ব্যালেন্সে হিসাবের বাইরের আর বন্ধ account-ও আছে, তাই ব্যবহারযোগ্য টাকার চেয়ে আলাদা হতে পারে।</p>
+    </details>
+
+    <div id="ledger" x-data="{ entry: null }" class="surface scroll-mt-20 overflow-hidden">
+        @include('money._ledger-toolbar', ['shown' => $visible->total(), 'total' => $rows->count(), 'presets' => $presets, 'allQuery' => ['all' => 1]])
+
+        <div class="relative overflow-x-auto">
+            <table class="stack-table w-full text-sm">
+                <thead class="bg-gray-50">
+                    <tr>
+                        <th class="{{ $th }} text-left">তারিখ</th>
+                        <th class="{{ $th }} text-left">Account</th>
+                        <th class="{{ $th }} text-left">বিবরণ</th>
+                        <th class="{{ $th }} text-left">কার সাথে</th>
+                        <th class="{{ $th }} text-right">{{ __('terms.cash_in') }}</th>
+                        <th class="{{ $th }} text-right">{{ __('terms.cash_out') }}</th>
+                        <th class="{{ $th }} text-right">সব মিলিয়ে ব্যালেন্স</th>
+                        <th class="{{ $th }} text-center"><span class="sr-only">বিস্তারিত</span></th>
+                    </tr>
+                </thead>
+                <tbody class="divide-y divide-gray-100">
+                    @forelse ($visible as $row)
+                        @php
+                            $txn = $row['txn'];
+                            $card = \App\Support\EntryCard::for($txn, url()->full());
+                            $detail = collect([
+                                $txn->category?->fullName(),
+                                $txn->isTransfer() ? taka($txn->amount, 2) . ' moved' : null,
+                                (float) $txn->fee > 0 ? 'charge ' . taka($txn->fee, 2) : null,
+                                (float) $txn->vat > 0 ? 'VAT ' . taka($txn->vat, 2) : null,
+                                $txn->note,
+                            ])->filter()->implode(' · ');
+                            $beneficiary = $txn->person?->name ?? ($txn->isTransfer() ? $txn->toAccount?->name : null);
+                        @endphp
+                        <tr class="cursor-pointer align-top hover:bg-gray-50" x-on:click="if (! $event.target.closest('a, button')) entry = @js($card)">
+                            <td class="s-date whitespace-nowrap px-3 py-3 text-slate-700">{{ $txn->txn_date->format('d M Y') }}</td>
+                            <td class="s-who min-w-52 px-3 py-3">
+                                @foreach ($row['sides'] as $side)
+                                    <div class="{{ $loop->first ? '' : 'mt-2' }}">
+                                        <a href="{{ route('money.accounts.ledger', $side['account']) }}" class="font-semibold text-slate-900 hover:text-brand-700 hover:underline">{{ $side['account']->name }}</a>
+                                        @php $came = $side['after'] >= $side['before']; @endphp
+                                        <span class="ml-1 rounded-full px-1.5 py-0.5 text-[11px] font-semibold {{ $came ? 'bg-emerald-50 text-emerald-800' : 'bg-rose-50 text-rose-800' }}">{{ $came ? 'In' : 'Out' }}</span>
+                                        <div class="text-xs tabular-nums text-slate-500">Opening {{ bd_number($side['before'], 2) }} · Closing {{ bd_number($side['after'], 2) }}</div>
+                                    </div>
+                                @endforeach
+                            </td>
+                            <td class="s-main min-w-56 px-3 py-3">
+                                <div class="flex flex-wrap items-center gap-2">
+                                    <span class="font-semibold text-slate-900">{{ $txn->title }}</span>
+                                    <x-money.type-badge :type="$txn->type" :label="$txn->shortTypeLabel()" />
+                                </div>
+                                @if ($detail)<div class="mt-0.5 text-xs text-slate-500">{{ $detail }}</div>@endif
+                                @if ($txn->reference)<div class="mt-0.5 font-mono text-xs text-slate-500">{{ $txn->reference }}</div>@endif
+                            </td>
+                            <td class="s-skip px-3 py-3 font-medium text-slate-800">{{ $beneficiary ?? '—' }}</td>
+                            <td class="{{ $row['delta'] > 0 ? 's-amount' : 's-skip' }} whitespace-nowrap px-3 py-3 text-right font-semibold tabular-nums {{ $row['delta'] > 0 ? 'text-emerald-700' : 'text-slate-300' }}">{{ $row['delta'] > 0 ? bd_number($row['delta'], 2) : '—' }}</td>
+                            <td class="{{ $row['delta'] < 0 ? 's-amount' : 's-skip' }} whitespace-nowrap px-3 py-3 text-right font-semibold tabular-nums {{ $row['delta'] < 0 ? 'text-rose-700' : 'text-slate-300' }}">{{ $row['delta'] < 0 ? bd_number(abs($row['delta']), 2) : '—' }}</td>
+                            <td class="s-balance whitespace-nowrap px-3 py-3 text-right font-bold tabular-nums text-slate-900">{{ bd_number($row['balance'], 2) }}</td>
+                            <td class="s-act px-3 py-2 text-center">
+                                <a href="{{ $card['edit'] }}" x-on:click.prevent="entry = @js($card)"
+                                    aria-label="Edit {{ $txn->title }}" title="Details and edit"
+                                    class="icon-btn"><i class="fas fa-chevron-right text-xs"></i></a>
+                            </td>
+                        </tr>
+                    @empty
+                        <tr>
+                            <td colspan="8" class="s-wide px-3 py-10 text-center text-sm text-slate-500">
+                                {{ $q !== '' ? 'Nothing matches that search.' : 'No transactions in this period.' }}
+                                <a href="{{ route('money.accounts.index', ['all' => 1]) }}" class="font-semibold text-brand-700 underline">Show all time</a>
+                            </td>
+                        </tr>
+                    @endforelse
+                </tbody>
+            </table>
+        </div>
+
+        @include('money._ledger-pages')
+        @include('money._entry-workspace')
+    </div>
+
+    @include('money._entry-modal', ['entryTitle' => 'Money Tracker', 'entryReturnTo' => route('money.accounts.index')])
 @endsection

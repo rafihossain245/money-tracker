@@ -35,4 +35,10 @@ return [
         ],
     ],
 
+    // Both keys come from the Cloudflare dashboard; empty means no check.
+    'turnstile' => [
+        'key' => env('TURNSTILE_SITE_KEY'),
+        'secret' => env('TURNSTILE_SECRET_KEY'),
+    ],
+
 ];

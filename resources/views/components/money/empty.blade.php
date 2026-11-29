@@ -7,7 +7,7 @@
 ])
 
 <div class="py-12 px-6 text-center">
-    <span class="mx-auto w-12 h-12 rounded-full bg-gray-100 text-gray-400 flex items-center justify-center">
+    <span class="mx-auto w-12 h-12 rounded-full bg-gray-100 text-gray-500 flex items-center justify-center">
         <i class="fas {{ $icon }} text-lg"></i>
     </span>
     <p class="mt-3 text-sm font-semibold text-gray-800">{{ $title }}</p>
@@ -16,7 +16,7 @@
     @endif
     @if ($actionLabel && $actionHref)
         <a href="{{ $actionHref }}"
-            class="mt-4 inline-flex items-center gap-2 px-3.5 py-2 rounded-lg bg-emerald-600 text-white text-xs font-semibold hover:bg-emerald-700">
+            class="mt-4 inline-flex items-center gap-2 px-3.5 py-2 rounded-lg bg-brand-700 text-white text-xs font-semibold hover:bg-brand-800">
             <i class="fas fa-plus"></i>{{ $actionLabel }}
         </a>
     @endif

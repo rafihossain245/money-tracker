@@ -3,11 +3,12 @@
 namespace App\Http\Controllers\Money;
 
 use App\Http\Controllers\Controller;
-use App\Models\Money\Account;
+use App\Http\Controllers\Money\Concerns\ReadsPeriod;
 use App\Models\Money\Person;
-use App\Models\Money\Transaction;
 use App\Services\Money\ReportService;
+use App\Services\Money\StatementService;
 use Illuminate\Http\Request;
+use Illuminate\Support\Carbon;
 use Illuminate\Validation\Rule;
 
 /**
@@ -15,6 +16,8 @@ use Illuminate\Validation\Rule;
  */
 class PersonController extends Controller
 {
+    use ReadsPeriod;
+
     public function __construct(private ReportService $reports) {}
 
     public function index()
@@ -59,33 +62,26 @@ class PersonController extends Controller
         return back()->with('success', 'Person removed.');
     }
 
-    /** Everything that moved between me and one person, with a running balance. */
-    public function ledger(Person $person)
+    /** One person's statement on screen, optionally for a date range. */
+    public function ledger(Request $request, Person $person, StatementService $statements)
     {
         abort_unless($person->user_id === auth()->id(), 404);
 
-        $transactions = Transaction::owned()
-            ->with(['account', 'category'])
-            ->where('person_id', $person->id)
-            ->orderBy('txn_date')
-            ->orderBy('id')
-            ->get();
-
-        $running = (float) $person->opening_balance;
-        $rows = $transactions->map(function (Transaction $txn) use (&$running) {
-            $delta = $txn->effectOnPerson();
-            $running += $delta;
-
-            return ['txn' => $txn, 'delta' => $delta, 'balance' => round($running, 2)];
-        })->reverse()->values();
+        [$from, $to] = $this->period($request);
+        $q = (string) ($request->validate(['q' => ['nullable', 'string', 'max:100']])['q'] ?? '');
+        $statement = $statements->person($person, $from, $to ?? Carbon::parse('9999-12-31'));
 
         return view('money.people.ledger', [
-            'title' => $person->name . ' — Ledger',
+            'title' => $person->name.' — Statement',
             'person' => $person,
-            'rows' => $rows,
-            'balance' => round($running, 2),
-            'accounts' => Account::owned()->active()->orderBy('name')->get(),
-        ]);
+            // Where things stand today, whatever the filter shows.
+            'balance' => $person->balance(),
+            'from' => $from,
+            'to' => $to,
+            'q' => $q,
+            'visible' => $this->paginate($this->visibleRows($statement['rows'], $q), $request),
+            'today' => $statements->person($person, now()->startOfDay(), now()->startOfDay()),
+        ] + $statement);
     }
 
     private function validated(Request $request): array

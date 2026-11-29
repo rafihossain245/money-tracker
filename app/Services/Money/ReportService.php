@@ -194,17 +194,24 @@ class ReportService
      */
     public function monthlyTrend(int $userId, int $months = 6): Collection
     {
-        $start = now()->startOfMonth()->subMonths($months - 1);
+        return $this->monthsFrom($userId, now()->startOfMonth()->subMonths($months - 1), $months);
+    }
 
+    /**
+     * Income, expense and charges for each of N months from `$start`.
+     */
+    public function monthsFrom(int $userId, Carbon $start, int $months = 12): Collection
+    {
         $rows = DB::table('mm_transactions')
             ->where('user_id', $userId)
             ->whereNull('deleted_at')
-            ->where('txn_date', '>=', $start->toDateString())
+            ->whereBetween('txn_date', [$start->toDateString(), $start->copy()->addMonths($months - 1)->endOfMonth()->toDateString()])
             ->groupByRaw("DATE_FORMAT(txn_date, '%Y-%m')")
             ->selectRaw("
                 DATE_FORMAT(txn_date, '%Y-%m') AS ym,
                 COALESCE(SUM(CASE WHEN type = 'income'  THEN amount ELSE 0 END), 0) AS income,
-                COALESCE(SUM(CASE WHEN type = 'expense' THEN amount ELSE 0 END), 0) AS expense
+                COALESCE(SUM(CASE WHEN type = 'expense' THEN amount ELSE 0 END), 0) AS expense,
+                COALESCE(SUM(fee + vat), 0) AS charges
             ")
             ->get()
             ->keyBy('ym');
@@ -215,10 +222,17 @@ class ReportService
             $month = $start->copy()->addMonths($i);
             $row = $rows->get($month->format('Y-m'));
 
+            $income = (float) ($row->income ?? 0);
+            $expense = (float) ($row->expense ?? 0);
+            $charges = (float) ($row->charges ?? 0);
+
             $series->push([
+                'month' => $month->format('Y-m'),
                 'label' => $month->format('M y'),
-                'income' => (float) ($row->income ?? 0),
-                'expense' => (float) ($row->expense ?? 0),
+                'income' => $income,
+                'expense' => $expense,
+                'charges' => $charges,
+                'net' => round($income - $expense - $charges, 2),
             ]);
         }
 
@@ -235,7 +249,7 @@ class ReportService
             ->where('include_in_total', true)
             ->sum('opening_balance');
 
-        $moneyIn = "'" . implode("','", Transaction::MONEY_IN) . "'";
+        $moneyIn = "'".implode("','", Transaction::MONEY_IN)."'";
 
         // Transfers between two counted accounts cancel out; the join to the
         // account table is what keeps an excluded account from leaking in.

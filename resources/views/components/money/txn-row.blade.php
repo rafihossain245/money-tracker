@@ -1,76 +1,54 @@
-@props([
-    'txn',
-    'number' => null,
-    'showDate' => false,
-    'showActions' => true,
-    'returnTo' => null,
-])
+{{-- One entry as a line of the ledger. Tapping it opens the details sheet, so
+     the page needs x-data holding `entry` and includes money._entry-workspace.
+     Without JavaScript the same tap opens the edit page. --}}
+@props(['txn', 'number' => null, 'showDate' => false, 'returnTo' => null])
 
 @php
-    // Sign is always from the wallet's point of view; a transfer is neither, so
-    // it shows the route instead of a plus or minus.
-    $sign = $txn->isTransfer() ? '' : ($txn->isMoneyIn() ? '+' : '−');
-    $amountClass = $txn->isTransfer() ? 'text-indigo-600' : ($txn->isMoneyIn() ? 'text-emerald-600' : 'text-rose-600');
+    $card = \App\Support\EntryCard::for($txn, $returnTo ?? url()->full());
+
+    // The sign is from the wallet's side. A transfer is neither in nor out.
+    $sign = $txn->isTransfer() ? 'none' : ($txn->isMoneyIn() ? 'in' : 'out');
+
+    $icons = [
+        'income' => 'fa-arrow-down', 'expense' => 'fa-arrow-up', 'transfer' => 'fa-right-left',
+        'lend' => 'fa-hand-holding-dollar', 'borrow' => 'fa-hand-holding-heart',
+        'collect' => 'fa-arrow-rotate-left', 'repay' => 'fa-rotate-right',
+    ];
+
+    $where = $txn->isTransfer()
+        ? $txn->account?->name.' → '.$txn->toAccount?->name
+        : $txn->account?->name;
 
     $context = collect([
-        $txn->category?->fullName(),
+        $showDate ? $txn->txn_date->format('d M') : null,
+        // Income and expense say their category; the rest say what kind of move it was.
+        $txn->category?->fullName() ?? __('terms.'.$txn->type),
         $txn->person?->name,
-        $txn->isTransfer()
-            ? ($txn->account?->name . ' → ' . $txn->toAccount?->name)
-            : $txn->account?->name,
+        $where,
     ])->filter()->implode(' · ');
+
+    $charges = (float) $txn->fee + (float) $txn->vat;
 @endphp
 
-<div class="group flex items-start gap-3 px-4 py-3 hover:bg-gray-50/80 transition">
+<a href="{{ $card['edit'] }}" x-on:click.prevent="entry = @js($card)" aria-label="Details of {{ $txn->title }}"
+    class="flex items-center gap-3 px-4 py-3 transition-colors hover:bg-gray-50 focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-brand-700">
     @if ($number !== null)
-        <span class="shrink-0 mt-0.5 w-6 h-6 rounded-full bg-gray-100 text-gray-600 text-[11px] font-bold flex items-center justify-center">
-            {{ $number }}
-        </span>
+        <span class="w-5 shrink-0 text-center text-xs font-semibold text-slate-600">{{ $number }}</span>
     @endif
+    <span aria-hidden="true" class="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-gray-100 text-sm text-slate-600"
+        @if ($txn->category?->color) style="color: {{ $txn->category->color }}; background: {{ $txn->category->color }}1a" @endif>
+        <i class="fas {{ $icons[$txn->type] ?? 'fa-circle' }}"></i>
+    </span>
 
-    <div class="min-w-0 flex-1">
-        <div class="flex flex-wrap items-center gap-2">
-            <x-money.type-badge :type="$txn->type" :label="$txn->shortTypeLabel()" />
-            <span class="text-sm font-semibold text-gray-900 break-words">{{ $txn->title }}</span>
-            @if ($showDate)
-                <span class="text-[11px] text-gray-400">{{ $txn->txn_date->format('d M Y') }}</span>
-            @endif
-        </div>
+    <span class="min-w-0 flex-1">
+        <span class="block break-words text-sm font-semibold text-slate-900">{{ $txn->title }}</span>
+        <span class="block break-words text-xs text-slate-500">{{ $context }}</span>
+    </span>
 
-        @if ($context)
-            <p class="mt-0.5 text-xs text-gray-500 break-words">{{ $context }}</p>
+    <span class="shrink-0 text-right">
+        <x-money.amount :value="$txn->amount" :sign="$sign" class="block text-sm font-bold" />
+        @if ($charges > 0)
+            <span class="figure block text-xs text-slate-500">{{ __('terms.fee') }} {{ taka($charges) }}</span>
         @endif
-
-        @if ($txn->note)
-            <p class="mt-1 text-xs text-gray-600 bg-gray-50 rounded px-2 py-1 break-words">{{ $txn->note }}</p>
-        @endif
-    </div>
-
-    <div class="shrink-0 text-right">
-        <p class="text-sm font-bold {{ $amountClass }} whitespace-nowrap">{{ $sign }}{{ taka($txn->amount) }}</p>
-        @if ((float) $txn->fee > 0)
-            <p class="text-[11px] text-gray-400 whitespace-nowrap">charge {{ taka($txn->fee) }}</p>
-        @endif
-        @if ((float) $txn->vat > 0)
-            <p class="text-[11px] text-gray-400 whitespace-nowrap">VAT {{ taka($txn->vat) }}</p>
-        @endif
-
-        @if ($showActions)
-            <div class="mt-1 flex items-center justify-end gap-1 opacity-0 group-hover:opacity-100 focus-within:opacity-100 transition">
-                <a href="{{ route('money.transactions.edit', $txn) }}"
-                    class="w-6 h-6 rounded text-gray-400 hover:text-indigo-600 hover:bg-indigo-50 flex items-center justify-center"
-                    title="Edit"><i class="fas fa-pen text-[11px]"></i></a>
-
-                <form method="POST" action="{{ route('money.transactions.destroy', $txn) }}"
-                    data-confirm-delete class="inline">
-                    @csrf
-                    @method('DELETE')
-                    <input type="hidden" name="return_to" value="{{ $returnTo ?? url()->full() }}">
-                    <button type="submit"
-                        class="w-6 h-6 rounded text-gray-400 hover:text-rose-600 hover:bg-rose-50 flex items-center justify-center"
-                        title="Delete"><i class="fas fa-trash text-[11px]"></i></button>
-                </form>
-            </div>
-        @endif
-    </div>
-</div>
+    </span>
+</a>

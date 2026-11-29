@@ -3,7 +3,6 @@
 namespace Database\Seeders;
 
 use App\Models\User;
-use Illuminate\Database\Console\Seeds\WithoutModelEvents;
 use Illuminate\Database\Seeder;
 use Spatie\Permission\Models\Role;
 
@@ -21,12 +20,12 @@ class RoleSeeder extends Seeder
         $vendor = Role::firstOrCreate(['name' => 'vendor']);
 
         $superAdminUser = User::where('email', 'superadmin@epal.com')->first();
-        if ($superAdminUser && !$superAdminUser->hasRole('super admin')) {
+        if ($superAdminUser && ! $superAdminUser->hasRole('super admin')) {
             $superAdminUser->assignRole('super admin');
         }
 
         $adminUser = User::where('email', 'admin@epal.com')->first();
-        if ($adminUser  && !$adminUser->hasRole('admin')) {
+        if ($adminUser && ! $adminUser->hasRole('admin')) {
             $adminUser->assignRole('admin');
         }
 

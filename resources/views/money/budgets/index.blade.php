@@ -6,90 +6,148 @@
 
 @section('main-content')
     @php
-        $input = 'w-full rounded-lg border border-gray-300 px-3 py-2 text-sm focus:border-emerald-500 focus:ring-2 focus:ring-emerald-100 focus:outline-none';
-        $label = 'block text-xs font-semibold text-gray-700 mb-1';
-        $left = $totalBudget - $totalSpent;
+        $input = 'w-full rounded-lg border border-gray-300 bg-white px-3 py-2.5 text-sm focus:border-brand-500 focus:outline-none focus:ring-2 focus:ring-brand-100';
+        $label = 'mb-1 block text-xs font-semibold text-slate-700';
+        $left = (float) $totalBudget - (float) $totalSpent;
+        $used = $totalBudget > 0 ? (int) round($totalSpent / $totalBudget * 100) : 0;
+        $range = ['period' => 'custom', 'from' => $month->toDateString(), 'to' => $month->copy()->endOfMonth()->toDateString()];
+
+        // Each budget is over, close to its limit, or comfortably inside it.
+        $state = fn ($budget) => $budget->over ? 'over' : ($budget->percent >= 80 ? 'near' : 'ok');
+        $looks = [
+            'over' => ['বেশি হয়েছে', 'bg-rose-100 text-rose-800', 'bg-rose-600', 'text-rose-700'],
+            'near' => ['শেষের দিকে', 'bg-amber-100 text-amber-900', 'bg-amber-500', 'text-amber-800'],
+            'ok' => ['ঠিক আছে', 'bg-gray-100 text-slate-700', 'bg-slate-700', 'text-slate-700'],
+        ];
+        $counts = $budgets->countBy($state);
+        $nav = 'flex h-10 w-10 items-center justify-center rounded-lg border border-gray-300 bg-white text-slate-600 hover:bg-gray-50';
     @endphp
 
-    <div x-data="{ open: {{ $errors->any() ? 'true' : 'false' }} }">
-        <div class="flex flex-wrap items-center justify-between gap-3 mb-5">
-            <div>
-                <h1 class="text-xl font-bold text-gray-900">Budgets</h1>
-                <p class="text-sm text-gray-500">How much each category is allowed this month</p>
-            </div>
-            <div class="flex flex-wrap items-center gap-2">
-                <form method="GET" class="flex items-center gap-2">
-                    <input type="month" name="month" value="{{ $month->format('Y-m') }}"
-                        onchange="this.form.submit()" class="{{ $input }}">
-                </form>
+    <div x-data="{
+        open: {{ $errors->any() ? 'true' : 'false' }},
+        show: 'all',
+        category: @js((string) old('category_id', '')),
+        amount: @js((string) old('amount', '')),
+        set(category = '', amount = '') { this.category = String(category); this.amount = String(amount); this.open = true },
+    }">
+        <x-money.hero title="মাসের Budget" :subtitle="$month->format('F Y')"
+            :stats="[
+                ['ঠিক করা', taka($totalBudget), 'plain'],
+                ['খরচ', taka($totalSpent), 'out'],
+                [$left >= 0 ? 'বাকি আছে' : 'বেশি খরচ', taka(abs($left)), $left >= 0 ? 'plain' : 'out'],
+                ['দিনে খরচ করতে পারেন', $daysLeft && $left > 0 ? taka($left / $daysLeft) : '—', 'plain'],
+            ]">
+            <x-slot:actions>
+                <button type="button" data-write x-on:click="set()" class="btn btn-primary"><i class="fas fa-plus"></i>Budget দিন</button>
+            </x-slot:actions>
+        </x-money.hero>
 
-                <form method="POST" action="{{ route('money.budgets.copy-previous') }}">
-                    @csrf
-                    <input type="hidden" name="month" value="{{ $month->format('Y-m') }}">
-                    <button type="submit"
-                        class="inline-flex items-center gap-2 px-3.5 py-2 rounded-lg border border-gray-300 bg-white text-sm font-semibold text-gray-700 hover:bg-gray-50">
-                        <i class="fas fa-copy"></i>Copy last month
+        <p class="-mt-2 mb-3 text-xs text-slate-600">শুধু যে category-তে budget দিয়েছেন সেই category-র খরচের অঙ্ক ধরা হয়। চার্জ, ভ্যাট আর ভেতরের sub-category-র খরচ এতে যোগ হয় না।</p>
+
+        {{-- Month, then which budgets to look at. --}}
+        <div class="mb-4 flex flex-wrap items-center gap-2 rounded-2xl border border-gray-200 bg-white p-3 shadow-sm">
+            <a href="{{ route('money.budgets.index', ['month' => $month->copy()->subMonthNoOverflow()->format('Y-m')]) }}" class="{{ $nav }}" aria-label="Previous month"><i class="fas fa-chevron-left text-xs"></i></a>
+            <form method="GET">
+                <input type="month" name="month" value="{{ $month->format('Y-m') }}" aria-label="Month shown" onchange="this.form.submit()"
+                    class="h-10 rounded-lg border border-gray-300 bg-white px-3 text-sm font-semibold focus:border-brand-500 focus:outline-none focus:ring-2 focus:ring-brand-100">
+            </form>
+            <a href="{{ route('money.budgets.index', ['month' => $month->copy()->addMonthNoOverflow()->format('Y-m')]) }}" class="{{ $nav }}" aria-label="Next month"><i class="fas fa-chevron-right text-xs"></i></a>
+
+            <div class="flex max-w-full overflow-x-auto rounded-lg border border-gray-300 [scrollbar-width:none] sm:ml-3" role="group" aria-label="Show">
+                @foreach (['all' => 'সব', 'over' => 'বেশি', 'near' => 'শেষের দিকে', 'ok' => 'ঠিক আছে'] as $key => $name)
+                    <button type="button" x-on:click="show = '{{ $key }}'" :aria-pressed="show === '{{ $key }}'"
+                        :class="show === '{{ $key }}' ? 'bg-brand-50 text-brand-800' : 'text-slate-600 hover:bg-gray-50'"
+                        class="h-10 shrink-0 border-r border-gray-200 px-3 text-xs font-semibold last:border-r-0">
+                        {{ $name }} <span class="text-slate-500">{{ $key === 'all' ? $budgets->count() : ($counts[$key] ?? 0) }}</span>
                     </button>
-                </form>
-
-                <button type="button" x-on:click="open = true"
-                    class="inline-flex items-center gap-2 px-3.5 py-2 rounded-lg bg-emerald-600 text-white text-sm font-semibold hover:bg-emerald-700">
-                    <i class="fas fa-plus"></i>Set budget
-                </button>
+                @endforeach
             </div>
+
+            <form method="POST" action="{{ route('money.budgets.copy-previous') }}" class="sm:ml-auto">
+                @csrf
+                <input type="hidden" name="month" value="{{ $month->format('Y-m') }}">
+                <button type="submit" class="btn btn-secondary">
+                    <i class="fas fa-copy"></i>গত মাসেরটা আনুন
+                </button>
+            </form>
         </div>
 
-        <div class="grid grid-cols-1 sm:grid-cols-3 gap-4 mb-4">
-            <x-money.stat label="Budgeted" :value="taka($totalBudget)" icon="fa-bullseye" tone="indigo"
-                :sub="$month->format('F Y')" />
-            <x-money.stat label="Spent" :value="taka($totalSpent)" icon="fa-arrow-up" tone="rose"
-                :sub="$totalBudget > 0 ? round($totalSpent / $totalBudget * 100) . '% of the plan' : 'No plan set'" />
-            <x-money.stat label="{{ $left >= 0 ? 'Still available' : 'Over budget by' }}" :value="taka(abs($left))"
-                icon="fa-scale-balanced" :tone="$left >= 0 ? 'emerald' : 'rose'" />
-        </div>
-
-        <x-money.card :padded="false">
-            @forelse ($budgets as $budget)
-                <div class="px-5 py-4 border-b border-gray-50 last:border-0">
-                    <div class="flex flex-wrap items-center gap-3 mb-2">
-                        <span class="w-2.5 h-2.5 rounded-full shrink-0"
-                            style="background: {{ $budget->category?->displayColor() ?? '#e11d48' }}"></span>
-                        <p class="text-sm font-semibold text-gray-900 flex-1 truncate">
-                            {{ $budget->category?->fullName() ?? 'Deleted category' }}
-                        </p>
-
-                        <p class="text-sm whitespace-nowrap">
-                            <span class="{{ $budget->over ? 'text-rose-600 font-bold' : 'text-gray-900 font-semibold' }}">{{ taka($budget->spent) }}</span>
-                            <span class="text-gray-400">/ {{ taka($budget->amount) }}</span>
-                        </p>
-
-                        <form method="POST" action="{{ route('money.budgets.destroy', $budget) }}" data-confirm-delete
-                            data-confirm-delete-message="The budget line is removed; the spending stays.">
-                            @csrf @method('DELETE')
-                            <button type="submit"
-                                class="w-7 h-7 rounded-lg text-gray-400 hover:text-rose-600 hover:bg-rose-50 flex items-center justify-center"
-                                title="Remove"><i class="fas fa-trash text-[11px]"></i></button>
-                        </form>
-                    </div>
-
-                    <div class="h-2.5 rounded-full bg-gray-100 overflow-hidden">
-                        <div class="h-full rounded-full transition-all {{ $budget->over ? 'bg-rose-500' : ($budget->percent > 80 ? 'bg-amber-500' : 'bg-emerald-500') }}"
-                            style="width: {{ $budget->percent }}%"></div>
-                    </div>
-
-                    <p class="mt-1.5 text-xs {{ $budget->over ? 'text-rose-600 font-semibold' : 'text-gray-500' }}">
-                        @if ($budget->over)
-                            Over by {{ taka(abs($budget->left)) }}
-                        @else
-                            {{ taka($budget->left) }} left · {{ $budget->percent }}% used
-                        @endif
-                    </p>
-                </div>
-            @empty
+        @if ($budgets->isEmpty())
+            <x-money.card class="mb-4">
                 <x-money.empty icon="fa-bullseye" title="No budgets for {{ $month->format('F Y') }}"
                     message="Set a ceiling on the categories that tend to run away — food, transportation — and the dashboard will warn you as you approach it." />
-            @endforelse
-        </x-money.card>
+            </x-money.card>
+        @else
+            <ul class="mb-4 grid grid-cols-1 gap-3 md:grid-cols-2 xl:grid-cols-3">
+                @foreach ($budgets as $budget)
+                    @php
+                        $key = $state($budget);
+                        [$chip, $chipTone, $bar, $text] = $looks[$key];
+                        $name = $budget->category?->fullName() ?? 'Deleted category';
+                        $share = $budget->amount > 0 ? (int) round($budget->spent / $budget->amount * 100) : 0;
+                        $color = $budget->category?->displayColor() ?? '#e11d48';
+                    @endphp
+                    <li x-show="show === 'all' || show === '{{ $key }}'"
+                        class="flex flex-col rounded-2xl border bg-white p-4 {{ $budget->over ? 'border-rose-200' : 'border-gray-200' }}">
+                        <div class="flex items-center gap-3">
+                            <span aria-hidden="true" class="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl text-sm font-bold text-white" style="background: {{ $color }}">
+                                {{ mb_strtoupper(mb_substr($name, 0, 1)) }}
+                            </span>
+                            <h2 class="min-w-0 flex-1 break-words text-base font-semibold text-slate-900">{{ $name }}</h2>
+                            <span class="rounded-full px-2 py-0.5 text-[11px] font-bold {{ $chipTone }}">{{ $chip }}</span>
+                        </div>
+
+                        <p class="mt-3 flex flex-wrap items-baseline justify-between gap-2">
+                            <span>
+                                <span class="figure text-xl font-bold {{ $budget->over ? 'text-rose-700' : 'text-slate-900' }}">{{ taka($budget->spent) }}</span>
+                                <span class="figure text-sm text-slate-500">/ {{ taka($budget->amount) }}</span>
+                            </span>
+                            <span class="text-sm font-bold tabular-nums {{ $text }}">{{ $share }}%</span>
+                        </p>
+
+                        <div class="mt-2 h-2.5 overflow-hidden rounded-full bg-gray-100" role="progressbar" aria-valuenow="{{ min(100, $share) }}" aria-valuemin="0" aria-valuemax="100" aria-label="{{ $name }} budget used">
+                            <div class="h-full rounded-full {{ $bar }}" style="width: {{ $budget->percent }}%"></div>
+                        </div>
+
+                        <p class="mt-2 text-xs font-semibold {{ $budget->over ? 'text-rose-700' : 'text-slate-600' }}">
+                            @if ($budget->over)
+                                {{ taka(abs($budget->left)) }} বেশি খরচ হয়েছে
+                            @else
+                                {{ taka($budget->left) }} বাকি
+                                @if ($daysLeft && $budget->left > 0) · দিনে {{ taka($budget->left / $daysLeft) }} করে @endif
+                            @endif
+                        </p>
+
+                        <div class="mt-3 flex items-center gap-1 border-t border-gray-100 pt-2">
+                            <a href="{{ route('money.transactions.index', $range + ['category_id' => $budget->category_id]) }}"
+                                class="section-link mr-auto">খরচগুলো দেখুন</a>
+                            <button type="button" data-write x-on:click="set({{ (int) $budget->category_id }}, {{ (float) $budget->amount }})"
+                                class="icon-btn"
+                                title="Change limit" aria-label="Change limit for {{ $name }}"><i class="fas fa-pen text-xs"></i></button>
+                            <form method="POST" action="{{ route('money.budgets.destroy', $budget) }}" data-confirm-delete="The budget line is removed; the spending stays.">
+                                @csrf @method('DELETE')
+                                <button type="submit" class="icon-btn hover:text-rose-700"
+                                    title="Remove" aria-label="Remove budget for {{ $name }}"><i class="fas fa-trash text-xs"></i></button>
+                            </form>
+                        </div>
+                    </li>
+                @endforeach
+            </ul>
+        @endif
+
+        @if ($unbudgeted->isNotEmpty())
+            <x-money.card title="Budget ছাড়া খরচ" :subtitle="$month->format('F') . ' মাসে খরচ হয়েছে, কিন্তু limit দেওয়া নেই'" :padded="false">
+                @foreach ($unbudgeted as $row)
+                    <div class="flex flex-wrap items-center gap-3 border-b border-gray-100 px-4 py-3 last:border-0">
+                        <span class="h-2.5 w-2.5 shrink-0 rounded-full" style="background: {{ $row['category']->displayColor() }}"></span>
+                        <p class="min-w-0 flex-1 break-words text-sm font-semibold text-slate-900">{{ $row['category']->fullName() }}</p>
+                        <p class="text-sm font-bold tabular-nums text-slate-900">{{ taka($row['spent']) }}</p>
+                        <button type="button" data-write x-on:click="set({{ $row['category']->id }})"
+                            class="btn btn-soft">Budget দিন</button>
+                    </div>
+                @endforeach
+            </x-money.card>
+        @endif
 
         <x-money.modal title="Set a budget">
             <form method="POST" action="{{ route('money.budgets.store') }}">
@@ -98,38 +156,32 @@
 
                 <div class="space-y-4">
                     <div>
-                        <label class="{{ $label }}">Category <span class="text-rose-500">*</span></label>
-                        <select name="category_id" required class="{{ $input }}">
+                        <label for="budgets-index-category_id" class="field-label">Category </label>
+                        <select id="budgets-index-category_id" name="category_id" required x-model="category" class="field">
                             <option value="">Select category…</option>
                             @foreach ($categories as $category)
-                                <option value="{{ $category->id }}" @selected(old('category_id') == $category->id)>
-                                    {{ $category->fullName() }}
-                                </option>
+                                <option value="{{ $category->id }}">{{ $category->fullName() }}</option>
                             @endforeach
                         </select>
                         @error('category_id')<p class="mt-1 text-xs text-rose-600">{{ $message }}</p>@enderror
                     </div>
 
                     <div>
-                        <label class="{{ $label }}">Monthly limit <span class="text-rose-500">*</span></label>
+                        <label for="budgets-index-amount" class="field-label">Monthly limit </label>
                         <div class="relative">
-                            <span class="absolute left-3 top-1/2 -translate-y-1/2 text-gray-400 text-sm">৳</span>
-                            <input type="number" step="0.01" min="0" name="amount" required value="{{ old('amount') }}"
-                                class="{{ $input }} pl-7" placeholder="0">
+                            <span class="absolute left-3 top-1/2 -translate-y-1/2 text-lg font-bold text-slate-400">৳</span>
+                            <input id="budgets-index-amount" type="number" inputmode="decimal" step="0.01" min="0" name="amount" required x-model="amount"
+                                class="field pl-8 text-lg font-bold tabular-nums" placeholder="0">
                         </div>
                         @error('amount')<p class="mt-1 text-xs text-rose-600">{{ $message }}</p>@enderror
                     </div>
 
-                    <p class="text-xs text-gray-500">
-                        Applies to {{ $month->format('F Y') }}. Setting the same category again just changes the number.
-                    </p>
+                    <p class="text-xs text-slate-500">Applies to {{ $month->format('F Y') }}. Setting the same category again just changes the number.</p>
                 </div>
 
-                <div class="mt-5 flex items-center gap-2">
-                    <button type="submit"
-                        class="px-4 py-2 rounded-lg bg-emerald-600 text-white text-sm font-semibold hover:bg-emerald-700">Save</button>
-                    <button type="button" x-on:click="open = false"
-                        class="px-4 py-2 rounded-lg border border-gray-300 text-sm font-semibold text-gray-700 hover:bg-gray-50">Cancel</button>
+                <div class="mt-5 flex items-center justify-end gap-2">
+                    <button type="button" x-on:click="open = false" class="rounded-lg bg-gray-100 px-4 py-2.5 text-sm font-semibold text-slate-700 hover:bg-gray-200">Cancel</button>
+                    <button type="submit" class="rounded-lg bg-brand-700 px-5 py-2.5 text-sm font-semibold text-white hover:bg-brand-800">Save</button>
                 </div>
             </form>
         </x-money.modal>

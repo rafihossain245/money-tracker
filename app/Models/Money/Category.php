@@ -11,7 +11,7 @@ use Illuminate\Database\Eloquent\SoftDeletes;
 
 class Category extends Model
 {
-    use SoftDeletes, BelongsToOwner;
+    use BelongsToOwner, SoftDeletes;
 
     protected $table = 'mm_categories';
 
@@ -61,7 +61,7 @@ class Category extends Model
     /** "Food › Restaurant" for sub-categories, plain name otherwise. */
     public function fullName(): string
     {
-        return $this->parent ? $this->parent->name . ' › ' . $this->name : $this->name;
+        return $this->parent ? $this->parent->name.' › '.$this->name : $this->name;
     }
 
     public function displayColor(): string

@@ -7,6 +7,7 @@ use App\Models\Money\Category;
 use App\Models\Money\Person;
 use App\Models\Money\Transaction;
 use App\Models\User;
+use App\Services\Money\ReportService;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Carbon;
 use PHPUnit\Framework\Attributes\DataProvider;
@@ -21,7 +22,9 @@ class MoneyRoutesTest extends TestCase
     use RefreshDatabase;
 
     private User $user;
+
     private Account $account;
+
     private Category $expenseCategory;
 
     protected function setUp(): void
@@ -72,9 +75,18 @@ class MoneyRoutesTest extends TestCase
         $this->get($path)->assertRedirect(route('admin.login'));
     }
 
-    public function test_the_root_url_forwards_to_the_dashboard(): void
+    public function test_the_root_url_welcomes_guests_and_forwards_the_signed_in(): void
     {
-        $this->get('/')->assertRedirect(route('money.dashboard'));
+        config(['billing.registration_open' => false, 'billing.plans.monthly.price' => null, 'billing.plans.yearly.price' => null]);
+
+        // Closed sign-up: nothing points at a page that would 404, and no price is invented.
+        $this->get('/')->assertOk()->assertSee('Sign in')->assertDontSee(route('register'))->assertDontSee('id="pricing"', false);
+
+        config(['billing.registration_open' => true, 'billing.trial_days' => 9, 'billing.plans.monthly.price' => 150]);
+
+        $this->get('/')->assertOk()->assertSee(route('register'))->assertSee('9 দিন')->assertSee('id="pricing"', false)->assertSee('৳150');
+
+        $this->actingAs($this->user)->get('/')->assertRedirect(route('money.dashboard'));
     }
 
     public function test_an_expense_can_be_recorded_through_the_form(): void
@@ -216,7 +228,7 @@ class MoneyRoutesTest extends TestCase
                 'type' => 'expense',
                 'amount' => 100,
                 'txn_date' => '2026-08-16',
-                'title' => 'Print row ' . $number,
+                'title' => 'Print row '.$number,
                 'account_id' => $this->account->id,
                 'category_id' => $this->expenseCategory->id,
             ]);
@@ -399,9 +411,10 @@ class MoneyRoutesTest extends TestCase
             ->assertSee('cash to bank')
             ->assertSee('bank purchase')
             ->assertDontSee('other purchase')
-            ->assertSee('Money in')
-            ->assertSee('Money out')
-            ->assertSee('Add entry');
+            ->assertSee(__('terms.cash_in'))
+            ->assertSee(__('terms.cash_out'))
+            ->assertSee('আয় যোগ')
+            ->assertSee('খরচ যোগ');
     }
 
     public function test_an_entry_started_from_an_account_returns_to_its_ledger(): void
@@ -412,7 +425,7 @@ class MoneyRoutesTest extends TestCase
                 'return_account_id' => $this->account->id,
             ]))
             ->assertOk()
-            ->assertSee('name="return_account_id" value="' . $this->account->id . '"', false);
+            ->assertSee('name="return_account_id" value="'.$this->account->id.'"', false);
 
         $this->actingAs($this->user)->post('/transactions', [
             'type' => 'expense',
@@ -465,8 +478,8 @@ class MoneyRoutesTest extends TestCase
 
         $this->actingAs($this->user)->get('/people')
             ->assertOk()
-            ->assertSee('দিবো — I owe them', false)
-            ->assertDontSee('পাবো — they owe me', false)
+            ->assertSee('data-side="payable"', false)
+            ->assertDontSee('data-side="receivable"', false)
             // The quick-add button should offer paying them back, not lending more.
             ->assertSee('type=repay', false);
     }
@@ -483,7 +496,7 @@ class MoneyRoutesTest extends TestCase
 
         $this->actingAs($this->user)->get('/people')
             ->assertOk()
-            ->assertSee('পাবো — they owe me', false)
+            ->assertSee('data-side="receivable"', false)
             ->assertSee('type=collect', false);
     }
 
@@ -517,7 +530,7 @@ class MoneyRoutesTest extends TestCase
         $this->assertSame(-8500.0, (float) $person->opening_balance);
         $this->assertSame(-8500.0, $person->balance());
 
-        $totals = app(\App\Services\Money\ReportService::class)->lendingTotals($this->user->id);
+        $totals = app(ReportService::class)->lendingTotals($this->user->id);
         $this->assertSame(8500.0, $totals['payable']);
         $this->assertSame(0.0, $totals['receivable']);
     }
@@ -559,7 +572,7 @@ class MoneyRoutesTest extends TestCase
             'note' => 'house advance', 'is_active' => true,
         ]);
 
-        $row = app(\App\Services\Money\ReportService::class)
+        $row = app(ReportService::class)
             ->peopleBalances($this->user->id)
             ->firstOrFail();
 

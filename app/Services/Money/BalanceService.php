@@ -17,7 +17,7 @@ class BalanceService
 {
     public function recalculate(Account $account): void
     {
-        $moneyIn = "'" . implode("','", Transaction::MONEY_IN) . "'";
+        $moneyIn = "'".implode("','", Transaction::MONEY_IN)."'";
 
         $row = Transaction::query()
             ->where(function ($q) use ($account) {

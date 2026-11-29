@@ -6,6 +6,245 @@
 @source '../**/*.js';
 
 @theme {
-    --font-sans: 'Instrument Sans', ui-sans-serif, system-ui, sans-serif, 'Apple Color Emoji', 'Segoe UI Emoji',
+    /* One family for Bengali and Latin, so mixed lines sit on one baseline. */
+    --font-sans: 'Hind Siliguri', ui-sans-serif, system-ui, sans-serif, 'Apple Color Emoji', 'Segoe UI Emoji',
         'Segoe UI Symbol', 'Noto Color Emoji';
+
+    /* Warm vermilion. 700 and darker carry white text; 500 is for accents. */
+    --color-brand-50: #fff4ed;
+    --color-brand-100: #ffe5d3;
+    --color-brand-200: #ffc7a6;
+    --color-brand-300: #ffa06e;
+    --color-brand-400: #ff7338;
+    --color-brand-500: #f4510b;
+    --color-brand-600: #e14707;
+    --color-brand-700: #c93c06;
+    --color-brand-800: #9f3109;
+    --color-brand-900: #7f2b0c;
+    --color-paper: #faf8f6;
+}
+
+@layer base {
+    body {
+        @apply antialiased;
+    }
+}
+
+/* Printable papers (resources/views/money/print). Scoped to .print-page so the
+   short names cannot collide with anything on screen. */
+@page {
+    size: A4;
+    margin: 12mm;
+}
+
+@layer components {
+    .print-page {
+        @apply m-0 min-h-screen bg-gray-100 p-6 text-xs leading-normal text-gray-900;
+
+        .toolbar { @apply mx-auto mb-3.5 flex max-w-[800px] flex-wrap items-center justify-between gap-2; }
+        .toolbar form { @apply flex flex-wrap items-center gap-2; }
+        .toolbar input { @apply rounded-md border border-gray-300 bg-white px-2 py-1.5; }
+        .toolbar a { @apply font-bold text-brand-700 underline; }
+        button { @apply cursor-pointer rounded-md bg-brand-700 px-4 py-2 font-bold text-white; }
+        button.secondary { @apply bg-gray-700; }
+        .sheet { @apply mx-auto max-w-[800px] bg-white p-8 shadow-md; }
+        .head { @apply flex items-start justify-between gap-4 border-b-2 border-slate-900 pb-4; }
+        .mark { @apply flex h-14 w-14 shrink-0 items-center justify-center rounded-2xl bg-brand-700 text-2xl font-bold text-white; }
+        .head .holder { @apply text-right; }
+        .head h1 { @apply text-xl font-bold uppercase tracking-wide text-slate-900; }
+        .title-band { @apply mt-3 rounded-md bg-brand-50 px-3 py-2 text-center; }
+        .title-band strong { @apply block text-[15px] font-bold uppercase text-brand-800; }
+        .title-band span { @apply text-[11px] text-slate-600; }
+        .meta-table { @apply mb-0 w-auto; }
+        .meta-table td { @apply border-0 py-0.5 pr-0 text-[11px]; }
+        .meta-table td:first-child { @apply pl-0 pr-5 text-slate-500; }
+        .meta-table td:last-child { @apply font-bold; }
+        .bottom { @apply grid grid-cols-1 gap-5 sm:grid-cols-2 print:grid-cols-2; }
+        .band { @apply mb-1.5 rounded-sm bg-slate-900 px-2.5 py-1.5 text-[11px] font-bold text-white; }
+        .note { @apply mt-3 rounded-md border border-dashed border-brand-300 bg-brand-50 px-3 py-2 text-slate-700; }
+        .totals td { @apply border-0 border-b border-gray-200 px-0; }
+        .totals tr:last-child td { @apply border-b-2 border-slate-900 pt-2 text-[14px] font-bold; }
+        .sign { @apply mt-14 flex justify-end; }
+        .sign div { @apply w-[220px] border-t border-slate-800 pt-1 text-center font-bold; }
+        .sign span { @apply block text-[10px] font-normal text-slate-500; }
+        .muted { @apply text-gray-600; }
+        .meta { @apply my-3.5 flex flex-wrap justify-between gap-4; }
+        .meta h2 { @apply mb-0.5 text-[10px] font-bold uppercase tracking-wider text-gray-600; }
+        .summary { @apply my-3.5 flex flex-wrap gap-2; }
+        .summary div { @apply min-w-[120px] flex-1 rounded-md border border-gray-200 px-2.5 py-2; }
+        .summary div.is-closing { @apply border-slate-900 bg-slate-900 text-white; }
+        .summary div.is-closing span { @apply text-slate-300; }
+        .summary span { @apply block text-[10px] font-bold uppercase text-gray-600; }
+        .summary strong { @apply mt-1 block text-[15px]; }
+        .scroll { @apply overflow-x-auto; }
+        table { @apply mb-3.5 w-full border-collapse; }
+        th, td { @apply border border-gray-200 px-1.5 py-1.5 text-left align-top; }
+        th { @apply bg-slate-100 text-[10px] font-bold uppercase tracking-wide text-slate-700; }
+        table.ledger thead th { @apply border-slate-900 bg-slate-900 text-white; }
+        .num { @apply whitespace-nowrap text-right tabular-nums; }
+        .nowrap { @apply whitespace-nowrap; }
+        .strong, tfoot td { @apply font-bold; }
+        .detail { @apply text-[11px] text-gray-600; }
+        .empty { @apply p-6 text-center text-gray-600; }
+        .words { @apply rounded-md border border-dashed border-gray-400 px-2.5 py-2; }
+        .signatures { @apply mt-14 flex justify-between gap-10; }
+        .signatures div { @apply w-[200px] border-t border-gray-700 pt-1 text-center; }
+        .foot { @apply mt-5 flex justify-between gap-3 border-t border-gray-200 pt-2 text-[10px] text-gray-600; }
+        h3 { @apply mb-2 mt-1 text-[13px] font-bold; }
+    }
+
+    @media print {
+        .print-page {
+            @apply bg-white p-0;
+            print-color-adjust: exact;
+            -webkit-print-color-adjust: exact;
+
+            .toolbar { @apply hidden; }
+            .sheet { @apply max-w-none p-0 shadow-none; }
+            .scroll { @apply overflow-visible; }
+            tr { break-inside: avoid; }
+            thead { display: table-header-group; }
+            /* Totals belong once, at the end, not repeated on every page. */
+            tfoot { display: table-row-group; }
+        }
+    }
+}
+
+/* Phones zoom in on any field smaller than 16px. Outside a layer on purpose,
+   so it wins over the text-sm on each field. */
+@media (max-width: 767px) {
+    input:not([type='checkbox']):not([type='radio']),
+    select,
+    textarea {
+        font-size: 16px;
+    }
+}
+
+/* Statements on a phone: each row folds into description and amount on top,
+   date and running balance below, pencil at the side. Unlayered, so it wins
+   over the padding and width utilities the wide table uses. */
+@media screen and (max-width: 639px) {
+    .stack-table,
+    .stack-table tbody {
+        display: block;
+        width: 100%;
+    }
+    .stack-table thead,
+    .stack-table .s-skip {
+        display: none;
+    }
+    .stack-table tr {
+        display: grid;
+        grid-template-columns: minmax(0, 1fr) auto auto;
+        column-gap: 0.75rem;
+        row-gap: 0.25rem;
+        padding: 0.75rem 1rem;
+    }
+    .stack-table td {
+        display: block;
+        min-width: 0;
+        padding: 0;
+        text-align: left;
+    }
+    .stack-table .s-main { grid-column: 1; grid-row: 1; }
+    .stack-table .s-amount { grid-column: 2; grid-row: 1; text-align: right; }
+    .stack-table .s-date { grid-column: 1; grid-row: 2; align-self: center; font-size: 0.75rem; }
+    .stack-table .s-balance { grid-column: 2; grid-row: 2; text-align: right; font-size: 0.75rem; }
+    .stack-table .s-balance::before { content: 'Bal '; font-weight: 500; color: var(--color-slate-500); }
+    .stack-table .s-who { grid-column: 1 / span 2; grid-row: 3; font-size: 0.75rem; }
+    .stack-table .s-act { grid-column: 3; grid-row: 1 / span 2; align-self: center; }
+    .stack-table .s-wide { grid-column: 1 / -1; padding: 1.5rem 0; text-align: center; }
+    .stack-table tr.s-sum {
+        display: flex;
+        flex-wrap: wrap;
+        justify-content: space-between;
+        gap: 0.25rem 1rem;
+    }
+    .stack-table tr.s-sum td:empty { display: none; }
+    .stack-table tr.s-sum .s-head { width: 100%; }
+    .stack-table tr.s-sum td[data-label]::before { content: attr(data-label) ' '; font-weight: 500; color: var(--color-slate-500); }
+}
+
+/* ---- Shared interface pieces ----------------------------------------------
+   One definition each, so screens stop carrying their own long class strings.
+   Colour rule: brand is for controls; emerald and rose mean money in and out. */
+@layer components {
+    .surface { @apply rounded-2xl border border-gray-200 bg-white; }
+
+    .btn { @apply inline-flex min-h-11 items-center justify-center gap-2 rounded-xl px-4 text-sm font-semibold transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-700 disabled:opacity-60 aria-disabled:pointer-events-none aria-disabled:opacity-60; }
+    .btn-primary { @apply bg-brand-700 text-white hover:bg-brand-800; }
+    .btn-secondary { @apply border border-gray-300 bg-white text-slate-800 hover:bg-gray-50; }
+    .btn-soft { @apply bg-brand-50 text-brand-800 hover:bg-brand-100; }
+    .btn-quiet { @apply text-slate-600 hover:bg-gray-100 hover:text-slate-900; }
+    .btn-danger { @apply border border-rose-200 bg-white text-rose-700 hover:bg-rose-50; }
+    .icon-btn { @apply inline-flex h-11 w-11 shrink-0 items-center justify-center rounded-xl text-slate-600 transition-colors hover:bg-gray-100 hover:text-slate-900 focus-visible:outline-2 focus-visible:outline-brand-700; }
+
+    .field { @apply min-h-11 w-full rounded-xl border border-gray-300 bg-white px-3 py-2 text-sm text-slate-900 focus:border-brand-600 focus:outline-none focus:ring-2 focus:ring-brand-100; }
+    .field-label { @apply mb-1 block text-sm font-medium text-slate-700; }
+    .field-error { @apply mt-1 text-sm text-rose-700; }
+
+    /* A choice in a row of choices: periods, types, filters. */
+    .chip { @apply inline-flex min-h-10 shrink-0 items-center justify-center gap-1.5 rounded-full border border-gray-300 bg-white px-3.5 text-sm font-medium text-slate-700 transition-colors hover:border-brand-300; }
+    .chip-on { @apply border-slate-900 bg-slate-900 text-white hover:border-slate-900; }
+    .scroll-x { @apply flex max-w-full gap-2 overflow-x-auto pb-1; scrollbar-width: none; }
+
+    /* Section title with an optional link at the far end. */
+    .section-head { @apply mb-2 flex items-center justify-between gap-3; }
+    .section-head h2 { @apply text-base font-semibold text-slate-900; }
+    .section-link { @apply inline-flex min-h-10 items-center text-sm font-semibold text-brand-700 hover:underline; }
+}
+
+/* Figures never break inside a number; the box around them reflows instead. */
+.figure {
+    white-space: nowrap;
+    font-variant-numeric: tabular-nums;
+}
+/* Figures size their own box and wrap to the next row when they need to. */
+.stat-grid {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 1px;
+}
+.stat-grid > * {
+    flex: 1 1 8rem;
+}
+
+/* SweetAlert dressed like the rest of the app. */
+.swal2-popup.mt-dialog { border-radius: 1rem; font-family: var(--font-sans); padding-bottom: 1.25rem; }
+.swal2-popup.mt-dialog .swal2-title { font-size: 1.125rem; color: #111827; }
+.swal2-popup.mt-dialog .swal2-html-container { font-size: 0.9375rem; color: #475569; }
+.swal2-popup.mt-dialog .swal2-actions { gap: 0.5rem; }
+
+@media (prefers-reduced-motion: reduce) {
+    *, *::before, *::after {
+        animation-duration: 0.01ms !important;
+        transition-duration: 0.01ms !important;
+        scroll-behavior: auto !important;
+    }
+}
+
+/* Report tables on a phone: each row becomes a heading with labelled figures,
+   so no column has to be dropped or scrolled to. */
+@media screen and (max-width: 639px) {
+    .fold-table, .fold-table tbody { display: block; width: 100%; }
+    .fold-table thead, .fold-table .fold-skip { display: none; }
+    .fold-table tr { display: flex; flex-wrap: wrap; gap: 0.125rem 1rem; padding: 0.625rem 1rem; }
+    .fold-table td { display: block; padding: 0; text-align: left; }
+    .fold-table td:first-child { width: 100%; }
+    .fold-table td[data-label]::before { content: attr(data-label) ' '; font-weight: 400; color: var(--color-slate-500); }
+}
+
+/* An ended subscription can read, print and export. Controls that would change
+   something are not offered; the server refuses them regardless. */
+.read-only [data-write],
+.read-only a[href*='/transactions/create'],
+.read-only a[href*='recurring?edit='],
+.read-only button[aria-label^='Edit '],
+.read-only button[aria-label^='Delete '],
+.read-only button[aria-label^='Remove '],
+.read-only form[action*='/recurring/'],
+.read-only form[action$='/accounts/recalculate'],
+.read-only form[action$='/reconcile'],
+.read-only form[action$='/copy-previous'] {
+    display: none !important;
 }

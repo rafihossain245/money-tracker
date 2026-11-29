@@ -10,7 +10,7 @@ use Illuminate\Database\Eloquent\SoftDeletes;
 
 class Account extends Model
 {
-    use SoftDeletes, BelongsToOwner;
+    use BelongsToOwner, SoftDeletes;
 
     protected $table = 'mm_accounts';
 

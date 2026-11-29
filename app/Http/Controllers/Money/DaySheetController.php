@@ -30,7 +30,7 @@ class DaySheetController extends Controller
             ->get();
 
         return view('money.day', [
-            'title' => 'Day Sheet',
+            'title' => 'Day Book',
             'day' => $day,
             'entries' => $entries,
             'summary' => $this->reports->summary($userId, $day, $day->copy()->endOfDay()),
