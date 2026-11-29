@@ -27,8 +27,8 @@
 
     <div class="summary">
         <div><span>{{ $from ? 'Brought forward' : 'Opening balance' }}</span><strong>৳{{ bd_number($brought, 2) }}</strong></div>
-        <div><span>Total debit (in)</span><strong>৳{{ bd_number($in, 2) }}</strong></div>
-        <div><span>Total credit (out)</span><strong>৳{{ bd_number($out, 2) }}</strong></div>
+        <div><span>টাকা এসেছে</span><strong>৳{{ bd_number($in, 2) }}</strong></div>
+        <div><span>টাকা গেছে</span><strong>৳{{ bd_number($out, 2) }}</strong></div>
         <div class="is-closing"><span>Closing balance</span><strong>৳{{ bd_number($closing, 2) }}</strong></div>
     </div>
 
@@ -39,8 +39,8 @@
                     <th>Date</th>
                     <th>Particulars</th>
                     <th>Ref</th>
-                    <th class="num">Debit (in)</th>
-                    <th class="num">Credit (out)</th>
+                    <th class="num">টাকা এসেছে</th>
+                    <th class="num">টাকা গেছে</th>
                     <th class="num">Balance</th>
                 </tr>
             </thead>
@@ -97,8 +97,8 @@
             <div class="band">Summary</div>
             <table class="totals">
                 <tr><td>{{ $from ? 'Brought forward' : 'Opening balance' }}</td><td class="num">৳{{ bd_number($brought, 2) }}</td></tr>
-                <tr><td>Total debit (in)</td><td class="num">৳{{ bd_number($in, 2) }}</td></tr>
-                <tr><td>Total credit (out)</td><td class="num">৳{{ bd_number($out, 2) }}</td></tr>
+                <tr><td>টাকা এসেছে</td><td class="num">৳{{ bd_number($in, 2) }}</td></tr>
+                <tr><td>টাকা গেছে</td><td class="num">৳{{ bd_number($out, 2) }}</td></tr>
                 <tr><td>Closing balance</td><td class="num">৳{{ bd_number($closing, 2) }}</td></tr>
             </table>
         </div>

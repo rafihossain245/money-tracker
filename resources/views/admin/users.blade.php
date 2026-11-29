@@ -25,7 +25,7 @@
                 </p>
                 @unless ($user->is_super_admin)
                     <form method="POST" action="{{ route('admin.users.extend', $user) }}" class="flex gap-2"
-                        onsubmit="if (! confirm('Add this time to the account?')) return false; this.querySelector('button').disabled = true">
+                        data-confirm="এই account-এ সময় যোগ করবেন?">
                         @csrf
                         <select name="months" aria-label="Time to add for {{ $user->name }}" class="rounded-lg border border-gray-300 bg-white px-2 py-1.5 text-xs">
                             @foreach ([1 => '1 month', 3 => '3 months', 6 => '6 months', 12 => '1 year'] as $months => $text)

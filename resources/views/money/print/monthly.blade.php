@@ -10,16 +10,16 @@
 
 @section('content')
     <div class="summary">
-        <div><span>Income</span><strong>{{ bd_number($summary['income'], 2) }}</strong></div>
-        <div><span>Expense</span><strong>{{ bd_number($summary['expense'], 2) }}</strong></div>
-        <div><span>Charges + VAT</span><strong>{{ bd_number($summary['fees'] + $summary['vat'], 2) }}</strong></div>
-        <div><span>Saved</span><strong>{{ bd_number($summary['net'], 2) }}</strong></div>
+        <div><span>আয়</span><strong>{{ bd_number($summary['income'], 2) }}</strong></div>
+        <div><span>খরচ</span><strong>{{ bd_number($summary['expense'], 2) }}</strong></div>
+        <div><span>চার্জ ও ভ্যাট</span><strong>{{ bd_number($summary['fees'] + $summary['vat'], 2) }}</strong></div>
+        <div><span>আয় থেকে অবশিষ্ট</span><strong>{{ bd_number($summary['net'], 2) }}</strong></div>
     </div>
     <div class="summary">
-        <div><span>Lent out</span><strong>{{ bd_number($summary['lent'], 2) }}</strong></div>
-        <div><span>Collected back</span><strong>{{ bd_number($summary['collected'], 2) }}</strong></div>
-        <div><span>Borrowed</span><strong>{{ bd_number($summary['borrowed'], 2) }}</strong></div>
-        <div><span>Debt repaid</span><strong>{{ bd_number($summary['repaid'], 2) }}</strong></div>
+        <div><span>ধার দিলাম</span><strong>{{ bd_number($summary['lent'], 2) }}</strong></div>
+        <div><span>ধার ফেরত পেলাম</span><strong>{{ bd_number($summary['collected'], 2) }}</strong></div>
+        <div><span>ধার নিলাম</span><strong>{{ bd_number($summary['borrowed'], 2) }}</strong></div>
+        <div><span>ধার শোধ করলাম</span><strong>{{ bd_number($summary['repaid'], 2) }}</strong></div>
     </div>
 
     @foreach (['Expenses by category' => [$expenseByCategory, $summary['expense']], 'Income by source' => [$incomeByCategory, $summary['income']]] as $heading => [$items, $total])

@@ -10,15 +10,15 @@
 
 @section('content')
     <div class="summary">
-        <div><span>Income</span><strong>{{ bd_number($summary['income'], 2) }}</strong></div>
-        <div><span>Expense</span><strong>{{ bd_number($summary['expense'], 2) }}</strong></div>
-        <div><span>Charges + VAT</span><strong>{{ bd_number($summary['fees'] + $summary['vat'], 2) }}</strong></div>
-        <div><span>Saved</span><strong>{{ bd_number($summary['net'], 2) }}</strong></div>
+        <div><span>আয়</span><strong>{{ bd_number($summary['income'], 2) }}</strong></div>
+        <div><span>খরচ</span><strong>{{ bd_number($summary['expense'], 2) }}</strong></div>
+        <div><span>চার্জ ও ভ্যাট</span><strong>{{ bd_number($summary['fees'] + $summary['vat'], 2) }}</strong></div>
+        <div><span>আয় থেকে অবশিষ্ট</span><strong>{{ bd_number($summary['net'], 2) }}</strong></div>
     </div>
 
     <h3>মাস ধরে</h3>
     <table>
-        <thead><tr><th>Month</th><th class="num">Income</th><th class="num">Expense</th><th class="num">Charges</th><th class="num">Saved</th></tr></thead>
+        <thead><tr><th>Month</th><th class="num">আয়</th><th class="num">খরচ</th><th class="num">চার্জ</th><th class="num">অবশিষ্ট</th></tr></thead>
         <tbody>
             @foreach ($months as $row)
                 <tr>

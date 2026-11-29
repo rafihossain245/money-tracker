@@ -11,7 +11,7 @@
         @include('auth._field', ['name' => 'password', 'label' => 'Password (8+ characters)', 'type' => 'password', 'autocomplete' => 'new-password'])
         @include('auth._field', ['name' => 'password_confirmation', 'label' => 'Confirm password', 'type' => 'password', 'autocomplete' => 'new-password'])
         @include('auth._turnstile')
-        <button type="submit" class="w-full rounded-lg bg-brand-700 py-2.5 text-sm font-semibold text-white hover:bg-brand-800">Create account</button>
+        <button type="submit" class="btn btn-primary w-full">Create account</button>
     </form>
 
     <p class="mt-5 text-center text-sm text-gray-600">

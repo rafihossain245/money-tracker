@@ -1,12 +1,12 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="bn">
 <head>
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <title>Offline</title>
     <style>
-        body { margin: 0; min-height: 100vh; display: flex; align-items: center; justify-content: center; text-align: center; font-family: Arial, sans-serif; background: #f9fafb; color: #17211c; padding: 24px; }
-        button { border: 0; border-radius: 8px; background: #c93c06; color: #fff; padding: 12px 22px; font-size: 14px; }
+        body { margin: 0; min-height: 100vh; display: flex; align-items: center; justify-content: center; text-align: center; font-family: Arial, sans-serif; background: #faf8f6; color: #111827; padding: 24px; }
+        button { border: 0; border-radius: 8px; background: #c93c06; color: #fff; padding: 12px 22px; min-height: 44px; font-size: 16px; }
     </style>
 </head>
 <body>

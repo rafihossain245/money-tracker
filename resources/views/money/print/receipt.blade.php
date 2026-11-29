@@ -7,7 +7,7 @@
 @endphp
 
 @section('title', 'Receipt ' . $number)
-@section('heading', $txn->person ? 'Money Receipt' : 'Voucher')
+@section('heading', $txn->person ? 'টাকার রসিদ' : 'লেনদেনের রসিদ')
 @section('subheading', $number)
 
 @section('toolbar')
@@ -56,6 +56,6 @@
 
     <div class="signatures">
         <div>{{ $partyLabel === 'Received from' ? 'Paid by' : 'Received by' }}</div>
-        <div>Authorised signature</div>
+        <div>স্বাক্ষর</div>
     </div>
 @endsection

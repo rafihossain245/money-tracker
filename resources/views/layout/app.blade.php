@@ -60,6 +60,21 @@
             customClass: { popup: 'mt-dialog', confirmButton: 'btn btn-primary', cancelButton: 'btn btn-secondary' }
         });
 
+        // A form marked data-confirm asks once, in the app's own dialog.
+        document.addEventListener('submit', function (event) {
+            const form = event.target.closest('form[data-confirm]');
+            if (!form || form.dataset.confirmed === 'yes') return;
+
+            event.preventDefault();
+            dialog.fire({ text: form.dataset.confirm, showCancelButton: true, confirmButtonText: 'হ্যাঁ', cancelButtonText: 'থাক', reverseButtons: true, focusCancel: true })
+                .then(function (result) {
+                    if (result.isConfirmed) {
+                        form.dataset.confirmed = 'yes';
+                        form.submit();
+                    }
+                });
+        }, true);
+
         // Tab stays inside whichever dialog or sheet is open.
         document.addEventListener('keydown', function (event) {
             if (event.key !== 'Tab') return;

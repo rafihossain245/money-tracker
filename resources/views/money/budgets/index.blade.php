@@ -54,7 +54,7 @@
             <a href="{{ route('money.budgets.index', ['month' => $month->copy()->addMonthNoOverflow()->format('Y-m')]) }}" class="{{ $nav }}" aria-label="Next month"><i class="fas fa-chevron-right text-xs"></i></a>
 
             <div class="flex max-w-full overflow-x-auto rounded-lg border border-gray-300 [scrollbar-width:none] sm:ml-3" role="group" aria-label="Show">
-                @foreach (['all' => 'All', 'over' => 'বেশি', 'near' => 'শেষের দিকে', 'ok' => 'ঠিক আছে'] as $key => $name)
+                @foreach (['all' => 'সব', 'over' => 'বেশি', 'near' => 'শেষের দিকে', 'ok' => 'ঠিক আছে'] as $key => $name)
                     <button type="button" x-on:click="show = '{{ $key }}'" :aria-pressed="show === '{{ $key }}'"
                         :class="show === '{{ $key }}' ? 'bg-brand-50 text-brand-800' : 'text-slate-600 hover:bg-gray-50'"
                         class="h-10 shrink-0 border-r border-gray-200 px-3 text-xs font-semibold last:border-r-0">
