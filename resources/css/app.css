@@ -222,3 +222,14 @@
         scroll-behavior: auto !important;
     }
 }
+
+/* Report tables on a phone: each row becomes a heading with labelled figures,
+   so no column has to be dropped or scrolled to. */
+@media screen and (max-width: 639px) {
+    .fold-table, .fold-table tbody { display: block; width: 100%; }
+    .fold-table thead, .fold-table .fold-skip { display: none; }
+    .fold-table tr { display: flex; flex-wrap: wrap; gap: 0.125rem 1rem; padding: 0.625rem 1rem; }
+    .fold-table td { display: block; padding: 0; text-align: left; }
+    .fold-table td:first-child { width: 100%; }
+    .fold-table td[data-label]::before { content: attr(data-label) ' '; font-weight: 400; color: var(--color-slate-500); }
+}

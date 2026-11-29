@@ -30,10 +30,10 @@
 
     <x-money.hero :title="$month->format('F Y')" :subtitle="$summary['entries'] . ' entries · মাসের report'" icon="fa-chart-column" color="brand"
         :stats="[
-            ['Income', taka($summary['income']), 'in'],
-            ['Expense', taka($summary['expense']), 'out'],
-            ['Saved', taka($summary['net']), $summary['net'] >= 0 ? 'in' : 'out'],
-            ['Charges + VAT', taka($summary['fees'] + $summary['vat']), 'plain'],
+            [__('terms.income'), taka($summary['income']), 'in'],
+            [__('terms.expense'), taka($summary['expense']), 'out'],
+            [$summary['net'] >= 0 ? __('terms.net') : __('terms.net_short'), taka($summary['net']), $summary['net'] >= 0 ? 'plain' : 'out'],
+            [__('terms.charges'), taka($summary['fees'] + $summary['vat']), 'plain'],
         ]">
         <x-slot:meta>
             <div class="flex flex-wrap gap-x-4 text-sm text-slate-600">
@@ -54,37 +54,49 @@
         </x-slot:actions>
     </x-money.hero>
 
-    <div class="grid grid-cols-2 gap-3 xl:grid-cols-4">
-        <x-money.stat label="Lent out" :value="taka($summary['lent'])" icon="fa-hand-holding-dollar" tone="amber" />
-        <x-money.stat label="Collected back" :value="taka($summary['collected'])" icon="fa-arrow-rotate-left" tone="cyan" />
-        <x-money.stat label="Borrowed" :value="taka($summary['borrowed'])" icon="fa-hand-holding-heart" tone="indigo" />
-        <x-money.stat label="Debt repaid" :value="taka($summary['repaid'])" icon="fa-rotate-right" tone="slate" />
-    </div>
+    <x-money.card :title="__('terms.debt')" subtitle="আয় বা খরচে ধরা হয় না" :padded="false">
+        <dl class="stat-grid bg-gray-100">
+            @foreach (['lend' => 'lent', 'collect' => 'collected', 'borrow' => 'borrowed', 'repay' => 'repaid'] as $term => $key)
+                <div class="bg-white px-4 py-3"><dt class="text-sm text-slate-600">{{ __('terms.'.$term) }}</dt><dd class="figure text-lg font-bold text-slate-900">{{ taka($summary[$key]) }}</dd></div>
+            @endforeach
+        </dl>
+    </x-money.card>
 
-    {{-- Day-by-day bars for the month --}}
-    <x-money.card title="Day by day" subtitle="Income against expense, {{ $month->format('F') }}" class="mt-4">
-        <div class="overflow-x-auto">
-            <div class="flex h-44 min-w-[600px] items-end gap-1">
-                @foreach ($daily as $entry)
-                    <div class="flex-1 flex flex-col items-center gap-1 group">
-                        <div class="w-full flex items-end justify-center gap-0.5 h-32">
-                            <div class="w-1/2 bg-emerald-500 rounded-t group-hover:bg-brand-700"
-                                style="height: {{ $entry['income'] > 0 ? max(2, $entry['income'] / $dailyMax * 100) : 0 }}%"
-                                title="{{ $entry['label'] }} · in {{ taka($entry['income']) }}"></div>
-                            <div class="w-1/2 bg-rose-400 rounded-t group-hover:bg-rose-500"
-                                style="height: {{ $entry['expense'] > 0 ? max(2, $entry['expense'] / $dailyMax * 100) : 0 }}%"
-                                title="{{ $entry['label'] }} · out {{ taka($entry['expense']) }}"></div>
-                        </div>
-                        <a href="{{ route('money.day', ['date' => $entry['date']]) }}"
-                            class="text-[9px] text-gray-500 hover:text-brand-700">{{ \Illuminate\Support\Carbon::parse($entry['date'])->format('j') }}</a>
-                    </div>
-                @endforeach
-            </div>
+    {{-- Every day fits the width, so nothing scrolls inside the page. The
+         figures themselves are in the list underneath. --}}
+    <x-money.card title="দিন ধরে" :subtitle="$month->format('F') . ' মাসের আয় আর খরচ'" class="mt-4">
+        <div class="flex h-32 items-end gap-px" aria-hidden="true">
+            @foreach ($daily as $entry)
+                <div class="flex h-full min-w-0 flex-1 items-end justify-center">
+                    <div class="w-1/2 bg-emerald-600" style="height: {{ $entry['income'] > 0 ? max(2, $entry['income'] / $dailyMax * 100) : 0 }}%"></div>
+                    <div class="w-1/2 bg-rose-600" style="height: {{ $entry['expense'] > 0 ? max(2, $entry['expense'] / $dailyMax * 100) : 0 }}%"></div>
+                </div>
+            @endforeach
         </div>
-        <div class="flex items-center justify-center gap-4 mt-3 text-[11px] text-gray-600">
-            <span class="flex items-center gap-1.5"><span class="w-2.5 h-2.5 rounded-sm bg-emerald-500"></span>Income</span>
-            <span class="flex items-center gap-1.5"><span class="w-2.5 h-2.5 rounded-sm bg-rose-400"></span>Expense</span>
-        </div>
+        <div class="mt-1 flex justify-between text-xs text-slate-500" aria-hidden="true"><span>1</span><span>{{ (int) ceil($daily->count() / 2) }}</span><span>{{ $daily->count() }}</span></div>
+        <p class="mt-2 flex gap-4 text-sm text-slate-600">
+            <span class="flex items-center gap-1.5"><span class="h-2.5 w-2.5 rounded-sm bg-emerald-600"></span>{{ __('terms.income') }}</span>
+            <span class="flex items-center gap-1.5"><span class="h-2.5 w-2.5 rounded-sm bg-rose-600"></span>{{ __('terms.expense') }}</span>
+        </p>
+        @php $busy = $daily->filter(fn ($d) => $d['income'] > 0 || $d['expense'] > 0); @endphp
+        <details class="mt-3 border-t border-gray-100 pt-2">
+            <summary class="flex min-h-11 cursor-pointer items-center text-sm font-semibold text-brand-700">প্রতিদিনের অঙ্ক দেখুন ({{ $busy->count() }} দিন)</summary>
+            <ul class="divide-y divide-gray-100">
+                @forelse ($busy as $entry)
+                    <li>
+                        <a href="{{ route('money.day', ['date' => $entry['date']]) }}" class="flex min-h-11 flex-wrap items-center justify-between gap-x-3 py-1 text-sm hover:bg-gray-50">
+                            <span class="font-medium text-slate-800">{{ $entry['label'] }}</span>
+                            <span class="flex flex-wrap gap-x-3">
+                                @if ($entry['income'] > 0)<x-money.amount :value="$entry['income']" sign="in" />@endif
+                                @if ($entry['expense'] > 0)<x-money.amount :value="$entry['expense']" sign="out" />@endif
+                            </span>
+                        </a>
+                    </li>
+                @empty
+                    <li class="py-2 text-sm text-slate-500">এই মাসে কোনো আয় বা খরচ নেই।</li>
+                @endforelse
+            </ul>
+        </details>
     </x-money.card>
 
     <div class="grid grid-cols-1 lg:grid-cols-2 gap-4 mt-4">
@@ -92,7 +104,7 @@
             @forelse ($expenseByCategory as $row)
                 <div class="mb-3 last:mb-0">
                     <div class="flex items-center justify-between text-xs mb-1">
-                        <span class="font-semibold text-gray-700 truncate pr-2">{{ $row->name }}</span>
+                        <span class="font-semibold text-gray-700 min-w-0 break-words pr-2">{{ $row->name }}</span>
                         <span class="text-gray-600 whitespace-nowrap">
                             {{ taka($row->total) }}
                             <span class="text-gray-500">
@@ -114,7 +126,7 @@
             @forelse ($incomeByCategory as $row)
                 <div class="mb-3 last:mb-0">
                     <div class="flex items-center justify-between text-xs mb-1">
-                        <span class="font-semibold text-gray-700 truncate pr-2">{{ $row->name }}</span>
+                        <span class="font-semibold text-gray-700 min-w-0 break-words pr-2">{{ $row->name }}</span>
                         <span class="text-gray-600 whitespace-nowrap">
                             {{ taka($row->total) }}
                             <span class="text-gray-500">
@@ -136,7 +148,7 @@
     <div class="grid grid-cols-1 lg:grid-cols-2 gap-4 mt-4">
         <x-money.card title="Movement by account" subtitle="{{ $month->format('F Y') }}" :padded="false">
             <div class="overflow-x-auto">
-                <table class="w-full text-sm">
+                <table class="fold-table w-full text-sm">
                     <thead class="bg-gray-50 text-gray-600">
                         <tr>
                             <th class="text-left font-semibold px-3 py-2.5 sm:px-5">Account</th>
@@ -152,9 +164,9 @@
                                     <a href="{{ route('money.accounts.ledger', $account) }}"
                                         class="font-semibold text-gray-800 hover:text-brand-700 hover:underline">{{ $account->name }}</a>
                                 </td>
-                                <td class="px-3 py-2.5 text-right text-emerald-700 whitespace-nowrap">{{ taka($account->moved_in) }}</td>
-                                <td class="px-3 py-2.5 text-right text-rose-600 whitespace-nowrap">{{ taka($account->moved_out) }}</td>
-                                <td class="px-3 py-2.5 sm:px-5 text-right font-bold text-gray-900 whitespace-nowrap">{{ taka($account->current_balance) }}</td>
+                                <td data-label="এসেছে" class="px-3 py-2.5 text-right text-emerald-700 whitespace-nowrap">{{ taka($account->moved_in) }}</td>
+                                <td data-label="গেছে" class="px-3 py-2.5 text-right text-rose-700 whitespace-nowrap">{{ taka($account->moved_out) }}</td>
+                                <td data-label="এখন" class="px-3 py-2.5 sm:px-5 text-right font-bold text-gray-900 whitespace-nowrap">{{ taka($account->current_balance) }}</td>
                             </tr>
                         @empty
                             <tr><td colspan="4" class="px-5 py-6 text-center text-xs text-gray-500">No accounts to report on.</td></tr>
@@ -166,7 +178,7 @@
 
         <x-money.card title="Last 12 months">
             <div class="overflow-x-auto">
-                <div class="flex items-end justify-between gap-1.5 h-44 min-w-[420px]">
+                <div class="flex h-40 items-end justify-between gap-1">
                     @foreach ($trend as $entry)
                         <div class="flex-1 flex flex-col items-center gap-1 min-w-0">
                             <div class="w-full flex items-end justify-center gap-0.5 h-36">
@@ -177,7 +189,7 @@
                                     style="height: {{ max(2, $entry['expense'] / $trendMax * 100) }}%"
                                     title="{{ $entry['label'] }} out {{ taka($entry['expense']) }}"></div>
                             </div>
-                            <span class="text-[9px] text-gray-500 truncate w-full text-center">{{ $entry['label'] }}</span>
+                            <span class="w-full text-center text-[10px] text-gray-600">{{ \Illuminate\Support\Str::before($entry['label'], ' ') }}</span>
                         </div>
                     @endforeach
                 </div>

@@ -48,7 +48,7 @@ class PagesTest extends TestCase
         $this->assertSame(1, substr_count($page->getContent(), 'aria-label="Edit Food"'));
         $page->assertViewHas('monthTotals', fn ($totals) => (float) $totals[$food->id] === 75.0);
         $this->get(route('money.day'))->assertOk()->assertSee('দিনশেষে ব্যালেন্স')->assertSee('lunch');
-        $this->get(route('money.reports.monthly'))->assertOk()->assertSee('Day by day')->assertSee('Debt repaid');
+        $this->get(route('money.reports.monthly'))->assertOk()->assertSee('দিন ধরে')->assertSee(__('terms.repay'));
 
         $this->assertSame(50.0, $person->balance());
     }

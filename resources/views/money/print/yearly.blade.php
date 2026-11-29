@@ -16,7 +16,7 @@
         <div><span>Saved</span><strong>{{ bd_number($summary['net'], 2) }}</strong></div>
     </div>
 
-    <h3>Month by month</h3>
+    <h3>মাস ধরে</h3>
     <table>
         <thead><tr><th>Month</th><th class="num">Income</th><th class="num">Expense</th><th class="num">Charges</th><th class="num">Saved</th></tr></thead>
         <tbody>

@@ -20,10 +20,10 @@
 
     <x-money.hero :title="(string) $year" :subtitle="$summary['entries'] . ' entries · বছরের report'" icon="fa-calendar" color="brand"
         :stats="[
-            ['Income', taka($summary['income']), 'in'],
-            ['Expense', taka($summary['expense']), 'out'],
-            ['Saved', taka($summary['net']), $summary['net'] >= 0 ? 'in' : 'out'],
-            ['Charges + VAT', taka($summary['fees'] + $summary['vat']), 'plain'],
+            [__('terms.income'), taka($summary['income']), 'in'],
+            [__('terms.expense'), taka($summary['expense']), 'out'],
+            [$summary['net'] >= 0 ? __('terms.net') : __('terms.net_short'), taka($summary['net']), $summary['net'] >= 0 ? 'plain' : 'out'],
+            [__('terms.charges'), taka($summary['fees'] + $summary['vat']), 'plain'],
         ]">
         <x-slot:meta>
             <div class="flex flex-wrap gap-x-4 text-sm text-slate-600">
@@ -39,17 +39,17 @@
         </x-slot:actions>
     </x-money.hero>
 
-    <x-money.card title="Month by month" subtitle="মাসে ক্লিক করলে সেই মাসের report" :padded="false">
+    <x-money.card title="মাস ধরে" subtitle="মাসে চাপলে সেই মাসের report" :padded="false">
         <div class="overflow-x-auto">
-            <table class="w-full text-sm">
+            <table class="fold-table w-full text-sm">
                 <thead class="bg-gray-100 text-slate-600">
                     <tr>
                         <th class="px-3 py-2.5 text-left font-semibold sm:px-5">Month</th>
                         <th class="hidden w-1/3 px-3 py-2.5 md:table-cell"><span class="sr-only">Income against expense</span></th>
-                        <th class="px-3 py-2.5 text-right font-semibold">Income</th>
-                        <th class="px-3 py-2.5 text-right font-semibold">Expense</th>
-                        <th class="hidden px-3 py-2.5 text-right font-semibold sm:table-cell">Charges</th>
-                        <th class="px-3 py-2.5 text-right font-semibold sm:px-5">Saved</th>
+                        <th class="px-3 py-2.5 text-right font-semibold">{{ __('terms.income') }}</th>
+                        <th class="px-3 py-2.5 text-right font-semibold">{{ __('terms.expense') }}</th>
+                        <th class="px-3 py-2.5 text-right font-semibold">{{ __('terms.charges') }}</th>
+                        <th class="px-3 py-2.5 text-right font-semibold sm:px-5">অবশিষ্ট</th>
                     </tr>
                 </thead>
                 <tbody class="divide-y divide-gray-100">
@@ -58,14 +58,14 @@
                             <td class="whitespace-nowrap px-3 py-2.5 sm:px-5">
                                 <a href="{{ route('money.reports.monthly', ['month' => $row['month']]) }}" class="font-semibold text-slate-900 hover:text-brand-700 hover:underline">{{ $row['label'] }}</a>
                             </td>
-                            <td class="hidden px-3 py-2.5 md:table-cell" aria-hidden="true">
+                            <td class="fold-skip hidden px-3 py-2.5 md:table-cell" aria-hidden="true">
                                 <div class="h-1.5 rounded-full bg-emerald-500" style="width: {{ $row['income'] / $max * 100 }}%"></div>
                                 <div class="mt-1 h-1.5 rounded-full bg-rose-400" style="width: {{ $row['expense'] / $max * 100 }}%"></div>
                             </td>
-                            <td class="whitespace-nowrap px-3 py-2.5 text-right tabular-nums text-emerald-700">{{ taka($row['income']) }}</td>
-                            <td class="whitespace-nowrap px-3 py-2.5 text-right tabular-nums text-rose-700">{{ taka($row['expense']) }}</td>
-                            <td class="hidden whitespace-nowrap px-3 py-2.5 text-right tabular-nums text-slate-600 sm:table-cell">{{ taka($row['charges']) }}</td>
-                            <td class="whitespace-nowrap px-3 py-2.5 text-right font-bold tabular-nums sm:px-5 {{ $row['net'] < 0 ? 'text-rose-700' : 'text-slate-900' }}">{{ taka($row['net']) }}</td>
+                            <td data-label="{{ __('terms.income') }}" class="whitespace-nowrap px-3 py-2.5 text-right tabular-nums text-emerald-700">{{ taka($row['income']) }}</td>
+                            <td data-label="{{ __('terms.expense') }}" class="whitespace-nowrap px-3 py-2.5 text-right tabular-nums text-rose-700">{{ taka($row['expense']) }}</td>
+                            <td data-label="{{ __('terms.charges') }}" class="whitespace-nowrap px-3 py-2.5 text-right tabular-nums text-slate-600">{{ taka($row['charges']) }}</td>
+                            <td data-label="অবশিষ্ট" class="whitespace-nowrap px-3 py-2.5 text-right font-bold tabular-nums sm:px-5 {{ $row['net'] < 0 ? 'text-rose-700' : 'text-slate-900' }}">{{ taka($row['net']) }}</td>
                         </tr>
                     @endforeach
                 </tbody>

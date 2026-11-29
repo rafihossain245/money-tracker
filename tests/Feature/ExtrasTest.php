@@ -98,7 +98,7 @@ class ExtrasTest extends TestCase
         $this->assertSame(500.0, $months['2026-12']['income']);
         $this->assertSame(415.0, $response->viewData('summary')['net']);
 
-        $this->get(route('money.reports.yearly.print', ['year' => 2026]))->assertOk()->assertSee('Month by month');
+        $this->get(route('money.reports.yearly.print', ['year' => 2026]))->assertOk()->assertSee('মাস ধরে');
         $this->get(route('money.reports.yearly', ['year' => 'abc']))->assertSessionHasErrors('year');
     }
 

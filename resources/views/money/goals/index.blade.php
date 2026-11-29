@@ -34,15 +34,14 @@
             $saved = (float) $live->sum(fn ($goal) => $goal->progressAmount());
         @endphp
 
-        <x-money.hero title="Savings goals" subtitle="যে জন্য টাকা জমাচ্ছেন" icon="fa-piggy-bank" color="brand"
+        <x-money.hero title="জমানোর লক্ষ্য" subtitle="লক্ষ্য টাকা সরায় না বা আটকে রাখে না, শুধু অগ্রগতি দেখায়"
             :stats="[
-                ['Target', taka($target), 'plain'],
-                ['Saved so far', taka($saved), 'in'],
-                ['Still to save', taka($live->sum(fn ($goal) => $goal->remaining())), 'accent'],
-                ['Active goals', $live->count(), 'plain'],
+                ['মোট লক্ষ্য', taka($target), 'plain'],
+                ['এ পর্যন্ত', taka($saved), 'plain'],
+                ['আরও লাগবে', taka($live->sum(fn ($goal) => $goal->remaining())), 'plain'],
             ]">
             <x-slot:actions>
-                <button type="button" x-on:click="openCreate()" class="btn btn-primary"><i class="fas fa-plus"></i>Add goal</button>
+                <button type="button" x-on:click="openCreate()" class="btn btn-primary"><i class="fas fa-plus"></i>লক্ষ্য যোগ</button>
             </x-slot:actions>
         </x-money.hero>
 
@@ -62,7 +61,7 @@
                             ? max(1, (int) ceil(now()->diffInMonths($goal->target_date)))
                             : null;
                     @endphp
-                    <li class="flex flex-col rounded-2xl border border-gray-200 bg-white p-4 shadow-sm transition hover:shadow-md {{ $goal->status !== 'active' ? 'opacity-70' : '' }}">
+                    <li class="surface flex flex-col p-4 {{ $goal->status !== 'active' ? 'opacity-70' : '' }}">
                         <div class="flex items-center gap-4">
                             <div class="relative h-20 w-20 shrink-0" role="img" aria-label="{{ $percent }}% saved">
                                 <svg viewBox="0 0 36 36" class="h-full w-full -rotate-90">
@@ -73,9 +72,10 @@
                                 <span class="absolute inset-0 flex items-center justify-center text-sm font-bold tabular-nums text-slate-900">{{ round($percent) }}%</span>
                             </div>
                             <div class="min-w-0 flex-1">
-                                <h2 class="truncate text-base font-bold text-slate-900">{{ $goal->name }}</h2>
-                                <p class="text-xl font-bold tabular-nums {{ $done ? 'text-emerald-700' : 'text-slate-900' }}">{{ taka($goal->progressAmount()) }}</p>
-                                <p class="text-xs text-slate-500">of {{ taka($goal->target_amount) }}</p>
+                                <h2 class="break-words text-base font-semibold text-slate-900">{{ $goal->name }}</h2>
+                                <p class="figure text-xl font-bold {{ $done ? 'text-emerald-700' : 'text-slate-900' }}">{{ taka($goal->progressAmount()) }}</p>
+                                <p class="figure text-sm text-slate-500">লক্ষ্য {{ taka($goal->target_amount) }}</p>
+                                @if ($goal->target_date)<p class="text-sm text-slate-500">{{ $goal->target_date->format('d M Y') }} এর মধ্যে</p>@endif
                             </div>
                         </div>
 
@@ -88,13 +88,13 @@
                             @endif
                         </p>
 
-                        <div class="mt-3 flex items-center gap-1 border-t border-gray-100 pt-2">
-                            <p class="mr-auto min-w-0 truncate text-xs text-slate-500">
-                                {{ $goal->account ? 'Tracks ' . $goal->account->name : 'Tracked by hand' }}
-                                @if ($goal->status !== 'active') · {{ ucfirst($goal->status) }} @endif
-                            </p>
-                            <button type="button"
-                                x-on:click="openEdit(@js([
+                        <div class="mt-3 border-t border-gray-100 pt-2">
+                            <div class="flex flex-wrap items-center gap-2">
+                                @if ($goal->account)
+                                    <a href="{{ route('money.accounts.ledger', $goal->account) }}" class="section-link mr-auto min-w-0 break-words">{{ $goal->account->name }} এর balance থেকে</a>
+                                @else
+                                    {{-- Changes the recorded figure only; no money moves. --}}
+                                    <button type="button" x-on:click="openEdit(@js([
                                     'id' => $goal->id,
                                     'name' => $goal->name,
                                     'target_amount' => (float) $goal->target_amount,
@@ -103,12 +103,27 @@
                                     'account_id' => $goal->account_id ?? '',
                                     'status' => $goal->status,
                                     'note' => $goal->note ?? '',
-                                ]))"
-                                class="flex h-9 w-9 items-center justify-center rounded-lg text-slate-500 hover:bg-brand-50 hover:text-brand-700" title="Edit" aria-label="Edit {{ $goal->name }}"><i class="fas fa-pen text-xs"></i></button>
-                            <form method="POST" action="{{ route('money.goals.destroy', $goal) }}" data-confirm-delete>
-                                @csrf @method('DELETE')
-                                <button type="submit" class="flex h-9 w-9 items-center justify-center rounded-lg text-slate-500 hover:bg-rose-50 hover:text-rose-600" title="Remove" aria-label="Remove {{ $goal->name }}"><i class="fas fa-trash text-xs"></i></button>
-                            </form>
+                                ]))" class="btn btn-soft mr-auto">জমা কত হলো লিখুন</button>
+                                @endif
+                                <button type="button" x-on:click="openEdit(@js([
+                                    'id' => $goal->id,
+                                    'name' => $goal->name,
+                                    'target_amount' => (float) $goal->target_amount,
+                                    'saved_amount' => (float) $goal->saved_amount,
+                                    'target_date' => $goal->target_date?->format('Y-m-d') ?? '',
+                                    'account_id' => $goal->account_id ?? '',
+                                    'status' => $goal->status,
+                                    'note' => $goal->note ?? '',
+                                ]))" class="icon-btn" title="Edit" aria-label="Edit {{ $goal->name }}"><i class="fas fa-pen text-sm"></i></button>
+                                <form method="POST" action="{{ route('money.goals.destroy', $goal) }}" data-confirm-delete>
+                                    @csrf @method('DELETE')
+                                    <button type="submit" class="icon-btn hover:text-rose-700" title="Remove" aria-label="Remove {{ $goal->name }}"><i class="fas fa-trash text-sm"></i></button>
+                                </form>
+                            </div>
+                            <p class="text-xs text-slate-500">
+                                {{ $goal->account ? 'Account-এর সাথে যুক্ত' : 'নিজে লিখে রাখা' }}
+                                @if ($goal->status !== 'active') · {{ ucfirst($goal->status) }} @endif
+                            </p>
                         </div>
                     </li>
                 @endforeach
@@ -123,14 +138,14 @@
 
                 <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
                     <div class="sm:col-span-2">
-                        <label for="goals-index-name" class="{{ $label }}">Name <span class="text-rose-500">*</span></label>
-                        <input id="goals-index-name" type="text" name="name" required x-model="form.name" class="{{ $input }}"
+                        <label for="goals-index-name" class="field-label">Name </label>
+                        <input id="goals-index-name" type="text" name="name" required x-model="form.name" class="field"
                             placeholder="Emergency fund / Laptop">
                         @error('name')<p class="mt-1 text-xs text-rose-600">{{ $message }}</p>@enderror
                     </div>
 
                     <div>
-                        <label for="goals-index-target_amount" class="{{ $label }}">Target <span class="text-rose-500">*</span></label>
+                        <label for="goals-index-target_amount" class="field-label">Target </label>
                         <div class="relative">
                             <span class="absolute left-3 top-1/2 -translate-y-1/2 text-gray-500 text-sm">৳</span>
                             <input id="goals-index-target_amount" type="number" step="0.01" min="1" name="target_amount" required
@@ -140,13 +155,13 @@
                     </div>
 
                     <div>
-                        <label for="goals-index-target_date" class="{{ $label }}">Target date</label>
-                        <input id="goals-index-target_date" type="date" name="target_date" x-model="form.target_date" class="{{ $input }}">
+                        <label for="goals-index-target_date" class="field-label">Target date</label>
+                        <input id="goals-index-target_date" type="date" name="target_date" x-model="form.target_date" class="field">
                     </div>
 
                     <div>
-                        <label for="goals-index-account_id" class="{{ $label }}">Track an account</label>
-                        <select id="goals-index-account_id" name="account_id" x-model="form.account_id" class="{{ $input }}">
+                        <label for="goals-index-account_id" class="field-label">Track an account</label>
+                        <select id="goals-index-account_id" name="account_id" x-model="form.account_id" class="field">
                             <option value="">Track by hand</option>
                             @foreach ($accounts as $account)
                                 <option value="{{ $account->id }}">{{ $account->name }}</option>
@@ -156,7 +171,7 @@
                     </div>
 
                     <div x-show="!form.account_id">
-                        <label for="goals-index-saved_amount" class="{{ $label }}">Saved so far</label>
+                        <label for="goals-index-saved_amount" class="field-label">Saved so far</label>
                         <div class="relative">
                             <span class="absolute left-3 top-1/2 -translate-y-1/2 text-gray-500 text-sm">৳</span>
                             <input id="goals-index-saved_amount" type="number" step="0.01" min="0" name="saved_amount" x-model="form.saved_amount"
@@ -165,8 +180,8 @@
                     </div>
 
                     <div>
-                        <label for="goals-index-status" class="{{ $label }}">Status</label>
-                        <select id="goals-index-status" name="status" x-model="form.status" class="{{ $input }}">
+                        <label for="goals-index-status" class="field-label">Status</label>
+                        <select id="goals-index-status" name="status" x-model="form.status" class="field">
                             <option value="active">Active</option>
                             <option value="achieved">Achieved</option>
                             <option value="archived">Archived</option>
@@ -174,16 +189,16 @@
                     </div>
 
                     <div class="sm:col-span-2">
-                        <label for="goals-index-note" class="{{ $label }}">Note</label>
-                        <textarea id="goals-index-note" name="note" rows="2" x-model="form.note" class="{{ $input }}"></textarea>
+                        <label for="goals-index-note" class="field-label">Note</label>
+                        <textarea id="goals-index-note" name="note" rows="2" x-model="form.note" class="field"></textarea>
                     </div>
                 </div>
 
                 <div class="mt-5 flex items-center gap-2">
                     <button type="submit"
-                        class="px-4 py-2 rounded-lg bg-brand-700 text-white text-sm font-semibold hover:bg-brand-800">Save</button>
+                        class="btn btn-primary flex-1">Save</button>
                     <button type="button" x-on:click="open = false"
-                        class="px-4 py-2 rounded-lg border border-gray-300 text-sm font-semibold text-gray-700 hover:bg-gray-50">Cancel</button>
+                        class="btn btn-secondary">Cancel</button>
                 </div>
             </form>
         </x-money.modal>
