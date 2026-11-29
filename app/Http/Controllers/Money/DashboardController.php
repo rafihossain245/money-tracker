@@ -28,7 +28,7 @@ class DashboardController extends Controller
         $lending = $this->reports->lendingTotals($userId);
 
         return view('money.dashboard', [
-            'title' => 'Money Dashboard',
+            'title' => 'Home',
             'dueRecurring' => Recurring::owned()->due()->orderBy('next_date')->get(),
             'dueLoans' => $reminders->loans($userId),
             'summary' => $summary,

@@ -94,7 +94,7 @@ class PlanningTest extends TestCase
     {
         $this->post(route('money.recurring.store'), $this->recurring());
 
-        $this->get(route('money.dashboard'))->assertOk()->assertSee('Reminders');
+        $this->get(route('money.dashboard'))->assertOk()->assertSee('মনে রাখুন');
         $this->get(route('money.recurring.index'))->assertOk()->assertSee('Rent');
         $this->get(route('money.recurring.index', ['edit' => Recurring::first()->id]))->assertOk();
         $this->get(route('money.accounts.ledger', $this->cash))->assertOk()->assertSee('Balance মিলান');

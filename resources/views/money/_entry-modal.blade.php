@@ -11,34 +11,28 @@
     ]);
 @endphp
 
-<div x-data="{
-        show: {{ $failed ? 'true' : 'false' }},
-        type: @js(old('type', 'expense')),
-        heading() {
-            return { income: 'Deposit', expense: 'Withdraw' }[this.type] || 'New entry';
-        },
-    }"
-    x-on:open-entry.window="show = true; type = $event.detail; $nextTick(() => { $dispatch('set-type', type); setTimeout(() => $el.querySelector('[name=amount]').focus(), 80) })"
+<div x-data="{ show: {{ $failed ? 'true' : 'false' }} }"
+    x-on:open-entry.window="show = true; $nextTick(() => { $dispatch('set-type', $event.detail); setTimeout(() => $el.querySelector('[name=amount]').focus(), 80) })"
     x-on:close-entry.window="show = false"
-    x-on:set-type.window="type = $event.detail">
-    <div x-show="show" x-cloak class="fixed inset-0 z-50 overflow-y-auto" role="dialog" aria-modal="true" aria-label="Add entry"
+    x-effect="document.body.classList.toggle('overflow-hidden', show)">
+    <div x-show="show" x-cloak class="fixed inset-0 z-50 overflow-y-auto" role="dialog" aria-modal="true" aria-label="নতুন লেনদেন"
         x-on:keydown.escape.window="show = false">
-        <div class="fixed inset-0 bg-slate-900/60" x-on:click="show = false"></div>
+        <div class="fixed inset-0 bg-slate-900/50" x-on:click="show = false"></div>
 
         <div class="relative flex min-h-full items-end justify-center pt-10 sm:items-start sm:p-6">
-            <div class="relative w-full max-w-2xl overflow-hidden rounded-t-2xl bg-white sm:rounded-2xl text-left shadow-2xl">
-                <header class="flex items-start justify-between gap-3 bg-slate-900 px-5 py-4 text-white">
+            {{-- No overflow-hidden here, or the Save bar could not stay in view. --}}
+            <div class="relative w-full max-w-lg rounded-t-3xl bg-white text-left shadow-2xl sm:rounded-3xl">
+                <header class="flex items-center justify-between gap-3 px-4 pt-4 sm:px-5">
                     <div class="min-w-0">
-                        <h2 class="break-words text-lg font-bold"><span x-text="heading()">New entry</span> — {{ $entryTitle }}</h2>
-                        <p class="text-xs text-slate-300">হিসাবের একটা লাইন যোগ করুন</p>
+                        <h2 class="text-lg font-bold text-slate-900">নতুন লেনদেন</h2>
+                        <p class="break-words text-sm text-slate-500">{{ $entryTitle }}</p>
                     </div>
-                    <button type="button" x-on:click="show = false" aria-label="Close"
-                        class="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg bg-white/10 hover:bg-white/20">
+                    <button type="button" x-on:click="show = false" aria-label="Close" class="icon-btn bg-gray-100">
                         <i class="fas fa-xmark"></i>
                     </button>
                 </header>
 
-                <div class="p-5">
+                <div class="px-4 pt-3 sm:px-5">
                     <x-money.txn-form :transaction="$draft" :action="route('money.transactions.store')"
                         :accounts="$entryAccounts" :income-categories="$incomeCategories"
                         :expense-categories="$expenseCategories" :people="$people" :types="$entryTypes"

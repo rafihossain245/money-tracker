@@ -1,8 +1,8 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="bn">
 <head>
     <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
     <meta name="csrf-token" content="{{ csrf_token() }}">
     @yield('meta-information')
     @include('layout.pwa')
@@ -25,70 +25,28 @@
            not flash on first paint. */
         [x-cloak] { display: none !important; }
 
-        .sidebar-badge {
-            background: #f97316;
-            color: #fff;
-            font-size: 11px;
-            font-weight: 700;
-            line-height: 1;
-            padding: 3px 7px;
-            border-radius: 999px;
-        }
-        
-        .chevron-rotate {
-            transform: rotate(180deg);
-        }
-        
-        .header {
-            background: linear-gradient(90deg, #ffffff 0%, #f8fafc 100%);
-            box-shadow: 0 2px 10px rgba(0, 0, 0, 0.08);
-        }
-        
-        .notification-badge {
-            position: absolute;
-            top: -5px;
-            right: -5px;
-            background-color: #ef4444;
-            color: white;
-            border-radius: 50%;
-            width: 18px;
-            height: 18px;
-            font-size: 10px;
-            display: flex;
-            align-items: center;
-            justify-content: center;
-        }
-        
-        .user-dropdown {
-            box-shadow: 0 10px 15px -3px rgba(0, 0, 0, 0.1), 0 4px 6px -2px rgba(0, 0, 0, 0.05);
-        }
-
     </style>
 </head>
 <body class="bg-paper text-slate-800">
 
     <!-- Sidebar -->
     @include('layout.sidebar')
-    <div id="sidebarBackdrop" class="fixed inset-0 z-30 hidden bg-slate-900/60 md:hidden" aria-hidden="true"></div>
 
     <!-- Main Content Area -->
-    <div class="md:ml-64 min-h-screen flex flex-col">
+    <div class="flex min-h-screen flex-col md:ml-60">
         
         <!-- Header -->        
         @include('layout.header', ['title' => $title ?? 'Dashboard'])
 
         <!-- Main Content -->
-        <main class="flex-1 p-4 pb-8 sm:p-6">
+        <main class="mx-auto w-full max-w-7xl flex-1 p-4 pb-8 sm:p-6">
 
             @include('layout.access-banner')
-            @include('layout.nav-pills')
             @yield('main-content')
             
         </main>
 
-        <footer class="mx-4 mt-4 mb-24 border-t border-gray-200 py-4 text-center text-sm text-gray-500 md:mb-0">
-            &copy; {{ date('Y') }} {{ config('app.name') }}
-        </footer>
+        <footer class="mb-28 md:mb-6"></footer>
         
     </div>
     @include('layout.bottom-nav')
@@ -97,6 +55,31 @@
     <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
     <script>
         
+        const dialog = Swal.mixin({
+            buttonsStyling: false,
+            customClass: { popup: 'mt-dialog', confirmButton: 'btn btn-primary', cancelButton: 'btn btn-secondary' }
+        });
+
+        // Tab stays inside whichever dialog or sheet is open.
+        document.addEventListener('keydown', function (event) {
+            if (event.key !== 'Tab') return;
+
+            const open = [...document.querySelectorAll('[role=dialog][aria-modal=true]')]
+                .filter((box) => box.getClientRects().length && getComputedStyle(box).display !== 'none').pop();
+            if (!open) return;
+
+            const stops = [...open.querySelectorAll('a[href], button:not([disabled]), input:not([type=hidden]):not([disabled]), select:not([disabled]), textarea:not([disabled]), summary')]
+                .filter((el) => el.getClientRects().length);
+            if (!stops.length) return;
+
+            const first = stops[0], last = stops[stops.length - 1];
+            if (event.shiftKey && (document.activeElement === first || !open.contains(document.activeElement))) {
+                event.preventDefault(); last.focus();
+            } else if (!event.shiftKey && (document.activeElement === last || !open.contains(document.activeElement))) {
+                event.preventDefault(); first.focus();
+            }
+        });
+
         // Any form marked data-confirm-delete asks first. Capturing so it runs
         // before the form's own handlers, and re-submitting bypasses this
         // listener because .submit() does not fire a submit event.
@@ -106,14 +89,15 @@
 
             event.preventDefault();
 
-            Swal.fire({
-                icon: 'warning',
-                title: 'Delete this?',
-                text: form.dataset.confirmDelete || 'This cannot be undone.',
+            dialog.fire({
+                title: 'মুছে ফেলবেন?',
+                text: form.dataset.confirmDelete || 'মুছে ফেললে app থেকে ফেরত আনা যায় না।',
                 showCancelButton: true,
-                confirmButtonColor: '#e11d48',
-                cancelButtonColor: '#6b7280',
-                confirmButtonText: 'Yes, delete'
+                confirmButtonText: 'হ্যাঁ, মুছুন',
+                cancelButtonText: 'থাক',
+                reverseButtons: true,
+                focusCancel: true,
+                customClass: { popup: 'mt-dialog', confirmButton: 'btn bg-rose-700 text-white', cancelButton: 'btn btn-secondary' }
             }).then(function (result) {
                 if (result.isConfirmed) {
                     form.dataset.confirmed = 'yes';
@@ -122,108 +106,23 @@
             });
         }, true);
 
-        // Toggle sidebar on mobile
-        function toggleSidebar() {
-            const sidebar = document.getElementById('sidebar');
-            const open = ! sidebar.classList.toggle('-translate-x-full');
-            document.getElementById('sidebarBackdrop').classList.toggle('hidden', ! open);
-            document.body.classList.toggle('max-md:overflow-hidden', open);
-            document.getElementById('mobileMenuButton').setAttribute('aria-expanded', open);
-        }
-
-        document.addEventListener('keydown', function (event) {
-            if (event.key === 'Escape' && ! document.getElementById('sidebar').classList.contains('-translate-x-full')) {
-                toggleSidebar();
-            }
-        });
-
-        // Toggle user dropdown
-        document.getElementById('userMenuButton').addEventListener('click', function() {
-            document.getElementById('userDropdown').classList.toggle('hidden');
-        });
-
-        // Event listeners
-        document.getElementById('mobileMenuButton').addEventListener('click', toggleSidebar);
-        document.getElementById('closeSidebar').addEventListener('click', toggleSidebar);
-
-        // Close dropdowns when clicking outside
-        document.addEventListener('click', function(event) {
-            const sidebar = document.getElementById('sidebar');
-            const mobileMenuButton = document.getElementById('mobileMenuButton');
-            const userDropdown = document.getElementById('userDropdown');
-            const userMenuButton = document.getElementById('userMenuButton');
-
-            // Close sidebar when clicking outside on mobile
-            if (window.innerWidth < 768 && 
-                !sidebar.contains(event.target) && 
-                !mobileMenuButton.contains(event.target) &&
-                !sidebar.classList.contains('-translate-x-full')) {
-                toggleSidebar();
-            }
-            
-            // Close user dropdown when clicking outside
-            if (!userMenuButton.contains(event.target) && !userDropdown.contains(event.target)) {
-                userDropdown.classList.add('hidden');
-            }
-        });
     </script>
 
     @yield('raw-script')
     @yield('script')
     @yield('js')
     
-    @if (session('success'))
-        <script>
-            Swal.fire({
-                toast: true,
-                position: 'top-end',
-                icon: 'success',
-                title: @js(session('success')),
-                showConfirmButton: false,
-                timer: 3000,
-                timerProgressBar: true
-            });
-        </script>
-    @endif
-
-    @if (session('error'))
-        <script>
-            Swal.fire({
-                icon: 'error',
-                title: 'Error',
-                text: @js(session('error')),
-                showConfirmButton: true,
-                confirmButtonColor: '#d33',
-                timer: 4000
-            });
-        </script>
-    @endif
-
-    @if (session('info'))
-        <script>
-            Swal.fire({
-                icon: 'info',
-                title: 'Information',
-                text: @js(session('info')),
-                showConfirmButton: true,
-                confirmButtonColor: '#3085d6',
-                timer: 4000
-            });
-        </script>
-    @endif
-
-    @if (session('warning'))
-        <script>
-            Swal.fire({
-                icon: 'warning',
-                title: 'Warning',
-                text: @js(session('warning')),
-                showConfirmButton: true,
-                confirmButtonColor: '#f6c23e',
-                timer: 4000
-            });
-        </script>
-    @endif
+    @foreach (['success' => 'success', 'info' => 'info', 'warning' => 'warning', 'error' => 'error'] as $key => $icon)
+        @if (session($key))
+            <script>
+                @if ($key === 'success')
+                    dialog.fire({ toast: true, position: 'top', icon: 'success', title: @js(session($key)), showConfirmButton: false, timer: 3000 });
+                @else
+                    dialog.fire({ icon: @js($icon), text: @js(session($key)), confirmButtonText: 'ঠিক আছে' });
+                @endif
+            </script>
+        @endif
+    @endforeach
 
     {{-- Field validation is rendered inline under each input by the forms themselves.
          Only server/exception failures (session('error') above) surface as a popup. --}}

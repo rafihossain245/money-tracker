@@ -78,7 +78,7 @@ class TransactionController extends Controller
             ]);
 
         return view('money.transactions.create', [
-            'title' => 'Add Entry',
+            'title' => 'নতুন লেনদেন',
             'copied' => $source !== null,
             'transaction' => $transaction,
             'returnAccountId' => $returnAccount?->id,

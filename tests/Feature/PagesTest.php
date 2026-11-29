@@ -35,8 +35,8 @@ class PagesTest extends TestCase
         $this->actingAs($user);
 
         // The dashboard only shows recent entries; changing them happens elsewhere.
-        $this->get(route('money.dashboard'))->assertOk()->assertSee('lunch')
-            ->assertDontSee(route('money.transactions.edit', Transaction::sole()))
+        $this->get(route('money.dashboard'))->assertOk()->assertSee('Details of lunch')
+            ->assertDontSee('fa-trash text-[11px]', false)
             ->assertDontSee('title="Delete"', false);
 
         $this->get(route('money.goals.index'))->assertOk()->assertSee('Edit Laptop')->assertSee('বাকি');
@@ -47,7 +47,7 @@ class PagesTest extends TestCase
         // Each category appears once, not again under itself.
         $this->assertSame(1, substr_count($page->getContent(), 'aria-label="Edit Food"'));
         $page->assertViewHas('monthTotals', fn ($totals) => (float) $totals[$food->id] === 75.0);
-        $this->get(route('money.day'))->assertOk()->assertSee('Balance after this day')->assertSee('lunch');
+        $this->get(route('money.day'))->assertOk()->assertSee('দিনশেষে ব্যালেন্স')->assertSee('lunch');
         $this->get(route('money.reports.monthly'))->assertOk()->assertSee('Day by day')->assertSee('Debt repaid');
 
         $this->assertSame(50.0, $person->balance());

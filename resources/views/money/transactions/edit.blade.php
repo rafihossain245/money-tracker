@@ -5,49 +5,32 @@
 @endsection
 
 @section('main-content')
-    <div class="max-w-3xl">
-        <div class="flex flex-wrap items-center justify-between gap-3 mb-5">
-            <div class="flex items-center gap-3">
-                <a href="{{ $returnTo }}"
-                    class="w-9 h-9 rounded-lg border border-gray-300 bg-white text-gray-600 hover:bg-gray-50 flex items-center justify-center" aria-label="Back">
-                    <i class="fas fa-arrow-left text-xs"></i>
-                </a>
-                <div>
-                    <h1 class="text-xl font-bold text-gray-900">Edit entry</h1>
-                    <p class="text-sm text-gray-500">
-                        Added {{ $transaction->created_at?->format('d M Y, g:i A') }}
-                    </p>
-                </div>
+    <div class="mx-auto w-full max-w-xl">
+        <div class="mb-3 flex flex-wrap items-center gap-2">
+            <a href="{{ $returnTo }}" class="icon-btn -ml-2" aria-label="Back"><i class="fas fa-arrow-left"></i></a>
+            <div class="min-w-0 flex-1">
+                <h1 class="text-xl font-bold text-slate-900">Edit entry</h1>
+                <p class="text-sm text-slate-600">লেখা হয়েছে {{ $transaction->created_at?->format('d M Y, g:i A') }}</p>
             </div>
-
-            <a href="{{ route('money.transactions.create', ['copy' => $transaction->id]) }}"
-                class="ml-auto inline-flex items-center gap-2 px-3.5 py-2 rounded-lg border border-gray-300 bg-white text-sm font-semibold text-gray-700 hover:bg-gray-50">
-                <i class="fas fa-copy"></i>Copy
-            </a>
-
-            <a href="{{ route('money.transactions.receipt', $transaction) }}" target="_blank" rel="noopener"
-                class=" inline-flex items-center gap-2 px-3.5 py-2 rounded-lg border border-gray-300 bg-white text-sm font-semibold text-gray-700 hover:bg-gray-50">
-                <i class="fas fa-print"></i>Receipt
-            </a>
-
-            <form method="POST" action="{{ route('money.transactions.destroy', $transaction) }}" data-confirm-delete
-                data-confirm-delete-message="Balances will be recalculated without this entry.">
-                @csrf
-                @method('DELETE')
-                <input type="hidden" name="return_to" value="{{ $returnTo }}">
-                <button type="submit"
-                    class="inline-flex items-center gap-2 px-3.5 py-2 rounded-lg border border-rose-200 text-rose-600 text-sm font-semibold hover:bg-rose-50">
-                    <i class="fas fa-trash"></i>Delete
-                </button>
-            </form>
+            <a href="{{ route('money.transactions.create', ['copy' => $transaction->id]) }}" class="btn btn-secondary"><i class="fas fa-copy"></i>Copy</a>
+            <a href="{{ route('money.transactions.receipt', $transaction) }}" target="_blank" rel="noopener" class="btn btn-secondary"><i class="fas fa-print"></i>Receipt</a>
         </div>
 
-        <x-money.card>
+        <div class="surface px-4 pt-4">
             <x-money.txn-form :transaction="$transaction"
                 :action="route('money.transactions.update', $transaction)" method="PUT"
                 :accounts="$accounts" :income-categories="$incomeCategories"
                 :expense-categories="$expenseCategories" :people="$people" :types="$types"
                 :return-to="$returnTo" />
-        </x-money.card>
+        </div>
+
+        {{-- Kept apart from Save, so a thumb does not find it by accident. --}}
+        <form method="POST" action="{{ route('money.transactions.destroy', $transaction) }}" class="mt-4"
+            data-confirm-delete="এই লেনদেন মুছলে balance আবার হিসাব হবে। App থেকে ফেরত আনা যাবে না।">
+            @csrf
+            @method('DELETE')
+            <input type="hidden" name="return_to" value="{{ $returnTo }}">
+            <button type="submit" class="btn btn-danger w-full"><i class="fas fa-trash"></i>এই লেনদেন মুছুন</button>
+        </form>
     </div>
 @endsection
