@@ -18,7 +18,7 @@
 
     <div class="relative flex flex-wrap items-center gap-x-8 gap-y-4 p-5 sm:p-6">
         <div class="flex min-w-0 flex-1 basis-64 items-center gap-4">
-            <span class="flex h-14 w-14 shrink-0 items-center justify-center rounded-2xl bg-white/10 text-xl ring-1 ring-white/15 {{ $color === 'brand' ? 'bg-brand-700' : '' }}"
+            <span class="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-white/10 text-base sm:h-14 sm:w-14 sm:rounded-2xl sm:text-xl ring-1 ring-white/15 {{ $color === 'brand' ? 'bg-brand-700' : '' }}"
                 @if ($color && $color !== 'brand') style="background: {{ $color }}" @endif>
                 <i class="fas {{ $icon }}"></i>
             </span>
@@ -33,7 +33,7 @@
         {{ $meta ?? '' }}
 
         @isset($actions)
-            <div class="flex flex-wrap gap-2 lg:ml-auto">{{ $actions }}</div>
+            <div class="flex w-full flex-wrap gap-2 sm:w-auto lg:ml-auto">{{ $actions }}</div>
         @endisset
     </div>
 

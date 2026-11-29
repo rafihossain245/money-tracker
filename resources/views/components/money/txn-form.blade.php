@@ -27,6 +27,9 @@
 <form method="POST" action="{{ $action }}" enctype="multipart/form-data" class="space-y-4"
     x-data="{
         type: @js($currentType),
+        // Typing a new name instead of picking one from the list.
+        newCategory: @js((bool) old('new_category')),
+        newPerson: @js((bool) old('new_person')),
         holdings: @js($holdings),
         picked: { account: '', to: '', amount: 0, charges: 0 },
         read() {
@@ -139,40 +142,51 @@
             @error('to_account_id')<p class="mt-1 text-xs text-rose-600">{{ $message }}</p>@enderror
         </div>
 
-        <div x-show="isExpense" x-cloak>
-            <label for="money-txn-form-category_id" class="{{ $labelClass }}">Expense category <span class="text-rose-500">*</span></label>
-            <select id="money-txn-form-category_id" name="category_id" x-bind:disabled="!isExpense" class="{{ $inputClass }}">
-                <option value="">Select category…</option>
-                @foreach ($expenseCategories as $category)
-                    <option value="{{ $category->id }}" @selected(old('category_id', $transaction->category_id) == $category->id)>{{ $category->fullName() }}</option>
-                @endforeach
-            </select>
-            @error('category_id')<p class="mt-1 text-xs text-rose-600">{{ $message }}</p>@enderror
-        </div>
+        <div x-show="isIncome || isExpense" x-cloak>
+            <div x-show="isExpense">
+                <label for="money-txn-form-category_id" class="{{ $labelClass }}">Expense category <span class="text-rose-500">*</span></label>
+                <select id="money-txn-form-category_id" name="category_id" x-show="!newCategory" x-bind:disabled="!isExpense || newCategory" class="{{ $inputClass }}">
+                    <option value="">Select category…</option>
+                    @foreach ($expenseCategories as $category)
+                        <option value="{{ $category->id }}" @selected(old('category_id', $transaction->category_id) == $category->id)>{{ $category->fullName() }}</option>
+                    @endforeach
+                </select>
+                @error('category_id')<p class="mt-1 text-xs text-rose-600">{{ $message }}</p>@enderror
+            </div>
 
-        <div x-show="isIncome" x-cloak>
-            <label for="money-txn-form-category_id-2" class="{{ $labelClass }}">Income category <span class="text-rose-500">*</span></label>
-            <select id="money-txn-form-category_id-2" name="category_id" x-bind:disabled="!isIncome" class="{{ $inputClass }}">
-                <option value="">Select category…</option>
-                @foreach ($incomeCategories as $category)
-                    <option value="{{ $category->id }}" @selected(old('category_id', $transaction->category_id) == $category->id)>{{ $category->fullName() }}</option>
-                @endforeach
-            </select>
-            @error('category_id')<p class="mt-1 text-xs text-rose-600">{{ $message }}</p>@enderror
+            <div x-show="isIncome" x-cloak>
+                <label for="money-txn-form-category_id-2" class="{{ $labelClass }}">Income category <span class="text-rose-500">*</span></label>
+                <select id="money-txn-form-category_id-2" name="category_id" x-show="!newCategory" x-bind:disabled="!isIncome || newCategory" class="{{ $inputClass }}">
+                    <option value="">Select category…</option>
+                    @foreach ($incomeCategories as $category)
+                        <option value="{{ $category->id }}" @selected(old('category_id', $transaction->category_id) == $category->id)>{{ $category->fullName() }}</option>
+                    @endforeach
+                </select>
+                @error('category_id')<p class="mt-1 text-xs text-rose-600">{{ $message }}</p>@enderror
+            </div>
+
+            <label for="money-txn-form-new_category" class="{{ $labelClass }}" x-show="newCategory">নতুন category-র নাম <span class="text-rose-500">*</span></label>
+            <input id="money-txn-form-new_category" type="text" name="new_category" maxlength="120" value="{{ old('new_category') }}"
+                x-show="newCategory" x-bind:disabled="!newCategory || !(isIncome || isExpense)" x-bind:required="newCategory && (isIncome || isExpense)" class="{{ $inputClass }}">
+            @error('new_category')<p class="mt-1 text-xs text-rose-600">{{ $message }}</p>@enderror
+            <button type="button" x-on:click="newCategory = !newCategory" class="mt-1 text-xs font-semibold text-brand-700 hover:underline"
+                x-text="newCategory ? 'List থেকে বেছে নিন' : '+ নতুন category'">+ নতুন category</button>
         </div>
 
         <div x-show="needsPerson" x-cloak>
             <label for="money-txn-form-person_id" class="{{ $labelClass }}">Person <span class="text-rose-500">*</span></label>
-            <select id="money-txn-form-person_id" name="person_id" x-bind:disabled="!needsPerson" class="{{ $inputClass }}">
+            <select id="money-txn-form-person_id" name="person_id" x-show="!newPerson" x-bind:disabled="!needsPerson || newPerson" class="{{ $inputClass }}">
                 <option value="">Select person…</option>
                 @foreach ($people as $person)
                     <option value="{{ $person->id }}" @selected(old('person_id', $transaction->person_id) == $person->id)>{{ $person->name }}</option>
                 @endforeach
             </select>
             @error('person_id')<p class="mt-1 text-xs text-rose-600">{{ $message }}</p>@enderror
-            <p class="mt-1 text-[11px] text-slate-500">
-                Not listed? <a href="{{ route('money.people.index') }}" class="font-semibold text-brand-700 hover:underline">Add a person</a>
-            </p>
+            <input type="text" name="new_person" maxlength="120" value="{{ old('new_person') }}" aria-label="নতুন person-এর নাম" placeholder="নতুন নাম লিখুন"
+                x-show="newPerson" x-bind:disabled="!newPerson || !needsPerson" x-bind:required="newPerson && needsPerson" class="{{ $inputClass }}">
+            @error('new_person')<p class="mt-1 text-xs text-rose-600">{{ $message }}</p>@enderror
+            <button type="button" x-on:click="newPerson = !newPerson" class="mt-1 text-xs font-semibold text-brand-700 hover:underline"
+                x-text="newPerson ? 'List থেকে বেছে নিন' : '+ নতুন person'">+ নতুন person</button>
         </div>
 
         <div x-show="type === 'lend' || type === 'borrow'" x-cloak>

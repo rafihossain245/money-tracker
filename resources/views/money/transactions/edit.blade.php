@@ -20,8 +20,13 @@
                 </div>
             </div>
 
-            <a href="{{ route('money.transactions.receipt', $transaction) }}" target="_blank" rel="noopener"
+            <a href="{{ route('money.transactions.create', ['copy' => $transaction->id]) }}"
                 class="ml-auto inline-flex items-center gap-2 px-3.5 py-2 rounded-lg border border-gray-300 bg-white text-sm font-semibold text-gray-700 hover:bg-gray-50">
+                <i class="fas fa-copy"></i>Copy
+            </a>
+
+            <a href="{{ route('money.transactions.receipt', $transaction) }}" target="_blank" rel="noopener"
+                class=" inline-flex items-center gap-2 px-3.5 py-2 rounded-lg border border-gray-300 bg-white text-sm font-semibold text-gray-700 hover:bg-gray-50">
                 <i class="fas fa-print"></i>Receipt
             </a>
 

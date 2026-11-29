@@ -33,7 +33,7 @@
 @endphp
 
 <aside id="sidebar"
-    class="sidebar fixed top-0 left-0 h-full w-64 z-20 transform -translate-x-full md:translate-x-0 transition-transform duration-300 ease-in-out overflow-y-auto">
+    class="sidebar fixed top-0 left-0 h-full w-72 max-w-[85vw] z-40 transform max-md:rounded-r-2xl max-md:shadow-2xl md:w-64 -translate-x-full md:translate-x-0 transition-transform duration-300 ease-in-out overflow-y-auto">
     <!-- Brand -->
     <div class="sidebar-brand flex justify-between items-center px-5 py-4">
         <a href="{{ route('money.dashboard') }}" class="flex items-center text-left">
@@ -63,7 +63,7 @@
 
         {{-- Straight to today's entry form, which is what most visits are for. --}}
         <a href="{{ route('money.transactions.create') }}"
-            class="mt-5 mb-2 mx-1 flex items-center justify-center gap-2 px-3 py-2.5 rounded-lg bg-brand-700 text-white text-sm font-semibold hover:bg-brand-800 transition">
+            class="mt-5 mb-2 mx-1 hidden md:flex items-center justify-center gap-2 px-3 py-2.5 rounded-lg bg-brand-700 text-white text-sm font-semibold hover:bg-brand-800 transition">
             <i class="fas fa-plus"></i>
             <span>Add Entry</span>
         </a>

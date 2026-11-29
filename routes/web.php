@@ -5,6 +5,7 @@ use App\Http\Controllers\Auth\LoginController;
 use App\Http\Controllers\Auth\PasswordResetController;
 use App\Http\Controllers\Auth\RegisterController;
 use App\Http\Controllers\BillingController;
+use App\Http\Controllers\HomeController;
 use App\Http\Controllers\Money\AccountController;
 use App\Http\Controllers\Money\BudgetController;
 use App\Http\Controllers\Money\CategoryController;
@@ -28,7 +29,7 @@ use Illuminate\Support\Facades\Route;
 | goals and reports. Everything behind /login is scoped to the signed-in user.
 */
 
-Route::get('/', fn () => redirect()->route('money.dashboard'));
+Route::get('/', HomeController::class)->name('home');
 
 /*
 | Sign in.
@@ -40,8 +41,9 @@ Route::get('/', fn () => redirect()->route('money.dashboard'));
 Route::middleware('guest')->group(function () {
     Route::get('/login', [LoginController::class, 'showLoginForm'])->name('login');
     Route::get('/admin/login', [LoginController::class, 'showLoginForm'])->name('admin.login');
-    Route::post('/login', [LoginController::class, 'login'])->name('login.attempt');
-    Route::post('/admin/login', [LoginController::class, 'login']);
+    // The controller limits by email; this limits one address trying many emails.
+    Route::post('/login', [LoginController::class, 'login'])->middleware('throttle:20,1,login')->name('login.attempt');
+    Route::post('/admin/login', [LoginController::class, 'login'])->middleware('throttle:20,1,login');
 
     Route::get('register', [RegisterController::class, 'create'])->name('register');
     Route::post('register', [RegisterController::class, 'store']);
@@ -62,7 +64,7 @@ Route::get('app-icon/{size}', [PwaController::class, 'icon'])->whereIn('size', [
 Route::post('/logout', [LoginController::class, 'logout'])->name('logout');
 
 Route::middleware(['auth', 'account'])->name('money.')->group(function () {
-    Route::post('change-password', [LoginController::class, 'updatePassword'])->name('change.password')->withoutMiddleware('account')->middleware('account:read');
+    Route::post('change-password', [LoginController::class, 'updatePassword'])->name('change.password')->withoutMiddleware('account')->middleware(['account:read', 'throttle:6,1,password']);
 
     Route::get('/dashboard', [DashboardController::class, 'index'])->name('dashboard');
 
@@ -77,6 +79,7 @@ Route::middleware(['auth', 'account'])->name('money.')->group(function () {
     Route::resource('recurring', RecurringController::class)->only(['index', 'store', 'update', 'destroy']);
 
     Route::get('profile', [ProfileController::class, 'edit'])->name('profile.edit');
+    Route::get('profile/backup', [ProfileController::class, 'backup'])->name('profile.backup');
     Route::put('profile', [ProfileController::class, 'update'])->name('profile.update')->withoutMiddleware('account')->middleware('account:read');
     Route::get('transactions/{transaction}/attachment', [TransactionController::class, 'attachment'])->name('transactions.attachment');
 
@@ -109,6 +112,8 @@ Route::middleware(['auth', 'account'])->name('money.')->group(function () {
     Route::resource('goals', GoalController::class)->only(['index', 'store', 'update', 'destroy']);
 
     Route::get('reports/monthly', [ReportController::class, 'monthly'])->name('reports.monthly');
+    Route::get('reports/yearly', [ReportController::class, 'yearly'])->name('reports.yearly');
+    Route::get('reports/yearly/print', [ReportController::class, 'printYearly'])->name('reports.yearly.print');
     Route::get('reports/export', [ReportController::class, 'export'])->name('reports.export');
 });
 
@@ -124,5 +129,6 @@ Route::middleware(['auth', 'account:read', 'super-admin'])->prefix('manage')->na
     Route::post('payments/{payment}/approve', [AdminController::class, 'approve'])->name('payments.approve');
     Route::post('payments/{payment}/reject', [AdminController::class, 'reject'])->name('payments.reject');
     Route::get('users', [AdminController::class, 'users'])->name('users');
+    Route::post('users/{user}/extend', [AdminController::class, 'extend'])->name('users.extend');
     Route::post('users/{user}/toggle', [AdminController::class, 'toggle'])->name('users.toggle');
 });

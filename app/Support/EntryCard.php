@@ -42,6 +42,7 @@ class EntryCard
             'moves' => $moves,
             'note' => $txn->note,
             'edit' => route('money.transactions.edit', ['transaction' => $txn, 'return_to' => $returnTo]),
+            'copy' => route('money.transactions.create', ['copy' => $txn->id]),
             'receipt' => route('money.transactions.receipt', $txn),
             'destroy' => route('money.transactions.destroy', $txn),
         ];

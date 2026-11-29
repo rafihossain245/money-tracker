@@ -6,6 +6,7 @@
     <form action="{{ route('password.email') }}" method="post" class="space-y-4">
         @csrf
         @include('auth._field', ['name' => 'email', 'label' => 'Email', 'type' => 'email', 'autocomplete' => 'email'])
+        @include('auth._turnstile')
         <button type="submit" class="w-full rounded-lg bg-brand-700 py-2.5 text-sm font-semibold text-white hover:bg-brand-800">Send reset link</button>
     </form>
 

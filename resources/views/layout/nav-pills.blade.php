@@ -34,7 +34,7 @@
         @foreach ($current as [$route, $pattern, $icon, $label])
             @php $active = request()->routeIs($pattern); @endphp
             <a href="{{ route($route) }}" @if ($active) aria-current="page" @endif
-                class="inline-flex shrink-0 items-center gap-2 rounded-lg px-3.5 py-2 text-sm font-semibold transition {{ $active ? 'bg-brand-700 text-white shadow-sm' : 'text-gray-700 hover:bg-brand-50 hover:text-brand-900' }}">
+                class="flex min-w-0 flex-1 flex-col items-center gap-1 rounded-lg px-1 py-2 text-center text-[11px] font-semibold leading-tight transition sm:flex-none sm:flex-row sm:gap-2 sm:px-3.5 sm:text-sm {{ $active ? 'bg-brand-700 text-white shadow-sm' : 'text-gray-700 hover:bg-brand-50 hover:text-brand-900' }}">
                 <i class="fas {{ $icon }} text-xs"></i>{{ $label }}
             </a>
         @endforeach

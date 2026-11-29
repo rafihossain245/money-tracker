@@ -3,6 +3,7 @@
 namespace App\Http\Controllers\Auth;
 
 use App\Http\Controllers\Controller;
+use App\Support\Turnstile;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Password;
 use Illuminate\Support\Str;
@@ -17,6 +18,7 @@ class PasswordResetController extends Controller
     public function email(Request $request)
     {
         $request->validate(['email' => ['required', 'email']]);
+        Turnstile::check($request);
 
         Password::sendResetLink($request->only('email'));
 
@@ -41,6 +43,7 @@ class PasswordResetController extends Controller
             $request->only('email', 'password', 'password_confirmation', 'token'),
             function ($user, string $password) {
                 $user->forceFill(['password' => $password, 'remember_token' => Str::random(60)])->save();
+                $user->forgetOtherSessions();
             }
         );
 

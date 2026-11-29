@@ -52,14 +52,18 @@ class TransactionRequest extends FormRequest
                 $ownedBy('mm_accounts'),
             ],
 
+            // A name typed on the form stands in for picking one.
+            'new_category' => ['nullable', 'string', 'max:120'],
+            'new_person' => ['nullable', 'string', 'max:120'],
+
             'category_id' => [
                 'nullable',
-                Rule::requiredIf(fn () => in_array($type, Transaction::CATEGORY_TYPES, true)),
+                Rule::requiredIf(fn () => in_array($type, Transaction::CATEGORY_TYPES, true) && ! $this->filled('new_category')),
                 $ownedBy('mm_categories'),
             ],
 
             'person_id' => [
-                $needsPerson ? 'required' : 'nullable',
+                $needsPerson && ! $this->filled('new_person') ? 'required' : 'nullable',
                 $ownedBy('mm_people'),
             ],
         ];
@@ -84,14 +88,19 @@ class TransactionRequest extends FormRequest
     {
         $type = $this->input('type');
 
+        $newCategory = in_array($type, Transaction::CATEGORY_TYPES, true) ? $this->input('new_category') : null;
+        $newPerson = in_array($type, Transaction::PERSON_TYPES, true) ? $this->input('new_person') : null;
+
         $this->merge([
+            'new_category' => $newCategory,
+            'new_person' => $newPerson,
             // Only money lent or borrowed is expected back.
             'due_date' => in_array($type, ['lend', 'borrow'], true) ? $this->input('due_date') : null,
             'fee' => $this->filled('fee') ? $this->input('fee') : 0,
             'vat' => $this->filled('vat') ? $this->input('vat') : 0,
             'to_account_id' => $type === 'transfer' ? $this->input('to_account_id') : null,
-            'category_id' => in_array($type, Transaction::CATEGORY_TYPES, true) ? $this->input('category_id') : null,
-            'person_id' => in_array($type, Transaction::PERSON_TYPES, true) ? $this->input('person_id') : null,
+            'category_id' => in_array($type, Transaction::CATEGORY_TYPES, true) && ! $newCategory ? $this->input('category_id') : null,
+            'person_id' => in_array($type, Transaction::PERSON_TYPES, true) && ! $newPerson ? $this->input('person_id') : null,
         ]);
     }
 

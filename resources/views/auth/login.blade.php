@@ -16,6 +16,7 @@
             <a href="{{ route('password.request') }}" class="font-semibold text-brand-700 underline">Forgot password?</a>
         </div>
 
+        @include('auth._turnstile')
         <button type="submit" class="w-full rounded-lg bg-brand-700 py-2.5 text-sm font-semibold text-white hover:bg-brand-800">Sign in</button>
     </form>
 

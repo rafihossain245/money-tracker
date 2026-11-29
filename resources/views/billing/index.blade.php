@@ -6,40 +6,48 @@
 
 @section('main-content')
     @php
-        $input = 'w-full rounded-lg border border-gray-300 px-3 py-2 text-sm focus:border-brand-500 focus:ring-2 focus:ring-brand-100 focus:outline-none';
-        $label = 'block text-xs font-semibold text-gray-700 mb-1';
+        $input = 'w-full rounded-lg border border-gray-300 px-3 py-2.5 text-sm focus:border-brand-500 focus:ring-2 focus:ring-brand-100 focus:outline-none';
+        $label = 'block text-xs font-semibold text-slate-700 mb-1';
         $ends = $user->accessEndsAt();
-        $tones = ['pending' => 'bg-amber-50 text-amber-800', 'approved' => 'bg-emerald-50 text-emerald-800', 'rejected' => 'bg-rose-50 text-rose-800'];
+        $tones = ['pending' => 'bg-amber-50 text-amber-800', 'approved' => 'bg-slate-900 text-white', 'rejected' => 'bg-gray-100 text-slate-600'];
+        $heading = match (true) {
+            ! $ends => 'No expiry',
+            $ends->isPast() => 'Access ended',
+            default => $user->subscription_ends_at?->isFuture() ? 'Subscribed' : 'Free trial',
+        };
+        $sentence = match (true) {
+            ! $ends => 'Your access does not expire.',
+            $ends->isPast() => 'Ended on ' . $ends->format('d M Y') . '. দেখা আর print চলবে, নতুন entry হবে না।',
+            default => 'Until ' . $ends->format('d M Y'),
+        };
     @endphp
 
-    <div class="max-w-3xl space-y-4">
-        <div>
-            <h1 class="text-xl font-bold text-gray-900">Subscription</h1>
-            <p class="text-sm text-gray-600">
-                @if (! $ends)
-                    Your access does not expire.
-                @elseif ($ends->isFuture())
-                    {{ $user->subscription_ends_at?->isFuture() ? 'Subscribed' : 'Free trial' }} until <strong>{{ $ends->format('d M Y') }}</strong>.
-                @else
-                    Ended on <strong>{{ $ends->format('d M Y') }}</strong>.
-                @endif
-            </p>
-        </div>
+    <x-money.hero :title="$heading" :subtitle="$sentence" icon="fa-credit-card" color="brand">
+        @if ($ends && $ends->isFuture())
+            <x-slot:meta>
+                <p class="text-slate-300 lg:ml-auto"><span class="text-3xl font-bold tabular-nums text-white">{{ (int) ceil(now()->diffInDays($ends)) }}</span> দিন বাকি</p>
+            </x-slot:meta>
+        @endif
+    </x-money.hero>
 
-        @if (! $plans || ! $methods)
-            <x-money.card>
-                <p class="text-sm text-gray-600">Payment details are not set up yet. Please check back soon.</p>
-            </x-money.card>
-        @else
+    @if (! $plans || ! $methods)
+        <x-money.card>
+            <p class="text-sm text-slate-600">Payment details are not set up yet. Please check back soon.</p>
+        </x-money.card>
+    @else
+        <div class="grid grid-cols-1 items-start gap-4 lg:grid-cols-2">
             <x-money.card title="১. টাকা পাঠান">
-                <dl class="space-y-1 text-sm">
+                <div class="grid grid-cols-2 gap-3">
                     @foreach ($plans as $plan)
-                        <div class="flex justify-between gap-3"><dt>{{ $plan['label'] }}</dt><dd class="font-bold">{{ taka($plan['price']) }}</dd></div>
+                        <div class="rounded-xl border border-gray-200 p-4">
+                            <p class="text-xs font-semibold text-slate-500">{{ $plan['label'] }}</p>
+                            <p class="text-2xl font-bold tabular-nums text-slate-900">{{ taka($plan['price']) }}</p>
+                        </div>
                     @endforeach
-                </dl>
-                <dl class="mt-3 space-y-1 border-t border-gray-100 pt-3 text-sm">
+                </div>
+                <dl class="mt-4 divide-y divide-gray-100 text-sm">
                     @foreach ($methods as $method)
-                        <div class="flex justify-between gap-3"><dt>{{ $method['label'] }}</dt><dd class="break-all font-semibold">{{ $method['account'] }}</dd></div>
+                        <div class="flex justify-between gap-3 py-2"><dt class="text-slate-600">{{ $method['label'] }}</dt><dd class="select-all break-all font-bold text-slate-900">{{ $method['account'] }}</dd></div>
                     @endforeach
                 </dl>
             </x-money.card>
@@ -76,30 +84,30 @@
                     </div>
                     <div class="sm:col-span-2">
                         <label for="screenshot" class="{{ $label }}">Screenshot (optional)</label>
-                        <input id="screenshot" type="file" name="screenshot" accept=".jpg,.jpeg,.png,.webp" class="w-full text-sm text-gray-700">
+                        <input id="screenshot" type="file" name="screenshot" accept=".jpg,.jpeg,.png,.webp" class="w-full text-sm text-slate-700">
                     </div>
                     <div class="sm:col-span-2">
-                        <button type="submit" class="rounded-lg bg-brand-700 px-4 py-2 text-sm font-semibold text-white hover:bg-brand-800">Submit</button>
+                        <button type="submit" class="rounded-lg bg-brand-700 px-5 py-2.5 text-sm font-semibold text-white hover:bg-brand-800">Submit</button>
                     </div>
                 </form>
             </x-money.card>
-        @endif
+        </div>
+    @endif
 
-        <x-money.card title="Payment history" :padded="false">
-            @forelse ($payments as $payment)
-                <div class="flex flex-wrap items-center gap-3 border-b border-gray-100 px-5 py-3 last:border-0">
-                    <div class="min-w-0 flex-1">
-                        <p class="text-sm font-semibold text-gray-900">{{ ucfirst($payment->plan) }} · {{ taka($payment->amount) }}</p>
-                        <p class="break-all text-xs text-gray-600">{{ $payment->created_at->format('d M Y') }} · {{ $payment->method }} · {{ $payment->trx_id }}</p>
-                        @if ($payment->admin_note)
-                            <p class="text-xs text-rose-700">{{ $payment->admin_note }}</p>
-                        @endif
-                    </div>
-                    <span class="rounded-full px-2 py-0.5 text-xs font-bold {{ $tones[$payment->status] }}">{{ ucfirst($payment->status) }}</span>
+    <x-money.card title="Payment history" :padded="false" class="mt-4">
+        @forelse ($payments as $payment)
+            <div class="flex flex-wrap items-center gap-3 border-b border-gray-100 px-4 py-3 last:border-0 sm:px-5">
+                <div class="min-w-0 flex-1">
+                    <p class="text-sm font-semibold text-slate-900">{{ ucfirst($payment->plan) }} · {{ taka($payment->amount) }}</p>
+                    <p class="break-all text-xs text-slate-600">{{ $payment->created_at->format('d M Y') }} · {{ $payment->method }} · {{ $payment->trx_id }}</p>
+                    @if ($payment->admin_note)
+                        <p class="text-xs font-semibold text-amber-800">{{ $payment->admin_note }}</p>
+                    @endif
                 </div>
-            @empty
-                <p class="px-5 py-4 text-sm text-gray-600">No payments yet.</p>
-            @endforelse
-        </x-money.card>
-    </div>
+                <span class="rounded-full px-2.5 py-0.5 text-xs font-bold {{ $tones[$payment->status] }}">{{ ucfirst($payment->status) }}</span>
+            </div>
+        @empty
+            <x-money.empty icon="fa-receipt" title="No payments yet" />
+        @endforelse
+    </x-money.card>
 @endsection

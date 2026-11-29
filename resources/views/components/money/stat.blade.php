@@ -26,7 +26,7 @@
 <{{ $tag }} @if ($href) href="{{ $href }}" @endif
     {{ $attributes->merge(['class' => "block rounded-xl border-l-4 px-4 py-4 sm:px-5 {$accent} {$surface} " . ($href ? 'transition hover:-translate-y-0.5 hover:shadow-md' : '')]) }}>
     <div class="flex items-start justify-between gap-2">
-        <p class="text-[11px] font-bold uppercase tracking-wide text-gray-600">{{ $label }}</p>
+        <p class="text-xs font-semibold text-gray-600">{{ $label }}</p>
         <span class="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-white shadow-sm {{ $iconText }}">
             <i class="fas {{ $icon }} text-sm"></i>
         </span>

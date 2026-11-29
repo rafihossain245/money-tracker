@@ -5,7 +5,6 @@ namespace App\Http\Controllers;
 use App\Models\SubscriptionPayment;
 use App\Models\User;
 use Illuminate\Http\Request;
-use Illuminate\Support\Carbon;
 use Illuminate\Support\Facades\DB;
 
 /**
@@ -18,6 +17,9 @@ class AdminController extends Controller
     {
         return view('admin.payments', [
             'title' => 'Payments',
+            'waiting' => SubscriptionPayment::where('status', 'pending')->count(),
+            'approved' => SubscriptionPayment::where('status', 'approved')->count(),
+            'received' => SubscriptionPayment::where('status', 'approved')->sum('amount'),
             'payments' => SubscriptionPayment::with('user')
                 ->orderByRaw("status = 'pending' DESC")
                 ->latest('id')
@@ -42,16 +44,7 @@ class AdminController extends Controller
                 return false;
             }
 
-            $user = User::lockForUpdate()->findOrFail($locked->user_id);
-
-            // Paying early keeps whatever trial or paid time is still left.
-            $from = collect([now(), $user->trial_ends_at, $user->subscription_ends_at])
-                ->filter()
-                ->max();
-
-            $user->forceFill([
-                'subscription_ends_at' => Carbon::parse($from)->addMonthsNoOverflow($locked->months),
-            ])->save();
+            User::lockForUpdate()->findOrFail($locked->user_id)->extendSubscription($locked->months);
 
             $locked->update(['status' => 'approved', 'reviewed_by' => $request->user()->id, 'reviewed_at' => now()]);
 
@@ -73,6 +66,23 @@ class AdminController extends Controller
         ]);
 
         return back()->with($changed ? 'success' : 'info', $changed ? 'Payment rejected.' : 'That payment was already reviewed.');
+    }
+
+    /** Time given by hand, for cash payments or goodwill. */
+    public function extend(Request $request, User $user)
+    {
+        abort_if($user->is_super_admin, 403);
+
+        $months = (int) $request->validate(['months' => ['required', 'integer', 'between:1,24']])['months'];
+
+        $ends = DB::transaction(function () use ($user, $months) {
+            $locked = User::lockForUpdate()->findOrFail($user->id);
+            $locked->extendSubscription($months);
+
+            return $locked->subscription_ends_at;
+        });
+
+        return back()->with('success', "{$user->name}: access until {$ends->format('d M Y')}.");
     }
 
     public function toggle(Request $request, User $user)

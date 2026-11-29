@@ -64,17 +64,12 @@
         }
 
     </style>
-    @include('change-password-css')
 </head>
 <body class="bg-paper text-slate-800">
 
-    <!-- Mobile Menu Button -->
-    <button id="mobileMenuButton" aria-label="Open menu" class="md:hidden fixed top-4 left-4 z-30 bg-brand-700 text-white p-2 rounded-lg shadow-lg">
-        <i class="fas fa-bars"></i>
-    </button>
-
     <!-- Sidebar -->
     @include('layout.sidebar')
+    <div id="sidebarBackdrop" class="fixed inset-0 z-30 hidden bg-slate-900/60 md:hidden" aria-hidden="true"></div>
 
     <!-- Main Content Area -->
     <div class="md:ml-64 min-h-screen flex flex-col">
@@ -100,7 +95,6 @@
     @include('change-password')
 
     <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
-    @include('change-password-script')
     <script>
         
         // Any form marked data-confirm-delete asks first. Capturing so it runs
@@ -131,8 +125,17 @@
         // Toggle sidebar on mobile
         function toggleSidebar() {
             const sidebar = document.getElementById('sidebar');
-            sidebar.classList.toggle('-translate-x-full');
+            const open = ! sidebar.classList.toggle('-translate-x-full');
+            document.getElementById('sidebarBackdrop').classList.toggle('hidden', ! open);
+            document.body.classList.toggle('max-md:overflow-hidden', open);
+            document.getElementById('mobileMenuButton').setAttribute('aria-expanded', open);
         }
+
+        document.addEventListener('keydown', function (event) {
+            if (event.key === 'Escape' && ! document.getElementById('sidebar').classList.contains('-translate-x-full')) {
+                toggleSidebar();
+            }
+        });
 
         // Toggle user dropdown
         document.getElementById('userMenuButton').addEventListener('click', function() {

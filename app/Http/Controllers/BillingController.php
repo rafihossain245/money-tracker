@@ -3,6 +3,7 @@
 namespace App\Http\Controllers;
 
 use App\Models\SubscriptionPayment;
+use App\Support\Billing;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Storage;
 use Illuminate\Validation\Rule;
@@ -15,16 +16,16 @@ class BillingController extends Controller
         return view('billing.index', [
             'title' => 'Subscription',
             'user' => $request->user(),
-            'plans' => $this->offered('plans', 'price'),
-            'methods' => $this->offered('methods', 'account'),
+            'plans' => Billing::offered('plans', 'price'),
+            'methods' => Billing::offered('methods', 'account'),
             'payments' => SubscriptionPayment::where('user_id', $request->user()->id)->latest('id')->get(),
         ]);
     }
 
     public function store(Request $request)
     {
-        $plans = $this->offered('plans', 'price');
-        $methods = $this->offered('methods', 'account');
+        $plans = Billing::offered('plans', 'price');
+        $methods = Billing::offered('methods', 'account');
         $userId = $request->user()->id;
 
         $data = $request->validate([
@@ -76,11 +77,5 @@ class BillingController extends Controller
         abort_unless(Storage::disk('local')->exists($payment->screenshot), 404);
 
         return response()->file(Storage::disk('local')->path($payment->screenshot));
-    }
-
-    /** Only the entries that have been given a value in the settings. */
-    private function offered(string $group, string $required): array
-    {
-        return array_filter(config("billing.{$group}"), fn (array $item) => ! empty($item[$required]));
     }
 }

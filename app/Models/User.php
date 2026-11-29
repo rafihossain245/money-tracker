@@ -12,6 +12,7 @@ use Illuminate\Database\Eloquent\SoftDeletes;
 use Illuminate\Foundation\Auth\User as Authenticatable;
 use Illuminate\Notifications\Notifiable;
 use Illuminate\Support\Carbon;
+use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Str;
 use Spatie\Permission\Traits\HasRoles;
 
@@ -110,6 +111,31 @@ class User extends Authenticatable
         }
 
         return collect([$this->trial_ends_at, $this->subscription_ends_at])->filter()->max();
+    }
+
+    /** Adds paid time on top of whatever trial or paid time is still left. */
+    public function extendSubscription(int $months): void
+    {
+        $from = collect([now(), $this->trial_ends_at, $this->subscription_ends_at])
+            ->filter()
+            ->max();
+
+        // The date is not fillable, so no form can grant itself time.
+        $this->forceFill(['subscription_ends_at' => Carbon::parse($from)->addMonthsNoOverflow($months)])->save();
+    }
+
+    /** Signs the account out everywhere, except the session named. */
+    public function forgetOtherSessions(?string $keepId = null): void
+    {
+        // Only the database driver can be searched by user.
+        if (config('session.driver') !== 'database') {
+            return;
+        }
+
+        DB::connection(config('session.connection'))->table(config('session.table', 'sessions'))
+            ->where('user_id', $this->id)
+            ->when($keepId, fn ($query) => $query->where('id', '!=', $keepId))
+            ->delete();
     }
 
     public function canWrite(): bool

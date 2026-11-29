@@ -10,8 +10,6 @@
         $categoryMax = max(1, (float) $byCategory->max('total'));
     @endphp
 
-    @include('money._reminders')
-
     <x-money.hero title="আপনার টাকার হিসাব" :subtitle="now()->format('l, d F Y')" icon="fa-wallet" color="brand"
         :stats="[
             ['Today in', taka($todaySummary['income'] + $todaySummary['borrowed'] + $todaySummary['collected']), 'in'],
@@ -27,46 +25,81 @@
         </x-slot:meta>
         <x-slot:actions>
             <a href="{{ route('money.transactions.create') }}"
-                class="inline-flex items-center gap-2 rounded-lg bg-brand-700 px-4 py-2.5 text-sm font-semibold text-white hover:bg-brand-800">
+                class="inline-flex flex-1 items-center justify-center gap-2 rounded-lg bg-brand-700 px-4 py-3 sm:flex-none sm:py-2.5 text-sm font-semibold text-white hover:bg-brand-800">
                 <i class="fas fa-plus"></i>Add entry
             </a>
             <a href="{{ route('money.day') }}"
-                class="inline-flex items-center gap-2 rounded-lg bg-white px-4 py-2.5 text-sm font-semibold text-slate-900 hover:bg-gray-100">
+                class="inline-flex flex-1 items-center justify-center gap-2 rounded-lg bg-white px-4 py-3 sm:flex-none sm:py-2.5 text-sm font-semibold text-slate-900 hover:bg-gray-100">
                 <i class="fas fa-calendar-day"></i>Today's sheet
             </a>
         </x-slot:actions>
     </x-money.hero>
 
-    <div class="mb-3 mt-6 flex flex-wrap items-end justify-between gap-2">
-        <div>
-            <h2 class="text-base font-bold text-gray-900">{{ now()->format('F') }} at a glance</h2>
-            <p class="text-xs text-gray-500">Income, spending and monthly progress</p>
-        </div>
-        <a href="{{ route('money.reports.monthly') }}" class="text-xs font-semibold text-brand-700 hover:underline">Open monthly report <i class="fas fa-arrow-right ml-1"></i></a>
-    </div>
+    @include('money._reminders')
 
-    <div class="grid grid-cols-1 gap-3 sm:grid-cols-3">
-        <x-money.stat label="Income this month" :value="taka($summary['income'])" icon="fa-arrow-down" tone="cyan"
-            :sub="$summary['entries'] . ' entries logged'" />
-        <x-money.stat label="Expense this month" :value="taka($summary['expense'])" icon="fa-arrow-up" tone="rose"
-            :sub="$summary['fees'] + $summary['vat'] > 0 ? 'Charges + VAT: ' . taka($summary['fees'] + $summary['vat']) : 'No charges or VAT paid'" />
-        <x-money.stat label="Net this month" :value="taka($summary['net'])" icon="fa-scale-balanced"
-            :tone="$summary['net'] >= 0 ? 'emerald' : 'rose'"
-            :sub="$summary['net'] >= 0 ? 'Saved so far' : 'Spent more than earned'"
-            :href="route('money.reports.monthly')" />
-    </div>
+    @php
+        $position = $available + $lending['net'];
+        $charges = $summary['fees'] + $summary['vat'];
+        $spentShare = $summary['income'] > 0 ? (int) round(($summary['expense'] + $charges) / $summary['income'] * 100) : null;
+        $tile = 'rounded-2xl border border-gray-200 bg-white p-4 shadow-sm transition hover:border-brand-300 active:bg-gray-50';
+        $total_card = 'col-span-2 flex items-center justify-between gap-3';
+    @endphp
 
-    {{-- The lending side of the notebook --}}
-    <div class="grid grid-cols-1 sm:grid-cols-3 gap-4 mt-4">
-        <x-money.stat label="আমি পাবো (receivable)" :value="taka($lending['receivable'])" icon="fa-hand-holding-dollar"
-            tone="amber" sub="Money lent out, not yet back" :href="route('money.people.index')" />
+    <div class="grid grid-cols-1 gap-x-5 gap-y-6 xl:grid-cols-2">
+        <section>
+            <div class="mb-2 flex items-center justify-between gap-2">
+                <h2 class="text-base font-bold text-slate-900">{{ now()->format('F') }} মাস</h2>
+                <a href="{{ route('money.reports.monthly') }}" class="py-1 text-sm font-semibold text-brand-700 hover:underline">Report</a>
+            </div>
+            <div class="grid grid-cols-2 gap-3">
+                <a href="{{ route('money.reports.monthly') }}" class="{{ $tile }}">
+                    <span class="flex items-center gap-1.5 text-sm font-semibold text-slate-600"><i class="fas fa-arrow-down text-xs text-emerald-700"></i>আয়</span>
+                    <span class="mt-1 block break-all text-xl font-bold tabular-nums text-emerald-700">{{ taka($summary['income']) }}</span>
+                    <span class="block text-xs text-slate-500">{{ $summary['entries'] }} entries</span>
+                </a>
+                <a href="{{ route('money.reports.monthly') }}" class="{{ $tile }}">
+                    <span class="flex items-center gap-1.5 text-sm font-semibold text-slate-600"><i class="fas fa-arrow-up text-xs text-rose-700"></i>খরচ</span>
+                    <span class="mt-1 block break-all text-xl font-bold tabular-nums text-rose-700">{{ taka($summary['expense']) }}</span>
+                    <span class="block text-xs text-slate-500">{{ $charges > 0 ? '+ charge ' . taka($charges) : 'No charges' }}</span>
+                </a>
+                <a href="{{ route('money.reports.monthly') }}" class="{{ $tile }} col-span-2">
+                    <span class="{{ $total_card }}">
+                        <span class="text-sm font-semibold text-slate-600">{{ $summary['net'] >= 0 ? 'এই মাসে থাকল' : 'আয়ের চেয়ে বেশি খরচ' }}</span>
+                        <span class="break-all text-xl font-bold tabular-nums {{ $summary['net'] >= 0 ? 'text-slate-900' : 'text-rose-700' }}">{{ taka($summary['net']) }}</span>
+                    </span>
+                    @if ($spentShare !== null)
+                        <span class="mt-2.5 block h-2 overflow-hidden rounded-full bg-gray-100">
+                            <span class="block h-full rounded-full {{ $spentShare > 100 ? 'bg-rose-600' : 'bg-brand-500' }}" style="width: {{ min(100, $spentShare) }}%"></span>
+                        </span>
+                        <span class="mt-1 block text-xs text-slate-500">আয়ের {{ $spentShare }}% খরচ হয়েছে</span>
+                    @endif
+                </a>
+            </div>
+        </section>
 
-        <x-money.stat label="আমি দিবো (payable)" :value="taka($lending['payable'])" icon="fa-file-invoice-dollar"
-            tone="indigo" sub="What I owe others" :href="route('money.people.index')" />
-
-        <x-money.stat label="Real position" :value="taka($available + $lending['net'])" icon="fa-sack-dollar"
-            :tone="$available + $lending['net'] >= 0 ? 'emerald' : 'rose'"
-            sub="Cash in hand adjusted for loans" />
+        <section>
+            <div class="mb-2 flex items-center justify-between gap-2">
+                <h2 class="text-base font-bold text-slate-900">ধার-দেনা</h2>
+                <a href="{{ route('money.people.index') }}" class="py-1 text-sm font-semibold text-brand-700 hover:underline">People</a>
+            </div>
+            <div class="grid grid-cols-2 gap-3">
+                <a href="{{ route('money.people.index') }}" class="{{ $tile }}">
+                    <span class="block text-sm font-semibold text-slate-600">আমি পাবো</span>
+                    <span class="mt-1 block break-all text-xl font-bold tabular-nums text-emerald-700">{{ taka($lending['receivable']) }}</span>
+                </a>
+                <a href="{{ route('money.people.index') }}" class="{{ $tile }}">
+                    <span class="block text-sm font-semibold text-slate-600">আমি দিবো</span>
+                    <span class="mt-1 block break-all text-xl font-bold tabular-nums text-rose-700">{{ taka($lending['payable']) }}</span>
+                </a>
+                <a href="{{ route('money.people.index') }}" class="{{ $tile }} {{ $total_card }}">
+                    <span class="min-w-0">
+                        <span class="block text-sm font-semibold text-slate-600">Real position</span>
+                        <span class="block text-xs text-slate-500">Balance + পাবো − দিবো</span>
+                    </span>
+                    <span class="break-all text-xl font-bold tabular-nums {{ $position >= 0 ? 'text-slate-900' : 'text-rose-700' }}">{{ taka($position) }}</span>
+                </a>
+            </div>
+        </section>
     </div>
 
     <div class="mb-3 mt-7 flex flex-wrap items-end justify-between gap-2">
@@ -74,40 +107,39 @@
             <h2 class="text-base font-bold text-gray-900">Your money &amp; people</h2>
             <p class="text-xs text-gray-500">Wallet balances and outstanding amounts</p>
         </div>
+        <a href="{{ route('money.accounts.index') }}" class="py-1 text-sm font-semibold text-brand-700 hover:underline">Manage accounts</a>
     </div>
     <div class="grid grid-cols-1 gap-4 lg:grid-cols-3">
         {{-- Accounts --}}
-        <x-money.card title="Accounts" subtitle="Balance in each wallet" class="overflow-hidden border-gray-200 shadow-sm lg:col-span-2" :padded="false">
-            <x-slot:action>
-                <a href="{{ route('money.accounts.index') }}" class="text-xs font-semibold text-brand-700 hover:underline">Manage</a>
-            </x-slot:action>
-
-            @forelse ($accounts as $account)
-                <a href="{{ route('money.accounts.ledger', $account) }}"
-                    class="group flex items-center gap-3 px-5 py-3 border-b border-gray-100 last:border-0 hover:bg-brand-50/40 transition">
-                    <span class="w-9 h-9 rounded-lg flex items-center justify-center text-white shrink-0"
-                        style="background: {{ $account->displayColor() }}">
-                        <i class="fas {{ $account->displayIcon() }} text-sm"></i>
-                    </span>
-                    <div class="min-w-0 flex-1">
-                        <p class="text-sm font-semibold text-gray-900 truncate group-hover:text-brand-800">{{ $account->name }}</p>
-                        <p class="text-xs text-gray-500">
-                            {{ $account->typeLabel() }}
-                            @unless ($account->include_in_total)
-                                · <span class="text-amber-700 font-semibold">not counted</span>
-                            @endunless
-                        </p>
-                    </div>
-                    <p class="text-sm font-bold {{ (float) $account->current_balance < 0 ? 'text-rose-600' : 'text-gray-900' }} whitespace-nowrap">
-                        {{ taka($account->current_balance) }}
-                    </p>
-                </a>
-            @empty
-                <x-money.empty icon="fa-wallet" title="No accounts yet"
-                    message="Add Cash, DBBL, bKash — whatever you actually keep money in. Every entry has to come from or land in one."
-                    action-label="Add an account" :action-href="route('money.accounts.index')" />
-            @endforelse
-        </x-money.card>
+        <section class="lg:col-span-2">
+            @if ($accounts->isEmpty())
+                <x-money.card>
+                    <x-money.empty icon="fa-wallet" title="No accounts yet"
+                        message="Add Cash, DBBL, bKash — whatever you actually keep money in. Every entry has to come from or land in one."
+                        action-label="Add an account" :action-href="route('money.accounts.index')" />
+                </x-money.card>
+            @else
+                <div class="grid grid-cols-2 gap-3 sm:grid-cols-3">
+                    @foreach ($accounts as $account)
+                        <a href="{{ route('money.accounts.ledger', $account) }}"
+                            class="group rounded-2xl border border-t-4 border-gray-200 bg-white p-3.5 shadow-sm transition hover:shadow-md active:bg-gray-50"
+                            style="border-top-color: {{ $account->displayColor() }}">
+                            <span class="flex items-center gap-2 text-sm font-semibold text-slate-600">
+                                <i class="fas {{ $account->displayIcon() }} text-xs" style="color: {{ $account->displayColor() }}"></i>
+                                <span class="truncate group-hover:text-brand-800">{{ $account->name }}</span>
+                            </span>
+                            <span class="mt-1 block break-all text-lg font-bold tabular-nums {{ (float) $account->current_balance < 0 ? 'text-rose-700' : 'text-slate-900' }}">{{ taka($account->current_balance) }}</span>
+                            <span class="block text-xs text-slate-500">
+                                {{ $account->typeLabel() }}
+                                @unless ($account->include_in_total)
+                                    · <span class="font-semibold text-amber-700">not counted</span>
+                                @endunless
+                            </span>
+                        </a>
+                    @endforeach
+                </div>
+            @endif
+        </section>
 
         {{-- People --}}
         <x-money.card title="কে কত পাবে / দিবে" subtitle="Outstanding with people" class="overflow-hidden border-gray-200 shadow-sm" :padded="false">

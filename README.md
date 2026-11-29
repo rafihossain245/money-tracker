@@ -11,13 +11,47 @@ signed-in user.
 
 ## Getting in
 
+Run `php artisan db:seed` on a fresh install. It creates the admin login and
+prints a random password once (or uses `SEED_ADMIN_PASSWORD` if set). Running
+it again never changes an existing password.
+
+---
+
+## Security
+
+Built in: CSRF protection, escaped output, every record scoped to its owner,
+private receipt files, sign-in limits per email and per address, signing out
+other devices after a password change, and browser security headers.
+
+### Live `.env`
+
 ```
-URL       http://moneytracker.test
-Email     superadmin@epal.com
-Password  123456
+APP_ENV=production
+APP_DEBUG=false
+SESSION_SECURE_COOKIE=true
+TRUSTED_PROXIES=cloudflare
+TURNSTILE_SITE_KEY=
+TURNSTILE_SECRET_KEY=
 ```
 
-**Change that password.** Top-right menu → Change Password.
+### Cloudflare
+
+1. Add the domain and turn the proxy (orange cloud) on for its DNS record.
+2. SSL/TLS mode: **Full (strict)**. The server needs a valid certificate first
+   (Let's Encrypt or a Cloudflare Origin certificate), or the site shows error 526.
+3. Set `TRUSTED_PROXIES=cloudflare` **at the same time** as the proxy goes on.
+   Then sign in from two different devices. If the host runs its own proxy in
+   front of PHP, add that proxy's address too, or everyone shares one limit.
+4. Turnstile: add a widget for the domain, put both keys in `.env`. The sign-in,
+   sign-up and forgot-password forms then require it.
+5. Security → Bots: turn on Bot Fight Mode.
+6. Add a rate-limiting rule for `/login` and `/admin/login`.
+7. On the server, accept web traffic only from
+   [Cloudflare's addresses](https://www.cloudflare.com/ips/), so nobody can go
+   around it.
+
+The address list in `config/trustedproxy.php` is a copy; compare it with that
+page now and then.
 
 ---
 

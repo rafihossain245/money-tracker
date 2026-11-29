@@ -58,7 +58,7 @@
         @include('money._ledger-toolbar', ['shown' => $visible->total(), 'total' => $rows->count()])
 
         <div class="overflow-x-auto">
-            <table class="w-full text-sm">
+            <table class="stack-table w-full text-sm">
                 <thead class="bg-gray-50">
                     <tr>
                         <th class="{{ $th }} text-left">#</th>
@@ -73,11 +73,11 @@
                     </tr>
                 </thead>
                 <tbody class="divide-y divide-gray-100">
-                    <tr class="bg-brand-50 font-bold text-slate-900">
-                        <td class="px-3 py-3" colspan="5"><i class="fas fa-flag-checkered mr-1.5"></i>Closing balance</td>
-                        <td class="whitespace-nowrap px-3 py-3 text-right tabular-nums">{{ bd_number($in, 2) }}</td>
-                        <td class="whitespace-nowrap px-3 py-3 text-right tabular-nums">{{ bd_number($out, 2) }}</td>
-                        <td class="whitespace-nowrap px-3 py-3 text-right tabular-nums">{{ $money($closing) }}</td>
+                    <tr class="s-sum bg-brand-50 font-bold text-slate-900">
+                        <td class="s-head px-3 py-3" colspan="5"><i class="fas fa-flag-checkered mr-1.5"></i>Closing balance</td>
+                        <td class="whitespace-nowrap px-3 py-3 text-right tabular-nums" data-label="দিয়েছি">{{ bd_number($in, 2) }}</td>
+                        <td class="whitespace-nowrap px-3 py-3 text-right tabular-nums" data-label="নিয়েছি">{{ bd_number($out, 2) }}</td>
+                        <td class="whitespace-nowrap px-3 py-3 text-right tabular-nums" data-label="Balance">{{ $money($closing) }}</td>
                         <td></td>
                     </tr>
 
@@ -87,16 +87,16 @@
                             $card = \App\Support\EntryCard::for($txn, url()->full());
                         @endphp
                         <tr class="align-top hover:bg-gray-50">
-                            <td class="px-3 py-3 text-slate-500">{{ $visible->firstItem() + $i }}</td>
-                            <td class="whitespace-nowrap px-3 py-3 text-slate-700">{{ $txn->txn_date->format('d M Y') }}</td>
-                            <td class="px-3 py-3">
+                            <td class="s-skip px-3 py-3 text-slate-500">{{ $visible->firstItem() + $i }}</td>
+                            <td class="s-date whitespace-nowrap px-3 py-3 text-slate-700">{{ $txn->txn_date->format('d M Y') }}</td>
+                            <td class="s-skip px-3 py-3">
                                 @if ($txn->reference)
                                     <span class="rounded border border-gray-200 bg-gray-100 px-2 py-0.5 font-mono text-xs text-slate-700">{{ $txn->reference }}</span>
                                 @else
                                     <span class="text-slate-300">—</span>
                                 @endif
                             </td>
-                            <td class="min-w-56 px-3 py-3">
+                            <td class="s-main min-w-56 px-3 py-3">
                                 <div class="flex flex-wrap items-center gap-2">
                                     <span class="font-semibold text-slate-900">{{ $txn->title }}</span>
                                     <x-money.type-badge :type="$txn->type" :label="$txn->shortTypeLabel()" />
@@ -104,11 +104,11 @@
                                 @if ($txn->due_date)<div class="mt-0.5 text-xs text-amber-800">ফেরতের তারিখ {{ $txn->due_date->format('d M Y') }}</div>@endif
                                 @if ($txn->note)<div class="mt-0.5 text-xs text-slate-500">{{ $txn->note }}</div>@endif
                             </td>
-                            <td class="px-3 py-3 font-medium text-slate-800">{{ $txn->account?->name ?? '—' }}</td>
-                            <td class="whitespace-nowrap px-3 py-3 text-right font-semibold tabular-nums {{ $row['delta'] > 0 ? 'text-brand-700' : 'text-slate-300' }}">{{ $row['delta'] > 0 ? bd_number($row['delta'], 2) : '—' }}</td>
-                            <td class="whitespace-nowrap px-3 py-3 text-right font-semibold tabular-nums {{ $row['delta'] < 0 ? 'text-indigo-700' : 'text-slate-300' }}">{{ $row['delta'] < 0 ? bd_number(abs($row['delta']), 2) : '—' }}</td>
-                            <td class="whitespace-nowrap px-3 py-3 text-right font-bold tabular-nums text-slate-900">{{ $money($row['balance']) }}</td>
-                            <td class="px-3 py-2 text-center">
+                            <td class="s-who px-3 py-3 font-medium text-slate-800">{{ $txn->account?->name ?? '—' }}</td>
+                            <td class="{{ $row['delta'] > 0 ? 's-amount' : 's-skip' }} whitespace-nowrap px-3 py-3 text-right font-semibold tabular-nums {{ $row['delta'] > 0 ? 'text-brand-700' : 'text-slate-300' }}">{{ $row['delta'] > 0 ? bd_number($row['delta'], 2) : '—' }}</td>
+                            <td class="{{ $row['delta'] < 0 ? 's-amount' : 's-skip' }} whitespace-nowrap px-3 py-3 text-right font-semibold tabular-nums {{ $row['delta'] < 0 ? 'text-indigo-700' : 'text-slate-300' }}">{{ $row['delta'] < 0 ? bd_number(abs($row['delta']), 2) : '—' }}</td>
+                            <td class="s-balance whitespace-nowrap px-3 py-3 text-right font-bold tabular-nums text-slate-900">{{ $money($row['balance']) }}</td>
+                            <td class="s-act px-3 py-2 text-center">
                                 <a href="{{ $card['edit'] }}" x-on:click.prevent="entry = @js($card)"
                                     aria-label="Edit {{ $txn->title }}" title="Details and edit"
                                     class="inline-flex h-9 w-9 items-center justify-center rounded-lg border border-gray-200 text-slate-600 hover:border-brand-300 hover:bg-brand-50 hover:text-brand-700"><i class="fas fa-pen text-xs"></i></a>
@@ -116,15 +116,15 @@
                         </tr>
                     @empty
                         <tr>
-                            <td colspan="9" class="px-3 py-10 text-center text-sm text-slate-500">
+                            <td colspan="9" class="s-wide px-3 py-10 text-center text-sm text-slate-500">
                                 {{ $q !== '' ? 'Nothing matches that search.' : 'Nothing recorded in this period.' }}
                             </td>
                         </tr>
                     @endforelse
 
                     @unless ($visible->hasMorePages())
-                    <tr class="bg-slate-50 text-slate-600">
-                        <td class="px-3 py-3">—</td>
+                    <tr class="s-sum bg-slate-50 text-slate-600">
+                        <td class="s-skip px-3 py-3">—</td>
                         <td class="whitespace-nowrap px-3 py-3">{{ $from?->format('d M Y') ?? 'B/F' }}</td>
                         <td class="px-3 py-3" colspan="5">{{ $from ? 'Balance brought forward' : 'Opening balance' }}</td>
                         <td class="whitespace-nowrap px-3 py-3 text-right font-bold tabular-nums">{{ $money($brought) }}</td>

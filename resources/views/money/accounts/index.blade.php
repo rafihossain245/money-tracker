@@ -61,7 +61,7 @@
         @include('money._ledger-toolbar', ['shown' => $visible->total(), 'total' => $rows->count(), 'presets' => $presets, 'allQuery' => ['all' => 1]])
 
         <div class="overflow-x-auto">
-            <table class="w-full text-sm">
+            <table class="stack-table w-full text-sm">
                 <thead class="bg-gray-50">
                     <tr>
                         <th class="{{ $th }} text-left">Date</th>
@@ -89,8 +89,8 @@
                             $beneficiary = $txn->person?->name ?? ($txn->isTransfer() ? $txn->toAccount?->name : null);
                         @endphp
                         <tr class="align-top hover:bg-gray-50">
-                            <td class="whitespace-nowrap px-3 py-3 text-slate-700">{{ $txn->txn_date->format('d M Y') }}</td>
-                            <td class="min-w-52 px-3 py-3">
+                            <td class="s-date whitespace-nowrap px-3 py-3 text-slate-700">{{ $txn->txn_date->format('d M Y') }}</td>
+                            <td class="s-who min-w-52 px-3 py-3">
                                 @foreach ($row['sides'] as $side)
                                     <div class="{{ $loop->first ? '' : 'mt-2' }}">
                                         <a href="{{ route('money.accounts.ledger', $side['account']) }}" class="font-semibold text-slate-900 hover:text-brand-700 hover:underline">{{ $side['account']->name }}</a>
@@ -100,7 +100,7 @@
                                     </div>
                                 @endforeach
                             </td>
-                            <td class="min-w-56 px-3 py-3">
+                            <td class="s-main min-w-56 px-3 py-3">
                                 <div class="flex flex-wrap items-center gap-2">
                                     <span class="font-semibold text-slate-900">{{ $txn->title }}</span>
                                     <x-money.type-badge :type="$txn->type" :label="$txn->shortTypeLabel()" />
@@ -108,11 +108,11 @@
                                 @if ($detail)<div class="mt-0.5 text-xs text-slate-500">{{ $detail }}</div>@endif
                                 @if ($txn->reference)<div class="mt-0.5 font-mono text-xs text-slate-500">{{ $txn->reference }}</div>@endif
                             </td>
-                            <td class="px-3 py-3 font-medium text-slate-800">{{ $beneficiary ?? '—' }}</td>
-                            <td class="whitespace-nowrap px-3 py-3 text-right font-semibold tabular-nums {{ $row['delta'] > 0 ? 'text-emerald-700' : 'text-slate-300' }}">{{ $row['delta'] > 0 ? bd_number($row['delta'], 2) : '—' }}</td>
-                            <td class="whitespace-nowrap px-3 py-3 text-right font-semibold tabular-nums {{ $row['delta'] < 0 ? 'text-rose-700' : 'text-slate-300' }}">{{ $row['delta'] < 0 ? bd_number(abs($row['delta']), 2) : '—' }}</td>
-                            <td class="whitespace-nowrap px-3 py-3 text-right font-bold tabular-nums text-slate-900">{{ bd_number($row['balance'], 2) }}</td>
-                            <td class="px-3 py-2 text-center">
+                            <td class="s-skip px-3 py-3 font-medium text-slate-800">{{ $beneficiary ?? '—' }}</td>
+                            <td class="{{ $row['delta'] > 0 ? 's-amount' : 's-skip' }} whitespace-nowrap px-3 py-3 text-right font-semibold tabular-nums {{ $row['delta'] > 0 ? 'text-emerald-700' : 'text-slate-300' }}">{{ $row['delta'] > 0 ? bd_number($row['delta'], 2) : '—' }}</td>
+                            <td class="{{ $row['delta'] < 0 ? 's-amount' : 's-skip' }} whitespace-nowrap px-3 py-3 text-right font-semibold tabular-nums {{ $row['delta'] < 0 ? 'text-rose-700' : 'text-slate-300' }}">{{ $row['delta'] < 0 ? bd_number(abs($row['delta']), 2) : '—' }}</td>
+                            <td class="s-balance whitespace-nowrap px-3 py-3 text-right font-bold tabular-nums text-slate-900">{{ bd_number($row['balance'], 2) }}</td>
+                            <td class="s-act px-3 py-2 text-center">
                                 <a href="{{ $card['edit'] }}" x-on:click.prevent="entry = @js($card)"
                                     aria-label="Edit {{ $txn->title }}" title="Details and edit"
                                     class="inline-flex h-9 w-9 items-center justify-center rounded-lg border border-gray-200 text-slate-600 hover:border-brand-300 hover:bg-brand-50 hover:text-brand-700"><i class="fas fa-pen text-xs"></i></a>
@@ -120,7 +120,7 @@
                         </tr>
                     @empty
                         <tr>
-                            <td colspan="8" class="px-3 py-10 text-center text-sm text-slate-500">
+                            <td colspan="8" class="s-wide px-3 py-10 text-center text-sm text-slate-500">
                                 {{ $q !== '' ? 'Nothing matches that search.' : 'No transactions in this period.' }}
                                 <a href="{{ route('money.accounts.index', ['all' => 1]) }}" class="font-semibold text-brand-700 underline">Show all time</a>
                             </td>

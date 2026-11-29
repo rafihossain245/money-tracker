@@ -25,8 +25,8 @@
         x-on:keydown.escape.window="show = false">
         <div class="fixed inset-0 bg-slate-900/60" x-on:click="show = false"></div>
 
-        <div class="relative flex min-h-full items-start justify-center p-3 sm:p-6">
-            <div class="relative w-full max-w-2xl overflow-hidden rounded-2xl bg-white text-left shadow-2xl">
+        <div class="relative flex min-h-full items-end justify-center pt-10 sm:items-start sm:p-6">
+            <div class="relative w-full max-w-2xl overflow-hidden rounded-t-2xl bg-white sm:rounded-2xl text-left shadow-2xl">
                 <header class="flex items-start justify-between gap-3 bg-slate-900 px-5 py-4 text-white">
                     <div class="min-w-0">
                         <h2 class="break-words text-lg font-bold"><span x-text="heading()">New entry</span> — {{ $entryTitle }}</h2>

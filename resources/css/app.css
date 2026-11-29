@@ -140,3 +140,58 @@
         }
     }
 }
+
+/* Phones zoom in on any field smaller than 16px. Outside a layer on purpose,
+   so it wins over the text-sm on each field. */
+@media (max-width: 767px) {
+    input:not([type='checkbox']):not([type='radio']),
+    select,
+    textarea {
+        font-size: 16px;
+    }
+}
+
+/* Statements on a phone: each row folds into description and amount on top,
+   date and running balance below, pencil at the side. Unlayered, so it wins
+   over the padding and width utilities the wide table uses. */
+@media screen and (max-width: 639px) {
+    .stack-table,
+    .stack-table tbody {
+        display: block;
+        width: 100%;
+    }
+    .stack-table thead,
+    .stack-table .s-skip {
+        display: none;
+    }
+    .stack-table tr {
+        display: grid;
+        grid-template-columns: minmax(0, 1fr) auto auto;
+        column-gap: 0.75rem;
+        row-gap: 0.25rem;
+        padding: 0.75rem 1rem;
+    }
+    .stack-table td {
+        display: block;
+        min-width: 0;
+        padding: 0;
+        text-align: left;
+    }
+    .stack-table .s-main { grid-column: 1; grid-row: 1; }
+    .stack-table .s-amount { grid-column: 2; grid-row: 1; text-align: right; }
+    .stack-table .s-date { grid-column: 1; grid-row: 2; align-self: center; font-size: 0.75rem; }
+    .stack-table .s-balance { grid-column: 2; grid-row: 2; text-align: right; font-size: 0.75rem; }
+    .stack-table .s-balance::before { content: 'Bal '; font-weight: 500; color: var(--color-slate-500); }
+    .stack-table .s-who { grid-column: 1 / span 2; grid-row: 3; font-size: 0.75rem; }
+    .stack-table .s-act { grid-column: 3; grid-row: 1 / span 2; align-self: center; }
+    .stack-table .s-wide { grid-column: 1 / -1; padding: 1.5rem 0; text-align: center; }
+    .stack-table tr.s-sum {
+        display: flex;
+        flex-wrap: wrap;
+        justify-content: space-between;
+        gap: 0.25rem 1rem;
+    }
+    .stack-table tr.s-sum td:empty { display: none; }
+    .stack-table tr.s-sum .s-head { width: 100%; }
+    .stack-table tr.s-sum td[data-label]::before { content: attr(data-label) ' '; font-weight: 500; color: var(--color-slate-500); }
+}

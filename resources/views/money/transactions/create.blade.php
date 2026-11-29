@@ -13,8 +13,8 @@
                 <i class="fas fa-arrow-left text-xs"></i>
             </a>
             <div>
-                <h1 class="text-xl font-bold text-gray-900">Add entry</h1>
-                <p class="text-sm text-gray-500">One line of the day's হিসাব</p>
+                <h1 class="text-xl font-bold text-gray-900">{{ $copied ? 'Copy entry' : 'Add entry' }}</h1>
+                <p class="text-sm text-gray-500">{{ $copied ? 'আগের entry থেকে ভরা, দেখে Save করুন' : "One line of the day's হিসাব" }}</p>
             </div>
         </div>
 

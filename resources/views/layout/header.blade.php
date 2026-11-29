@@ -8,9 +8,13 @@
 @endphp
 
 <header class="header sticky top-0 z-10">
-    <div class="flex items-center justify-between p-4">
-        <div class="flex items-center gap-3 pl-10 md:pl-0">
-            <div class="text-sm text-gray-600 font-medium">{{ $title ?? 'Dashboard' }}</div>
+    <div class="flex items-center justify-between gap-2 px-4 py-2.5 md:py-4">
+        <div class="flex min-w-0 items-center gap-2">
+            <button id="mobileMenuButton" type="button" aria-label="Open menu" aria-controls="sidebar" aria-expanded="false"
+                class="-ml-2 flex h-10 w-10 shrink-0 items-center justify-center rounded-lg text-lg text-slate-700 hover:bg-gray-100 md:hidden">
+                <i class="fas fa-bars-staggered"></i>
+            </button>
+            <div class="truncate text-sm font-semibold text-slate-800 md:font-medium md:text-gray-600">{{ $title ?? 'Dashboard' }}</div>
         </div>
 
         <div class="flex items-center gap-2">

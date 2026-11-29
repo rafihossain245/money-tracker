@@ -75,9 +75,18 @@ class MoneyRoutesTest extends TestCase
         $this->get($path)->assertRedirect(route('admin.login'));
     }
 
-    public function test_the_root_url_forwards_to_the_dashboard(): void
+    public function test_the_root_url_welcomes_guests_and_forwards_the_signed_in(): void
     {
-        $this->get('/')->assertRedirect(route('money.dashboard'));
+        config(['billing.registration_open' => false, 'billing.plans.monthly.price' => null, 'billing.plans.yearly.price' => null]);
+
+        // Closed sign-up: nothing points at a page that would 404, and no price is invented.
+        $this->get('/')->assertOk()->assertSee('Sign in')->assertDontSee(route('register'))->assertDontSee('id="pricing"', false);
+
+        config(['billing.registration_open' => true, 'billing.trial_days' => 9, 'billing.plans.monthly.price' => 150]);
+
+        $this->get('/')->assertOk()->assertSee(route('register'))->assertSee('9 দিন')->assertSee('id="pricing"', false)->assertSee('৳150');
+
+        $this->actingAs($this->user)->get('/')->assertRedirect(route('money.dashboard'));
     }
 
     public function test_an_expense_can_be_recorded_through_the_form(): void

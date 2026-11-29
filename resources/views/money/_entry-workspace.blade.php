@@ -3,9 +3,9 @@
     x-on:keydown.escape.window="entry = null">
     <div class="fixed inset-0 bg-slate-900/60" x-on:click="entry = null"></div>
 
-    <div class="relative flex min-h-full items-start justify-center p-3 sm:p-6">
+    <div class="relative flex min-h-full items-end justify-center pt-10 sm:items-start sm:p-6">
         <template x-if="entry">
-            <div class="relative w-full max-w-2xl overflow-hidden rounded-2xl bg-white text-left shadow-2xl">
+            <div class="relative w-full max-w-2xl overflow-hidden rounded-t-2xl bg-white sm:rounded-2xl text-left shadow-2xl">
                 <header class="flex items-start justify-between gap-3 bg-slate-900 px-5 py-4 text-white">
                     <div class="min-w-0">
                         <span class="rounded-full bg-brand-700 px-2.5 py-0.5 text-xs font-semibold" x-text="entry.type"></span>
@@ -48,10 +48,14 @@
 
                     <p x-show="entry.note" class="rounded-lg bg-amber-50 px-3 py-2 text-sm text-amber-900" x-text="entry.note"></p>
 
-                    <div class="grid grid-cols-1 gap-2 border-t border-gray-100 pt-4 sm:grid-cols-3">
+                    <div class="grid grid-cols-1 gap-2 border-t border-gray-100 pt-4 sm:grid-cols-2">
                         <a :href="entry.edit" class="rounded-xl border border-brand-200 bg-brand-50 px-4 py-3 hover:border-brand-500">
                             <span class="block text-sm font-bold text-brand-800"><i class="fas fa-pen mr-1.5"></i>Edit</span>
                             <span class="block text-xs text-slate-600">Amount, date, account, details</span>
+                        </a>
+                        <a :href="entry.copy" class="rounded-xl border border-gray-200 px-4 py-3 hover:border-slate-400">
+                            <span class="block text-sm font-bold text-slate-900"><i class="fas fa-copy mr-1.5"></i>Copy</span>
+                            <span class="block text-xs text-slate-600">Same entry again, dated today</span>
                         </a>
                         <a :href="entry.receipt" target="_blank" rel="noopener" class="rounded-xl border border-gray-200 px-4 py-3 hover:border-slate-400">
                             <span class="block text-sm font-bold text-slate-900"><i class="fas fa-print mr-1.5"></i>Receipt</span>

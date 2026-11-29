@@ -48,6 +48,7 @@
                 <input type="month" name="month" aria-label="Month shown" value="{{ $month->format('Y-m') }}" onchange="this.form.submit()" class="rounded-lg border-0 bg-white px-3 py-2 text-sm font-semibold text-slate-900 focus:ring-2 focus:ring-brand-400">
             </form>
             <a href="{{ route('money.reports.monthly', ['month' => $month->copy()->addMonth()->format('Y-m')]) }}" class="inline-flex items-center gap-2 rounded-lg bg-white/10 px-3.5 py-2.5 text-sm font-semibold text-white ring-1 ring-white/20 hover:bg-white/20" aria-label="Next month"><i class="fas fa-chevron-right"></i></a>
+            <a href="{{ route('money.reports.yearly', ['year' => $month->year]) }}" class="inline-flex items-center gap-2 rounded-lg bg-white/10 px-3.5 py-2.5 text-sm font-semibold text-white ring-1 ring-white/20 hover:bg-white/20">Yearly</a>
             <a href="{{ route('money.reports.monthly.print', ['month' => $month->format('Y-m')]) }}" target="_blank" rel="noopener" class="inline-flex items-center gap-2 rounded-lg bg-brand-700 px-4 py-2.5 text-sm font-semibold text-white hover:bg-brand-800"><i class="fas fa-print"></i>Print</a>
             <a href="{{ route('money.reports.export', ['from' => $month->toDateString(), 'to' => $month->copy()->endOfMonth()->toDateString()]) }}" class="inline-flex items-center gap-2 rounded-lg bg-white/10 px-3.5 py-2.5 text-sm font-semibold text-white ring-1 ring-white/20 hover:bg-white/20"><i class="fas fa-file-csv"></i>Export</a>
         </x-slot:actions>
@@ -138,22 +139,22 @@
                 <table class="w-full text-sm">
                     <thead class="bg-gray-50 text-gray-600">
                         <tr>
-                            <th class="text-left font-semibold px-5 py-2.5">Account</th>
+                            <th class="text-left font-semibold px-3 py-2.5 sm:px-5">Account</th>
                             <th class="text-right font-semibold px-3 py-2.5 whitespace-nowrap">In</th>
                             <th class="text-right font-semibold px-3 py-2.5 whitespace-nowrap">Out</th>
-                            <th class="text-right font-semibold px-5 py-2.5 whitespace-nowrap">Balance now</th>
+                            <th class="text-right font-semibold px-3 py-2.5 sm:px-5 whitespace-nowrap">Balance now</th>
                         </tr>
                     </thead>
                     <tbody class="divide-y divide-gray-50">
                         @forelse ($accountMovement as $account)
                             <tr class="hover:bg-gray-50/80">
-                                <td class="px-5 py-2.5">
+                                <td class="px-3 py-2.5 sm:px-5">
                                     <a href="{{ route('money.accounts.ledger', $account) }}"
                                         class="font-semibold text-gray-800 hover:text-brand-700 hover:underline">{{ $account->name }}</a>
                                 </td>
                                 <td class="px-3 py-2.5 text-right text-emerald-700 whitespace-nowrap">{{ taka($account->moved_in) }}</td>
                                 <td class="px-3 py-2.5 text-right text-rose-600 whitespace-nowrap">{{ taka($account->moved_out) }}</td>
-                                <td class="px-5 py-2.5 text-right font-bold text-gray-900 whitespace-nowrap">{{ taka($account->current_balance) }}</td>
+                                <td class="px-3 py-2.5 sm:px-5 text-right font-bold text-gray-900 whitespace-nowrap">{{ taka($account->current_balance) }}</td>
                             </tr>
                         @empty
                             <tr><td colspan="4" class="px-5 py-6 text-center text-xs text-gray-500">No accounts to report on.</td></tr>

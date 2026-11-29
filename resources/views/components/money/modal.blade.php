@@ -14,8 +14,8 @@
     x-on:keydown.escape.window="{{ $state }} = false">
     <div class="fixed inset-0 bg-gray-900/50" x-on:click="{{ $state }} = false"></div>
 
-    <div class="relative min-h-full flex items-start justify-center p-4">
-        <div class="relative bg-white rounded-xl shadow-2xl w-full {{ $width }} my-8">
+    <div class="relative min-h-full flex items-end justify-center pt-10 sm:items-start sm:p-4">
+        <div class="relative bg-white rounded-t-2xl shadow-2xl w-full {{ $width }} sm:my-8 sm:rounded-xl">
             <header class="flex items-center justify-between gap-3 px-5 py-3.5 border-b border-gray-100">
                 <h2 class="text-sm font-bold text-gray-900"
                     @if ($titleExpr) x-text="{{ $titleExpr }}" @endif>{{ $title }}</h2>

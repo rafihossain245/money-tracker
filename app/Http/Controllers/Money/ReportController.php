@@ -30,6 +30,36 @@ class ReportController extends Controller
         return view('money.print.monthly', $this->monthlyData($request));
     }
 
+    /** A calendar year, month by month. */
+    public function yearly(Request $request)
+    {
+        return view('money.reports.yearly', $this->yearlyData($request));
+    }
+
+    public function printYearly(Request $request)
+    {
+        return view('money.print.yearly', $this->yearlyData($request));
+    }
+
+    private function yearlyData(Request $request): array
+    {
+        $year = (int) ($request->validate(['year' => ['nullable', 'integer', 'between:2000,2100']])['year'] ?? now()->year);
+
+        $from = Carbon::create($year, 1, 1)->startOfDay();
+        $to = $from->copy()->endOfYear();
+        $userId = auth()->id();
+
+        return [
+            'title' => 'Yearly Report',
+            'year' => $year,
+            'summary' => $this->reports->summary($userId, $from, $to),
+            'previous' => $this->reports->summary($userId, $from->copy()->subYear(), $to->copy()->subYear()),
+            'months' => $this->reports->monthsFrom($userId, $from),
+            'expenseByCategory' => $this->reports->categoryBreakdown($userId, $from, $to, 'expense'),
+            'incomeByCategory' => $this->reports->categoryBreakdown($userId, $from, $to, 'income'),
+        ];
+    }
+
     private function monthlyData(Request $request): array
     {
         $month = $request->filled('month')

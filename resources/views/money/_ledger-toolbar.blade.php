@@ -30,7 +30,7 @@
             class="{{ $field }} w-full pl-9">
     </div>
 
-    <div class="flex max-w-full overflow-x-auto rounded-lg border border-gray-300 bg-white" role="group" aria-label="Period">
+    <div class="flex max-w-full overflow-x-auto rounded-lg border border-gray-300 bg-white [scrollbar-width:none]" role="group" aria-label="Period">
         @foreach ($presets as $name => [$start, $end])
             @php $active = $from?->toDateString() === $start?->toDateString() && $to?->toDateString() === $end?->toDateString(); @endphp
             <a href="{{ $url(array_filter(['from' => $start?->toDateString(), 'to' => $end?->toDateString(), 'q' => $q]) + ($start || $end ? [] : $allQuery)) }}"
@@ -39,13 +39,13 @@
         @endforeach
     </div>
 
-    <div class="flex flex-wrap items-center gap-2">
-        <input type="date" name="from" value="{{ $from?->toDateString() }}" aria-label="Date from" class="{{ $field }}">
+    <div class="grid w-full grid-cols-[1fr_auto_1fr] items-center gap-2 sm:flex sm:w-auto sm:flex-wrap">
+        <input type="date" name="from" value="{{ $from?->toDateString() }}" aria-label="Date from" class="{{ $field }} min-w-0">
         <span class="text-xs text-slate-500">to</span>
-        <input type="date" name="to" value="{{ $to?->toDateString() }}" aria-label="Date to" class="{{ $field }}">
-        <button type="submit" class="h-10 rounded-lg bg-brand-700 px-4 text-sm font-semibold text-white hover:bg-brand-800">Apply</button>
+        <input type="date" name="to" value="{{ $to?->toDateString() }}" aria-label="Date to" class="{{ $field }} min-w-0">
+        <button type="submit" class="col-span-2 h-10 rounded-lg bg-brand-700 px-4 text-sm font-semibold text-white hover:bg-brand-800">Apply</button>
         <a href="{{ $printUrl }}" target="_blank" rel="noopener"
-            class="flex h-10 items-center gap-2 rounded-lg border border-gray-300 px-3 text-sm font-semibold text-slate-700 hover:bg-gray-50">
+            class="flex h-10 items-center justify-center gap-2 rounded-lg border border-gray-300 px-3 text-sm font-semibold text-slate-700 hover:bg-gray-50">
             <i class="fas fa-print"></i>Print
         </a>
     </div>

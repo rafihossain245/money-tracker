@@ -10,6 +10,7 @@ use App\Models\Money\Person;
 use App\Models\Money\Transaction;
 use App\Services\Money\TransactionSearch;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Storage;
 
 class TransactionController extends Controller
@@ -61,14 +62,25 @@ class TransactionController extends Controller
             ? Account::owned()->active()->findOrFail($request->input('return_account_id'))
             : null;
 
-        return view('money.transactions.create', [
-            'title' => 'Add Entry',
-            'transaction' => new Transaction([
+        // "Copy" on an old entry. The receipt, its reference and the return
+        // date belong to that one payment, so they are left behind.
+        $source = $request->filled('copy')
+            ? Transaction::owned()->findOrFail($request->input('copy'))
+            : null;
+
+        $transaction = $source
+            ? $source->replicate(['attachment', 'reference', 'due_date'])->fill(['txn_date' => now()->toDateString()])
+            : new Transaction([
                 'type' => $request->input('type', 'expense'),
                 'txn_date' => $request->input('date', now()->toDateString()),
                 'account_id' => $request->input('account_id'),
                 'person_id' => $request->input('person_id'),
-            ]),
+            ]);
+
+        return view('money.transactions.create', [
+            'title' => 'Add Entry',
+            'copied' => $source !== null,
+            'transaction' => $transaction,
             'returnAccountId' => $returnAccount?->id,
             'recent' => Transaction::owned()->with(['account', 'toAccount', 'category.parent', 'person'])
                 ->orderByDesc('id')->limit(8)->get(),
@@ -80,7 +92,7 @@ class TransactionController extends Controller
         $data = $request->validated();
         $data['attachment'] = $this->storeAttachment($request);
 
-        $transaction = Transaction::create($data);
+        $transaction = DB::transaction(fn () => Transaction::create($this->withNewNames($data)));
 
         return $this->redirectAfterWrite($request, $transaction, 'Entry saved.');
     }
@@ -110,7 +122,7 @@ class TransactionController extends Controller
             unset($data['attachment']);
         }
 
-        $transaction->update($data);
+        DB::transaction(fn () => $transaction->update($this->withNewNames($data)));
 
         return $this->redirectAfterWrite($request, $transaction, 'Entry updated.');
     }
@@ -129,6 +141,31 @@ class TransactionController extends Controller
         return redirect()
             ->to($this->localReturn($request) ?? route('money.day', ['date' => $date]))
             ->with('success', 'Entry deleted.');
+    }
+
+    /**
+     * Turns a name typed on the entry form into a person or category of the
+     * signed-in user, reusing one that already has that name.
+     */
+    private function withNewNames(array $data): array
+    {
+        if ($name = $data['new_person'] ?? null) {
+            $person = Person::owned()->where('name', $name)->first()
+                ?? Person::create(['name' => $name, 'is_active' => true]);
+            $person->update(['is_active' => true]);
+            $data['person_id'] = $person->id;
+        }
+
+        if ($name = $data['new_category'] ?? null) {
+            $category = Category::owned()->where('name', $name)->where('type', $data['type'])->first()
+                ?? Category::create(['name' => $name, 'type' => $data['type'], 'is_active' => true]);
+            $category->update(['is_active' => true]);
+            $data['category_id'] = $category->id;
+        }
+
+        unset($data['new_person'], $data['new_category']);
+
+        return $data;
     }
 
     /** `return_to` is user input, so anything leading off this site is ignored. */

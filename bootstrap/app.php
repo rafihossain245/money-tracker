@@ -1,6 +1,7 @@
 <?php
 
 use App\Http\Middleware\AccountGate;
+use App\Http\Middleware\SecurityHeaders;
 use App\Http\Middleware\SuperAdminOnly;
 use Illuminate\Foundation\Application;
 use Illuminate\Foundation\Configuration\Exceptions;
@@ -33,7 +34,10 @@ return Application::configure(basePath: dirname(__DIR__))
             'role_or_permission' => RoleOrPermissionMiddleware::class,
         ]);
 
+        $middleware->append(SecurityHeaders::class);
+
         $middleware->redirectGuestsTo(fn () => route('admin.login'));
+        $middleware->redirectUsersTo(fn () => route('money.dashboard'));
     })
     ->withExceptions(function (Exceptions $exceptions) {
         // PHP discards the whole request body once it exceeds post_max_size, so the form
