@@ -24,7 +24,7 @@
     </div>
 
     <div class="summary">
-        <div><span>Opening balance</span><strong>{{ bd_number($brought, 2) }}</strong></div>
+        <div><span>{{ $from ? 'Brought forward' : 'Opening balance' }}</span><strong>{{ bd_number($brought, 2) }}</strong></div>
         <div><span>Total deposit</span><strong>{{ bd_number($in, 2) }}</strong></div>
         <div><span>Total withdrawal</span><strong>{{ bd_number($out, 2) }}</strong></div>
         <div><span>Closing balance</span><strong>{{ bd_number($closing, 2) }}</strong></div>

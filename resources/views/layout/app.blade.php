@@ -62,14 +62,14 @@
         }
 
         .sidebar-item.active {
-            background-color: #ecfdf5;
-            color: #065f46;
-            border-left-color: #0b3d2e;
+            background-color: #047857;
+            color: #ffffff;
+            border-left-color: #047857;
             font-weight: 600;
         }
 
         .sidebar-item.active i {
-            color: #0b3d2e;
+            color: #ffffff;
         }
 
         .sidebar-item i {
@@ -137,6 +137,7 @@
         <main class="flex-1 p-4 pb-8 sm:p-6">
 
             @include('layout.access-banner')
+            @include('layout.nav-pills')
             @yield('main-content')
             
         </main>

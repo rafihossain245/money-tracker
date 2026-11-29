@@ -15,7 +15,7 @@
     @endphp
 
     {{-- Date navigator --}}
-    <div class="flex flex-wrap items-center justify-between gap-3 mb-5">
+    <div class="page-head">
         <div class="flex items-center gap-2">
             <a href="{{ route('money.day', ['date' => $prev->toDateString()]) }}"
                 class="w-9 h-9 rounded-lg border border-gray-300 bg-white text-gray-600 hover:bg-gray-50 flex items-center justify-center"

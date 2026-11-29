@@ -30,7 +30,7 @@
         openCreate() { this.form = { ...this.blank, id: null }; this.open = true },
         openEdit(person) { this.form = { ...person }; this.open = true },
     }">
-        <div class="flex flex-wrap items-center justify-between gap-3 mb-5">
+        <div class="page-head">
             <div>
                 <h1 class="text-xl font-bold text-gray-900">People</h1>
                 <p class="text-sm text-gray-500">কে কত পাবে, কাকে কত দিতে হবে</p>

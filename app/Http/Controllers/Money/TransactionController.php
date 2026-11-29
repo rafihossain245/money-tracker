@@ -83,13 +83,15 @@ class TransactionController extends Controller
         return $this->redirectAfterWrite($request, $transaction, 'Entry saved.');
     }
 
-    public function edit(Transaction $transaction)
+    public function edit(Request $request, Transaction $transaction)
     {
         abort_unless($transaction->user_id === auth()->id(), 404);
 
         return view('money.transactions.edit', [
             'title' => 'Edit Entry',
             'transaction' => $transaction,
+            'returnTo' => $this->localReturn($request)
+                ?? route('money.day', ['date' => $transaction->txn_date->toDateString()]),
         ] + $this->pickers());
     }
 
@@ -123,8 +125,16 @@ class TransactionController extends Controller
         }
 
         return redirect()
-            ->to($request->input('return_to') ?: route('money.day', ['date' => $date]))
+            ->to($this->localReturn($request) ?? route('money.day', ['date' => $date]))
             ->with('success', 'Entry deleted.');
+    }
+
+    /** `return_to` is user input, so anything leading off this site is ignored. */
+    private function localReturn(Request $request): ?string
+    {
+        $target = $request->input('return_to');
+
+        return is_string($target) && str_starts_with($target, url('/').'/') ? $target : null;
     }
 
     /**
@@ -203,7 +213,7 @@ class TransactionController extends Controller
         }
 
         return redirect()
-            ->to($request->input('return_to') ?: route('money.day', ['date' => $transaction->txn_date->toDateString()]))
+            ->to($this->localReturn($request) ?? route('money.day', ['date' => $transaction->txn_date->toDateString()]))
             ->with('success', $message);
     }
 }

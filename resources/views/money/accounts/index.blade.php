@@ -31,7 +31,7 @@
         openCreate() { this.form = { ...this.blank, id: null }; this.open = true },
         openEdit(account) { this.form = { ...account }; this.open = true },
     }">
-        <div class="flex flex-wrap items-center justify-between gap-3 mb-5">
+        <div class="page-head">
             <div>
                 <h1 class="text-xl font-bold text-gray-900">Accounts</h1>
                 <p class="text-sm text-gray-500">Every wallet money passes through</p>

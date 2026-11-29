@@ -13,7 +13,7 @@
     @endphp
 
     <div x-data="{ open: {{ $editing || $errors->any() ? 'true' : 'false' }}, type: @js($value('type', 'expense')) }">
-        <div class="flex flex-wrap items-center justify-between gap-3 mb-5">
+        <div class="page-head">
             <div>
                 <h1 class="text-xl font-bold text-gray-900">Recurring entries</h1>
                 <p class="text-sm text-gray-500">বাসা ভাড়া, bill, salary — যা বারবার আসে</p>

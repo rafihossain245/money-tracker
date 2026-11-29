@@ -3,16 +3,20 @@
 namespace App\Http\Controllers\Money;
 
 use App\Http\Controllers\Controller;
+use App\Http\Controllers\Money\Concerns\ReadsPeriod;
 use App\Models\Money\Account;
 use App\Models\Money\Category;
 use App\Models\Money\Transaction;
 use App\Services\Money\BalanceService;
 use App\Services\Money\StatementService;
 use Illuminate\Http\Request;
+use Illuminate\Support\Carbon;
 use Illuminate\Validation\Rule;
 
 class AccountController extends Controller
 {
+    use ReadsPeriod;
+
     public function __construct(private BalanceService $balances) {}
 
     public function index()
@@ -72,36 +76,19 @@ class AccountController extends Controller
         return back()->with('success', 'Account deleted.');
     }
 
-    /** One account's own ledger with a running balance. */
-    public function ledger(Account $account)
+    /** One account's statement on screen, optionally for a date range. */
+    public function ledger(Request $request, Account $account, StatementService $statements)
     {
         abort_unless($account->user_id === auth()->id(), 404);
 
-        $transactions = Transaction::owned()
-            ->with(['account', 'toAccount', 'category', 'person'])
-            ->where(function ($q) use ($account) {
-                $q->where('account_id', $account->id)->orWhere('to_account_id', $account->id);
-            })
-            ->orderBy('txn_date')
-            ->orderBy('id')
-            ->get();
-
-        // Built forward from the opening balance, then shown newest-first.
-        $running = (float) $account->opening_balance;
-        $rows = $transactions->map(function (Transaction $txn) use ($account, &$running) {
-            $delta = $txn->effectOnAccount($account->id);
-            $running += $delta;
-
-            return ['txn' => $txn, 'delta' => $delta, 'balance' => round($running, 2)];
-        })->reverse()->values();
+        [$from, $to] = $this->period($request);
 
         return view('money.accounts.ledger', [
-            'title' => $account->name.' — Ledger',
+            'title' => $account->name.' — Statement',
             'account' => $account,
-            'rows' => $rows,
-            'moneyIn' => round($rows->where('delta', '>', 0)->sum('delta'), 2),
-            'moneyOut' => round(abs($rows->where('delta', '<', 0)->sum('delta')), 2),
-        ]);
+            'from' => $from,
+            'to' => $to,
+        ] + $statements->account($account, $from, $to ?? Carbon::parse('9999-12-31')));
     }
 
     /**

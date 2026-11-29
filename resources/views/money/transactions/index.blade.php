@@ -19,7 +19,7 @@
         ];
     @endphp
 
-    <div class="flex flex-wrap items-end justify-between gap-4 mb-5">
+    <div class="page-head">
         <div>
             <p class="text-xs font-semibold uppercase tracking-[0.16em] text-emerald-700">Your money activity</p>
             <h1 class="mt-1 text-2xl font-bold tracking-tight text-gray-950">Transactions</h1>

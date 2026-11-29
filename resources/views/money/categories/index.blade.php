@@ -29,7 +29,7 @@
         openEdit(category) { this.form = { ...category }; this.open = true },
         get parentOptions() { return this.parents.filter(p => p.type === this.form.type && p.id !== this.form.id) },
     }">
-        <div class="flex flex-wrap items-center justify-between gap-3 mb-5">
+        <div class="page-head">
             <div>
                 <h1 class="text-xl font-bold text-gray-900">Categories</h1>
                 <p class="text-sm text-gray-500">What money comes in for, and what it goes out on</p>

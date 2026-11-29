@@ -8,7 +8,7 @@
     <div class="max-w-3xl">
         <div class="flex flex-wrap items-center justify-between gap-3 mb-5">
             <div class="flex items-center gap-3">
-                <a href="{{ route('money.day', ['date' => $transaction->txn_date->toDateString()]) }}"
+                <a href="{{ $returnTo }}"
                     class="w-9 h-9 rounded-lg border border-gray-300 bg-white text-gray-600 hover:bg-gray-50 flex items-center justify-center" aria-label="Back">
                     <i class="fas fa-arrow-left text-xs"></i>
                 </a>
@@ -29,6 +29,7 @@
                 data-confirm-delete-message="Balances will be recalculated without this entry.">
                 @csrf
                 @method('DELETE')
+                <input type="hidden" name="return_to" value="{{ $returnTo }}">
                 <button type="submit"
                     class="inline-flex items-center gap-2 px-3.5 py-2 rounded-lg border border-rose-200 text-rose-600 text-sm font-semibold hover:bg-rose-50">
                     <i class="fas fa-trash"></i>Delete
@@ -41,7 +42,7 @@
                 :action="route('money.transactions.update', $transaction)" method="PUT"
                 :accounts="$accounts" :income-categories="$incomeCategories"
                 :expense-categories="$expenseCategories" :people="$people" :types="$types"
-                :return-to="route('money.day', ['date' => $transaction->txn_date->toDateString()])" />
+                :return-to="$returnTo" />
         </x-money.card>
     </div>
 @endsection

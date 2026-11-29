@@ -12,7 +12,7 @@
     @endphp
 
     <div x-data="{ open: {{ $errors->any() ? 'true' : 'false' }} }">
-        <div class="flex flex-wrap items-center justify-between gap-3 mb-5">
+        <div class="page-head">
             <div>
                 <h1 class="text-xl font-bold text-gray-900">Budgets</h1>
                 <p class="text-sm text-gray-500">How much each category is allowed this month</p>
