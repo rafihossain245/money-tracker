@@ -33,45 +33,45 @@
 
     @include('money.accounts._strip', ['selected' => null])
 
-    <x-money.hero title="Recent transactions" icon="fa-right-left" color="brand"
-        :subtitle="$showing . ' · every account. Choose a card for its own statement.'"
-        :stats="[
-            ['Received today', taka($today['in'], 2), 'in'],
-            ['Paid today', taka($today['out'], 2), 'out'],
-            ['Transactions', $rows->count(), 'plain'],
-            ['Total debit (in)', taka($in, 2), 'in'],
-            ['Total credit (out)', taka($out, 2), 'out'],
-            ['Net change', ($net >= 0 ? '+' : '') . taka($net, 2), $net >= 0 ? 'in' : 'out'],
-        ]">
-        <x-slot:actions>
-            <a href="{{ route('money.transactions.create') }}" x-data x-on:click.prevent="$dispatch('open-entry', 'expense')"
-                class="inline-flex items-center gap-2 rounded-lg bg-brand-700 px-4 py-2.5 text-sm font-semibold text-white hover:bg-brand-800">
-                <i class="fas fa-plus"></i>Add entry
-            </a>
-        </x-slot:actions>
-        <x-slot:meta>
-            <div class="border-white/15 lg:ml-auto lg:border-l lg:pl-8">
-                <p class="text-xs font-semibold text-slate-400">Balance (closing)</p>
-                <p class="text-2xl font-bold tabular-nums">{{ taka($closing, 2) }}</p>
-            </div>
-        </x-slot:meta>
-    </x-money.hero>
+    <div class="section-head">
+        <h2>সব account-এর লেনদেন</h2>
+        <a href="{{ route('money.transactions.create') }}" x-data x-on:click.prevent="$dispatch('open-entry', 'expense')" class="section-link"><i class="fas fa-plus mr-1"></i>নতুন</a>
+    </div>
 
-    <div id="ledger" x-data="{ entry: null }" class="scroll-mt-20 overflow-hidden rounded-2xl border border-gray-200 bg-white shadow-sm">
+    <details class="surface mb-3 overflow-hidden">
+        <summary class="flex min-h-11 cursor-pointer items-center justify-between gap-2 px-4 py-2 text-sm text-slate-700">
+            <span class="font-semibold">{{ $showing }} · {{ $rows->count() }} টা</span>
+            <span class="figure">{{ ($net >= 0 ? '+' : '') . taka($net, 2) }} <i class="fas fa-chevron-down ml-1 text-xs"></i></span>
+        </summary>
+        <dl class="stat-grid border-t border-gray-100 bg-gray-100">
+            @foreach ([
+                [__('terms.cash_in'), taka($in, 2), 'text-emerald-700'],
+                [__('terms.cash_out'), taka($out, 2), 'text-rose-700'],
+                [__('terms.closing').' (সব account)', taka($closing, 2), 'text-slate-900'],
+                ['আজ এসেছে', taka($today['in'], 2), 'text-emerald-700'],
+                ['আজ গেছে', taka($today['out'], 2), 'text-rose-700'],
+            ] as [$name, $value, $tone])
+                <div class="bg-white px-4 py-3"><dt class="text-sm text-slate-600">{{ $name }}</dt><dd class="figure text-base font-bold {{ $tone }}">{{ $value }}</dd></div>
+            @endforeach
+        </dl>
+        <p class="px-4 py-2 text-xs text-slate-500">এই ব্যালেন্সে হিসাবের বাইরের আর বন্ধ account-ও আছে, তাই ব্যবহারযোগ্য টাকার চেয়ে আলাদা হতে পারে।</p>
+    </details>
+
+    <div id="ledger" x-data="{ entry: null }" class="surface scroll-mt-20 overflow-hidden">
         @include('money._ledger-toolbar', ['shown' => $visible->total(), 'total' => $rows->count(), 'presets' => $presets, 'allQuery' => ['all' => 1]])
 
         <div class="overflow-x-auto">
             <table class="stack-table w-full text-sm">
                 <thead class="bg-gray-50">
                     <tr>
-                        <th class="{{ $th }} text-left">Date</th>
+                        <th class="{{ $th }} text-left">তারিখ</th>
                         <th class="{{ $th }} text-left">Account</th>
-                        <th class="{{ $th }} text-left">Description</th>
-                        <th class="{{ $th }} text-left">Beneficiary</th>
-                        <th class="{{ $th }} text-right">Debit (in)</th>
-                        <th class="{{ $th }} text-right">Credit (out)</th>
-                        <th class="{{ $th }} text-right">All accounts balance</th>
-                        <th class="{{ $th }} text-center">Action</th>
+                        <th class="{{ $th }} text-left">বিবরণ</th>
+                        <th class="{{ $th }} text-left">কার সাথে</th>
+                        <th class="{{ $th }} text-right">{{ __('terms.cash_in') }}</th>
+                        <th class="{{ $th }} text-right">{{ __('terms.cash_out') }}</th>
+                        <th class="{{ $th }} text-right">সব মিলিয়ে ব্যালেন্স</th>
+                        <th class="{{ $th }} text-center"><span class="sr-only">বিস্তারিত</span></th>
                     </tr>
                 </thead>
                 <tbody class="divide-y divide-gray-100">
@@ -88,7 +88,7 @@
                             ])->filter()->implode(' · ');
                             $beneficiary = $txn->person?->name ?? ($txn->isTransfer() ? $txn->toAccount?->name : null);
                         @endphp
-                        <tr class="align-top hover:bg-gray-50">
+                        <tr class="cursor-pointer align-top hover:bg-gray-50" x-on:click="if (! $event.target.closest('a, button')) entry = @js($card)">
                             <td class="s-date whitespace-nowrap px-3 py-3 text-slate-700">{{ $txn->txn_date->format('d M Y') }}</td>
                             <td class="s-who min-w-52 px-3 py-3">
                                 @foreach ($row['sides'] as $side)
@@ -115,7 +115,7 @@
                             <td class="s-act px-3 py-2 text-center">
                                 <a href="{{ $card['edit'] }}" x-on:click.prevent="entry = @js($card)"
                                     aria-label="Edit {{ $txn->title }}" title="Details and edit"
-                                    class="inline-flex h-9 w-9 items-center justify-center rounded-lg border border-gray-200 text-slate-600 hover:border-brand-300 hover:bg-brand-50 hover:text-brand-700"><i class="fas fa-pen text-xs"></i></a>
+                                    class="icon-btn"><i class="fas fa-chevron-right text-xs"></i></a>
                             </td>
                         </tr>
                     @empty

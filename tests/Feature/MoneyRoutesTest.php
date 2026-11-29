@@ -411,10 +411,10 @@ class MoneyRoutesTest extends TestCase
             ->assertSee('cash to bank')
             ->assertSee('bank purchase')
             ->assertDontSee('other purchase')
-            ->assertSee('Money in')
-            ->assertSee('Money out')
-            ->assertSee('Deposit')
-            ->assertSee('Withdraw');
+            ->assertSee(__('terms.cash_in'))
+            ->assertSee(__('terms.cash_out'))
+            ->assertSee('আয় যোগ')
+            ->assertSee('খরচ যোগ');
     }
 
     public function test_an_entry_started_from_an_account_returns_to_its_ledger(): void
@@ -478,8 +478,8 @@ class MoneyRoutesTest extends TestCase
 
         $this->actingAs($this->user)->get('/people')
             ->assertOk()
-            ->assertSee('দিবো — I owe them', false)
-            ->assertDontSee('পাবো — they owe me', false)
+            ->assertSee('data-side="payable"', false)
+            ->assertDontSee('data-side="receivable"', false)
             // The quick-add button should offer paying them back, not lending more.
             ->assertSee('type=repay', false);
     }
@@ -496,7 +496,7 @@ class MoneyRoutesTest extends TestCase
 
         $this->actingAs($this->user)->get('/people')
             ->assertOk()
-            ->assertSee('পাবো — they owe me', false)
+            ->assertSee('data-side="receivable"', false)
             ->assertSee('type=collect', false);
     }
 

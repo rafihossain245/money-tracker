@@ -30,15 +30,14 @@
         openCreate() { this.form = { ...this.blank, id: null }; this.open = true },
         openEdit(person) { this.form = { ...person }; this.open = true },
     }">
-        <x-money.hero title="People" subtitle="কে কত পাবে, কাকে কত দিতে হবে" icon="fa-user-group" color="brand"
+        <x-money.hero title="ধার-দেনা" subtitle="কার কাছে পাবেন, কাকে দেবেন"
             :stats="[
-                ['আমি পাবো', taka($totals['receivable']), 'in'],
-                ['আমি দিবো', taka($totals['payable']), 'out'],
-                ['Net position', taka($totals['net']), $totals['net'] >= 0 ? 'in' : 'out'],
-                ['People', $people->count(), 'plain'],
+                [__('terms.receivable'), taka($totals['receivable']), 'in'],
+                [__('terms.payable'), taka($totals['payable']), 'out'],
+                ['পাবো − দেবো', taka($totals['net']), $totals['net'] >= 0 ? 'plain' : 'out'],
             ]">
             <x-slot:actions>
-                <button type="button" x-on:click="openCreate()" class="inline-flex items-center gap-2 rounded-lg bg-brand-700 px-4 py-2.5 text-sm font-semibold text-white hover:bg-brand-800"><i class="fas fa-user-plus"></i>Add person</button>
+                <button type="button" x-on:click="openCreate()" class="btn btn-primary"><i class="fas fa-user-plus"></i>মানুষ যোগ</button>
             </x-slot:actions>
         </x-money.hero>
 
@@ -49,22 +48,18 @@
             </x-money.card>
         @else
             <div x-data="{ q: '', side: 'all' }">
-                <div class="mb-3 flex flex-wrap items-center gap-2 rounded-2xl border border-gray-200 bg-white p-3 shadow-sm">
-                    <div class="relative min-w-0 flex-1 basis-56">
-                        <i class="fas fa-magnifying-glass pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 text-xs text-slate-400"></i>
-                        <input type="search" x-model="q" aria-label="Search people" placeholder="নাম দিয়ে খুঁজুন…"
-                            class="h-10 w-full rounded-lg border border-gray-300 bg-white pl-9 pr-3 text-sm focus:border-brand-500 focus:outline-none focus:ring-2 focus:ring-brand-100">
-                    </div>
-                    <div class="flex overflow-hidden rounded-lg border border-gray-300" role="group" aria-label="Show">
-                        @foreach (['all' => 'All', 'receivable' => 'পাবো', 'payable' => 'দিবো', 'settled' => 'Settled'] as $key => $name)
-                            <button type="button" x-on:click="side = '{{ $key }}'" :aria-pressed="side === '{{ $key }}'"
-                                :class="side === '{{ $key }}' ? 'bg-brand-50 text-brand-800' : 'text-slate-600 hover:bg-gray-50'"
-                                class="h-10 border-r border-gray-200 px-3 text-xs font-semibold last:border-r-0">{{ $name }}</button>
-                        @endforeach
-                    </div>
+                <div class="relative mb-2">
+                    <i class="fas fa-magnifying-glass pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 text-sm text-slate-400"></i>
+                    <input type="search" x-model="q" aria-label="Search people" placeholder="নাম দিয়ে খুঁজুন" class="field pl-9">
+                </div>
+                <div class="scroll-x mb-3" role="group" aria-label="Show">
+                    @foreach (['all' => 'All', 'receivable' => __('terms.receivable'), 'payable' => __('terms.payable'), 'settled' => __('terms.settled')] as $key => $name)
+                        <button type="button" x-on:click="side = '{{ $key }}'" :aria-pressed="side === '{{ $key }}'"
+                            :class="side === '{{ $key }}' && 'chip-on'" class="chip">{{ $name }}</button>
+                    @endforeach
                 </div>
 
-                <ul class="grid grid-cols-1 gap-3 md:grid-cols-2 xl:grid-cols-3">
+                <ul class="grid grid-cols-1 gap-2 md:grid-cols-2 xl:grid-cols-3">
                     @foreach ($people as $person)
                         @php
                             $kind = abs($person->balance) < 0.01 ? 'settled' : ($person->balance > 0 ? 'receivable' : 'payable');
@@ -72,34 +67,22 @@
                             $nextType = ['receivable' => 'collect', 'payable' => 'repay', 'settled' => 'lend'][$kind];
                         @endphp
                         <li x-show="(side === 'all' || side === '{{ $kind }}') && @js(mb_strtolower($person->name)).includes(q.trim().toLowerCase())"
-                            class="rounded-2xl border border-gray-200 bg-white p-4 shadow-sm transition hover:shadow-md">
-                            <a href="{{ route('money.people.ledger', $person->id) }}" class="flex items-center gap-3">
-                                <span class="flex h-12 w-12 shrink-0 items-center justify-center rounded-2xl bg-slate-900 text-lg font-bold text-white">{{ mb_substr($person->name, 0, 1) }}</span>
+                            data-side="{{ $kind }}" class="surface">
+                            <a href="{{ route('money.people.ledger', $person->id) }}" aria-label="Ledger of {{ $person->name }}" class="flex min-h-16 items-center gap-3 rounded-t-2xl px-3 py-2 hover:bg-gray-50">
+                                <span aria-hidden="true" class="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-slate-900 font-bold text-white">{{ mb_substr($person->name, 0, 1) }}</span>
                                 <span class="min-w-0 flex-1">
-                                    <span class="block truncate text-base font-bold text-slate-900">{{ $person->name }}</span>
-                                    <span class="block truncate text-xs text-slate-500">{{ collect([$person->relation, $person->phone])->filter()->implode(' · ') ?: 'No details' }}</span>
+                                    <span class="block break-words text-sm font-semibold text-slate-900">{{ $person->name }}</span>
+                                    <span class="block break-words text-xs text-slate-500">{{ collect([$person->relation, $person->phone])->filter()->implode(' · ') }}</span>
+                                </span>
+                                <span class="shrink-0 text-right">
+                                    <span class="block text-xs text-slate-500">{{ __('terms.'.$kind) }}</span>
+                                    <x-money.amount :value="abs($person->balance)" class="block text-base font-bold {{ ['receivable' => 'text-emerald-700', 'payable' => 'text-rose-700', 'settled' => 'text-slate-500'][$kind] }}" />
                                 </span>
                             </a>
 
-                            <div class="mt-3 rounded-xl px-3 py-2 {{ ['receivable' => 'bg-amber-50', 'payable' => 'bg-indigo-50', 'settled' => 'bg-gray-50'][$kind] }}">
-                                @if ($kind === 'settled')
-                                    <p class="text-sm font-semibold text-slate-600">Settled</p>
-                                    <p class="text-xl font-bold tabular-nums text-slate-400">{{ taka(0) }}</p>
-                                @else
-                                    <p class="text-xs font-semibold {{ $kind === 'receivable' ? 'text-amber-800' : 'text-indigo-800' }}">
-                                        {{ $kind === 'receivable' ? 'পাবো — they owe me' : 'দিবো — I owe them' }}
-                                    </p>
-                                    <p class="text-xl font-bold tabular-nums {{ $kind === 'receivable' ? 'text-amber-800' : 'text-indigo-800' }}">{{ taka(abs($person->balance)) }}</p>
-                                @endif
-                            </div>
-
-                            <div class="mt-3 flex items-center gap-1 border-t border-gray-100 pt-2">
+                            <div class="flex items-center gap-1 border-t border-gray-100 px-2 py-1">
                                 <a href="{{ route('money.transactions.create', ['type' => $nextType, 'person_id' => $person->id]) }}"
-                                    class="mr-auto inline-flex items-center gap-1.5 text-xs font-semibold text-brand-700 hover:underline">
-                                    <i class="fas fa-plus"></i>Record payment
-                                </a>
-                                <a href="{{ route('money.people.ledger', $person->id) }}" class="flex h-9 w-9 items-center justify-center rounded-lg text-slate-500 hover:bg-gray-100 hover:text-slate-900"
-                                    title="Ledger" aria-label="Ledger of {{ $person->name }}"><i class="fas fa-list text-xs"></i></a>
+                                    class="btn btn-quiet mr-auto !px-2 text-brand-700"><i class="fas fa-plus"></i>{{ __('terms.'.$nextType) }}</a>
                                 <button type="button"
                                     x-on:click="openEdit(@js([
                                         'id' => $person->id,
@@ -112,11 +95,11 @@
                                         'note' => $person->note,
                                         'is_active' => (bool) $person->is_active,
                                     ]))"
-                                    class="flex h-9 w-9 items-center justify-center rounded-lg text-slate-500 hover:bg-brand-50 hover:text-brand-700" title="Edit" aria-label="Edit {{ $person->name }}"><i class="fas fa-pen text-xs"></i></button>
-                                <form method="POST" action="{{ route('money.people.destroy', $person->id) }}" data-confirm-delete
-                                    data-confirm-delete-message="People with transactions are deactivated instead of deleted.">
+                                    class="icon-btn" title="Edit" aria-label="Edit {{ $person->name }}"><i class="fas fa-pen text-sm"></i></button>
+                                <form method="POST" action="{{ route('money.people.destroy', $person->id) }}"
+                                    data-confirm-delete="লেনদেন থাকলে মোছে না, বন্ধ হয়ে যায়।">
                                     @csrf @method('DELETE')
-                                    <button type="submit" class="flex h-9 w-9 items-center justify-center rounded-lg text-slate-500 hover:bg-rose-50 hover:text-rose-600" title="Remove" aria-label="Remove {{ $person->name }}"><i class="fas fa-trash text-xs"></i></button>
+                                    <button type="submit" class="icon-btn hover:text-rose-700" title="Remove" aria-label="Remove {{ $person->name }}"><i class="fas fa-trash text-sm"></i></button>
                                 </form>
                             </div>
                         </li>
@@ -176,7 +159,7 @@
                                 <span class="flex items-center justify-center gap-1.5 px-2 py-2 rounded-lg border border-gray-200 text-xs font-semibold text-gray-600
                                              hover:border-indigo-300 hover:bg-indigo-50/50
                                              peer-checked:border-indigo-500 peer-checked:bg-indigo-50 peer-checked:text-indigo-700 peer-checked:ring-1 peer-checked:ring-indigo-300 transition">
-                                    <i class="fas fa-file-invoice-dollar text-[10px]"></i>আমি দিবো
+                                    <i class="fas fa-file-invoice-dollar text-[10px]"></i>আমি দেবো
                                 </span>
                             </label>
                         </div>

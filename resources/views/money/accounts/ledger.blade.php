@@ -11,71 +11,79 @@
         $printUrl = route('money.accounts.statement', ['account' => $account] + ($period ?: ['all' => 1]));
         $latest = $rows->last();
         $th = 'border-b border-gray-200 px-3 py-3 text-xs font-semibold text-slate-500';
-        $action = 'inline-flex items-center gap-2 rounded-lg px-4 py-2.5 text-sm font-semibold';
+        $asForm = fn ($a) => [
+            'id' => $a->id, 'name' => $a->name, 'type' => $a->type, 'account_number' => $a->account_number,
+            'opening_balance' => (float) $a->opening_balance, 'color' => $a->displayColor(), 'note' => $a->note,
+            'sort_order' => $a->sort_order, 'include_in_total' => (bool) $a->include_in_total, 'is_active' => (bool) $a->is_active,
+        ];
     @endphp
 
     @include('money.accounts._strip', ['selected' => $account->id])
 
     <div x-data="{ milan: {{ $errors->has('actual') ? 'true' : 'false' }} }">
         <x-money.hero :title="$account->name" :icon="$account->displayIcon()" :color="$account->displayColor()"
-            :subtitle="collect([$account->typeLabel(), $account->account_number])->filter()->implode(' · ')"
+            :subtitle="collect([$account->typeLabel(), $account->account_number, $account->include_in_total ? null : __('terms.not_counted')])->filter()->implode(' · ')"
             :stats="[
-                ['Received today', taka($today['in'], 2), 'in'],
-                ['Paid today', taka($today['out'], 2), 'out'],
-                ['Entries', $rows->count(), 'plain'],
-                [$from ? 'Brought forward' : 'Opening balance', taka($brought, 2), 'plain'],
-                ['Money in', taka($in, 2), 'in'],
-                ['Money out', taka($out, 2), 'out'],
-                ['Closing balance', taka($closing, 2), 'accent'],
+                ['এখনকার ব্যালেন্স', taka($account->current_balance, 2), 'plain'],
+                [$from ? 'আগের ব্যালেন্স' : __('terms.opening'), taka($brought, 2), 'plain'],
+                [__('terms.closing'), taka($closing, 2), 'plain'],
             ]">
-            <x-slot:meta>
-                <div class="border-white/15 lg:border-l lg:pl-8">
-                    <p class="text-xs font-semibold text-slate-400">Current balance</p>
-                    <p class="text-2xl font-bold tabular-nums">{{ taka($account->current_balance, 2) }}</p>
-                </div>
-                @if ($latest)
-                    <div class="min-w-0 border-white/15 lg:border-l lg:pl-8">
-                        <p class="text-xs font-semibold text-slate-400">Latest transaction</p>
-                        <p class="text-lg font-bold tabular-nums {{ $latest['delta'] >= 0 ? 'text-emerald-300' : 'text-rose-300' }}">
-                            {{ $latest['delta'] >= 0 ? '+' : '−' }}{{ taka(abs($latest['delta']), 2) }}
-                        </p>
-                        <p class="max-w-52 truncate text-xs text-slate-300">{{ $latest['txn']->title }} · {{ $latest['txn']->txn_date->format('d M') }}</p>
-                    </div>
-                @endif
-            </x-slot:meta>
-
             <x-slot:actions>
                 @if ($account->is_active)
                     @php $entry = ['account_id' => $account->id, 'return_account_id' => $account->id]; @endphp
-                    <a href="{{ route('money.transactions.create', ['type' => 'income'] + $entry) }}" x-on:click.prevent="$dispatch('open-entry', 'income')"
-                        class="{{ $action }} bg-emerald-100 text-emerald-900 hover:bg-emerald-200"><i class="fas fa-plus"></i>Deposit</a>
-                    <a href="{{ route('money.transactions.create', ['type' => 'expense'] + $entry) }}" x-on:click.prevent="$dispatch('open-entry', 'expense')"
-                        class="{{ $action }} bg-rose-100 text-rose-900 hover:bg-rose-200"><i class="fas fa-minus"></i>Withdraw</a>
-                    <button type="button" @click="milan = !milan" :aria-expanded="milan"
-                        class="{{ $action }} bg-white/10 text-white ring-1 ring-white/20 hover:bg-white/20"><i class="fas fa-scale-balanced"></i>Balance মিলান</button>
+                    <a href="{{ route('money.transactions.create', ['type' => 'income'] + $entry) }}" x-on:click.prevent="$dispatch('open-entry', 'income')" class="btn btn-secondary"><i class="fas fa-arrow-down text-emerald-700"></i>আয় যোগ</a>
+                    <a href="{{ route('money.transactions.create', ['type' => 'expense'] + $entry) }}" x-on:click.prevent="$dispatch('open-entry', 'expense')" class="btn btn-secondary"><i class="fas fa-arrow-up text-rose-700"></i>খরচ যোগ</a>
+                    <a href="{{ route('money.transactions.create', ['type' => 'transfer'] + $entry) }}" x-on:click.prevent="$dispatch('open-entry', 'transfer')" class="btn btn-secondary"><i class="fas fa-right-left"></i>Transfer</a>
+                    <button type="button" @click="milan = !milan" :aria-expanded="milan" class="btn btn-soft"><i class="fas fa-scale-balanced"></i>{{ __('terms.reconcile') }}</button>
                 @endif
-                <a href="{{ $printUrl }}" target="_blank" rel="noopener"
-                    class="{{ $action }} bg-white text-slate-900 hover:bg-gray-100"><i class="fas fa-print"></i>Print</a>
+                <button type="button" x-data x-on:click="$dispatch('edit-account', @js($asForm($account)))" class="btn btn-quiet !px-3" aria-label="Edit {{ $account->name }}"><i class="fas fa-pen"></i></button>
             </x-slot:actions>
         </x-money.hero>
 
         @if ($account->is_active)
+            @php $recorded = round((float) $today['closing'], 2); @endphp
             <form x-show="milan" x-cloak method="POST" action="{{ route('money.accounts.reconcile', $account) }}"
+                x-data="{ actual: '', recorded: @js($recorded), taka(n) { return (n < 0 ? '-' : '') + '৳' + Math.abs(n).toLocaleString('en-IN', { maximumFractionDigits: 2 }) } }"
                 onsubmit="this.querySelector('button').disabled = true"
-                class="mb-4 flex flex-wrap items-end gap-2 rounded-xl border border-brand-200 bg-brand-50 p-4">
+                class="surface mb-4 space-y-3 p-4">
                 @csrf
-                <div>
-                    <label for="actual" class="mb-1 block text-xs font-semibold text-slate-700">আজ আসলে কত আছে?</label>
-                    <input id="actual" type="number" step="0.01" name="actual" required class="w-48 rounded-lg border border-gray-300 bg-white px-3 py-2 text-sm">
+                <h2 class="text-base font-semibold text-slate-900">{{ __('terms.reconcile') }}</h2>
+                <div class="flex flex-wrap justify-between gap-2 text-sm">
+                    <span class="text-slate-600">আজ পর্যন্ত খাতায় আছে</span>
+                    <span class="figure font-bold">{{ taka($recorded, 2) }}</span>
                 </div>
-                <button type="submit" class="rounded-lg bg-brand-700 px-4 py-2 text-sm font-semibold text-white hover:bg-brand-800">Adjust</button>
-                <p class="w-full text-xs text-slate-600">পার্থক্যটা "Balance Adjustment" নামে income বা expense হিসেবে যোগ হবে।</p>
-                @error('actual')<p class="w-full text-xs text-rose-600">{{ $message }}</p>@enderror
+                <div>
+                    <label for="actual" class="field-label">হাতে বা bank-এ আসলে কত আছে?</label>
+                    <input id="actual" type="number" inputmode="decimal" step="0.01" name="actual" required x-model="actual" class="field">
+                    @error('actual')<p class="field-error">{{ $message }}</p>@enderror
+                </div>
+                <div x-show="actual !== ''" aria-live="polite" class="flex flex-wrap justify-between gap-2 rounded-xl bg-paper px-3 py-2 text-sm">
+                    <span class="text-slate-600">পার্থক্য</span>
+                    <span class="figure font-bold" x-text="taka(parseFloat(actual || 0) - recorded)"></span>
+                </div>
+                <p class="text-sm text-slate-600">পার্থক্যটুকু “Balance Adjustment” নামে একটা আয় বা খরচ হিসেবে লেখা হবে। পরে চাইলে মুছতে পারবেন।</p>
+                <button type="submit" class="btn btn-primary">খাতায় মিলিয়ে নিন</button>
             </form>
         @endif
+
+        <details class="surface mb-3 overflow-hidden">
+            <summary class="flex min-h-11 cursor-pointer items-center justify-between px-4 text-sm font-semibold text-slate-700">আরও হিসাব <i class="fas fa-chevron-down text-xs"></i></summary>
+            <dl class="stat-grid border-t border-gray-100 bg-gray-100">
+                @foreach ([
+                    [__('terms.cash_in'), taka($in, 2), 'text-emerald-700'],
+                    [__('terms.cash_out'), taka($out, 2), 'text-rose-700'],
+                    ['আজ এসেছে', taka($today['in'], 2), 'text-emerald-700'],
+                    ['আজ গেছে', taka($today['out'], 2), 'text-rose-700'],
+                    ['লেনদেন', $rows->count(), 'text-slate-900'],
+                    ['শেষ লেনদেন', $latest ? $latest['txn']->txn_date->format('d M Y') : '—', 'text-slate-900'],
+                ] as [$name, $value, $tone])
+                    <div class="bg-white px-4 py-3"><dt class="text-sm text-slate-600">{{ $name }}</dt><dd class="figure text-base font-bold {{ $tone }}">{{ $value }}</dd></div>
+                @endforeach
+            </dl>
+        </details>
     </div>
 
-    <div id="ledger" x-data="{ entry: null }" class="scroll-mt-20 overflow-hidden rounded-2xl border border-gray-200 bg-white shadow-sm">
+    <div id="ledger" x-data="{ entry: null }" class="surface scroll-mt-20 overflow-hidden">
         @include('money._ledger-toolbar', ['shown' => $visible->total(), 'total' => $rows->count()])
 
         <div class="overflow-x-auto">
@@ -83,19 +91,19 @@
                 <thead class="bg-gray-50">
                     <tr>
                         <th class="{{ $th }} text-left">#</th>
-                        <th class="{{ $th }} text-left">Date</th>
+                        <th class="{{ $th }} text-left">তারিখ</th>
                         <th class="{{ $th }} text-left">Reference</th>
-                        <th class="{{ $th }} text-left">Description / Note</th>
-                        <th class="{{ $th }} text-left">Party</th>
-                        <th class="{{ $th }} text-right">Debit (in)</th>
-                        <th class="{{ $th }} text-right">Credit (out)</th>
-                        <th class="{{ $th }} text-right">Balance</th>
-                        <th class="{{ $th }} text-center">Action</th>
+                        <th class="{{ $th }} text-left">বিবরণ</th>
+                        <th class="{{ $th }} text-left">কার সাথে</th>
+                        <th class="{{ $th }} text-right">{{ __('terms.cash_in') }}</th>
+                        <th class="{{ $th }} text-right">{{ __('terms.cash_out') }}</th>
+                        <th class="{{ $th }} text-right">পরে ব্যালেন্স</th>
+                        <th class="{{ $th }} text-center"><span class="sr-only">বিস্তারিত</span></th>
                     </tr>
                 </thead>
                 <tbody class="divide-y divide-gray-100">
                     <tr class="s-sum bg-brand-50 font-bold text-slate-900">
-                        <td class="s-head px-3 py-3" colspan="5"><i class="fas fa-flag-checkered mr-1.5"></i>Closing balance</td>
+                        <td class="s-head px-3 py-3" colspan="5"><i class="fas fa-flag-checkered mr-1.5"></i>{{ __('terms.closing') }}</td>
                         <td class="whitespace-nowrap px-3 py-3 text-right tabular-nums text-emerald-700" data-label="In">{{ bd_number($in, 2) }}</td>
                         <td class="whitespace-nowrap px-3 py-3 text-right tabular-nums text-rose-700" data-label="Out">{{ bd_number($out, 2) }}</td>
                         <td class="whitespace-nowrap px-3 py-3 text-right tabular-nums" data-label="Balance">{{ bd_number($closing, 2) }}</td>
@@ -117,7 +125,7 @@
                             ])->filter()->implode(' · ');
                             $card = \App\Support\EntryCard::for($txn, url()->full());
                         @endphp
-                        <tr class="align-top hover:bg-gray-50">
+                        <tr class="cursor-pointer align-top hover:bg-gray-50" x-on:click="if (! $event.target.closest('a, button')) entry = @js($card)">
                             <td class="s-skip px-3 py-3 text-slate-500">{{ $visible->firstItem() + $i }}</td>
                             <td class="s-date whitespace-nowrap px-3 py-3 text-slate-700">{{ $txn->txn_date->format('d M Y') }}</td>
                             <td class="s-skip px-3 py-3">
@@ -142,7 +150,7 @@
                                 {{-- Without JavaScript the pencil still opens the edit page. --}}
                                 <a href="{{ $card['edit'] }}" x-on:click.prevent="entry = @js($card)"
                                     aria-label="Edit {{ $txn->title }}" title="Details and edit"
-                                    class="inline-flex h-9 w-9 items-center justify-center rounded-lg border border-gray-200 text-slate-600 hover:border-brand-300 hover:bg-brand-50 hover:text-brand-700"><i class="fas fa-pen text-xs"></i></a>
+                                    class="icon-btn"><i class="fas fa-chevron-right text-xs"></i></a>
                             </td>
                         </tr>
                     @empty
@@ -157,7 +165,7 @@
                     <tr class="s-sum bg-slate-50 text-slate-600">
                         <td class="s-skip px-3 py-3">—</td>
                         <td class="whitespace-nowrap px-3 py-3">{{ $from?->format('d M Y') ?? 'B/F' }}</td>
-                        <td class="px-3 py-3" colspan="5">{{ $from ? 'Balance brought forward' : 'Opening balance' }}</td>
+                        <td class="px-3 py-3" colspan="5">{{ $from ? 'আগের ব্যালেন্স' : __('terms.opening') }}</td>
                         <td class="whitespace-nowrap px-3 py-3 text-right font-bold tabular-nums">{{ bd_number($brought, 2) }}</td>
                         <td></td>
                     </tr>

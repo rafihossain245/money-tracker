@@ -13,9 +13,9 @@
     <x-money.hero :title="$user->name" :subtitle="$user->email" icon="fa-user" color="brand">
         <x-slot:actions>
             @unless ($user->is_super_admin)
-                <a href="{{ route('billing.index') }}" class="inline-flex items-center gap-2 rounded-lg bg-white/10 px-3.5 py-2.5 text-sm font-semibold text-white ring-1 ring-white/20 hover:bg-white/20"><i class="fas fa-credit-card"></i>Subscription</a>
+                <a href="{{ route('billing.index') }}" class="btn btn-secondary"><i class="fas fa-credit-card"></i>Subscription</a>
             @endunless
-            <button type="button" class="changePasswordBtn inline-flex items-center gap-2 rounded-lg bg-white/10 px-3.5 py-2.5 text-sm font-semibold text-white ring-1 ring-white/20 hover:bg-white/20"><i class="fas fa-lock"></i>Change password</button>
+            <button type="button" class="changePasswordBtn btn btn-secondary"><i class="fas fa-lock"></i>Change password</button>
         </x-slot:actions>
     </x-money.hero>
 

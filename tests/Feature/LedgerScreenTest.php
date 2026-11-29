@@ -48,7 +48,7 @@ class LedgerScreenTest extends TestCase
             ->assertOk()
             ->assertSee('new one')
             ->assertDontSee('old one')
-            ->assertSee('Balance brought forward')
+            ->assertSee('আগের ব্যালেন্স')
             ->assertViewHas('brought', 900.0)
             ->assertViewHas('closing', 850.0);
 

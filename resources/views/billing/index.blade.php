@@ -25,7 +25,7 @@
     <x-money.hero :title="$heading" :subtitle="$sentence" icon="fa-credit-card" color="brand">
         @if ($ends && $ends->isFuture())
             <x-slot:meta>
-                <p class="text-slate-300 lg:ml-auto"><span class="text-3xl font-bold tabular-nums text-white">{{ (int) ceil(now()->diffInDays($ends)) }}</span> দিন বাকি</p>
+                <p class="text-sm text-slate-600"><span class="figure text-2xl font-bold text-slate-900">{{ (int) ceil(now()->diffInDays($ends)) }}</span> দিন বাকি</p>
             </x-slot:meta>
         @endif
     </x-money.hero>

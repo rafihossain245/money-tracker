@@ -28,7 +28,7 @@
                 ['Active', $active->count(), 'plain'],
             ]">
             <x-slot:actions>
-                <button type="button" @click="open = !open" class="inline-flex items-center gap-2 rounded-lg bg-brand-700 px-4 py-2.5 text-sm font-semibold text-white hover:bg-brand-800"><i class="fas fa-plus"></i>New</button>
+                <button type="button" @click="open = !open" class="btn btn-primary"><i class="fas fa-plus"></i>New</button>
             </x-slot:actions>
         </x-money.hero>
 

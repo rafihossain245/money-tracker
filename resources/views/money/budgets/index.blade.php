@@ -39,21 +39,21 @@
                 ['Per day from here', $daysLeft && $left > 0 ? taka($left / $daysLeft) : '—', 'accent'],
             ]">
             <x-slot:meta>
-                <div class="min-w-52 border-white/15 lg:ml-auto lg:border-l lg:pl-8">
-                    <p class="flex justify-between gap-3 text-xs font-semibold text-slate-400">
-                        <span>Plan used</span><span class="text-white">{{ $used }}%</span>
+                <div class="surface px-4 py-3">
+                    <p class="flex justify-between gap-3 text-sm font-semibold text-slate-600">
+                        <span>Plan used</span><span class="text-slate-900">{{ $used }}%</span>
                     </p>
-                    <div class="mt-2 h-2.5 overflow-hidden rounded-full bg-white/15">
-                        <div class="h-full rounded-full {{ $used > 100 ? 'bg-rose-400' : 'bg-brand-400' }}" style="width: {{ min(100, $used) }}%"></div>
+                    <div class="mt-2 h-2.5 overflow-hidden rounded-full bg-gray-100">
+                        <div class="h-full rounded-full {{ $used > 100 ? 'bg-rose-600' : 'bg-brand-500' }}" style="width: {{ min(100, $used) }}%"></div>
                     </div>
                     @if ($daysLeft)
-                        <p class="mt-1.5 text-xs text-slate-400">{{ $daysLeft }} {{ \Illuminate\Support\Str::plural('day', $daysLeft) }} left in the month</p>
+                        <p class="mt-1.5 text-xs text-slate-500">{{ $daysLeft }} {{ \Illuminate\Support\Str::plural('day', $daysLeft) }} left in the month</p>
                     @endif
                 </div>
             </x-slot:meta>
             <x-slot:actions>
                 <button type="button" x-on:click="set()"
-                    class="inline-flex items-center gap-2 rounded-lg bg-brand-700 px-4 py-2.5 text-sm font-semibold text-white hover:bg-brand-800">
+                    class="btn btn-primary">
                     <i class="fas fa-plus"></i>Set budget
                 </button>
             </x-slot:actions>
@@ -139,8 +139,7 @@
                             <button type="button" x-on:click="set({{ (int) $budget->category_id }}, {{ (float) $budget->amount }})"
                                 class="flex h-9 w-9 items-center justify-center rounded-lg text-slate-500 hover:bg-brand-50 hover:text-brand-700"
                                 title="Change limit" aria-label="Change limit for {{ $name }}"><i class="fas fa-pen text-xs"></i></button>
-                            <form method="POST" action="{{ route('money.budgets.destroy', $budget) }}" data-confirm-delete
-                                data-confirm-delete-message="The budget line is removed; the spending stays.">
+                            <form method="POST" action="{{ route('money.budgets.destroy', $budget) }}" data-confirm-delete="The budget line is removed; the spending stays.">
                                 @csrf @method('DELETE')
                                 <button type="submit" class="flex h-9 w-9 items-center justify-center rounded-lg text-slate-500 hover:bg-rose-50 hover:text-rose-600"
                                     title="Remove" aria-label="Remove budget for {{ $name }}"><i class="fas fa-trash text-xs"></i></button>

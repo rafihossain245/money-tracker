@@ -15,7 +15,7 @@
 
             return ($pct >= 0 ? '▲ ' : '▼ ') . abs($pct) . '% vs ' . 'last year';
         };
-        $button = 'inline-flex items-center gap-2 rounded-lg bg-white/10 px-3.5 py-2.5 text-sm font-semibold text-white ring-1 ring-white/20 hover:bg-white/20';
+        $button = 'btn btn-secondary';
     @endphp
 
     <x-money.hero :title="(string) $year" :subtitle="$summary['entries'] . ' entries · বছরের report'" icon="fa-calendar" color="brand"
@@ -26,16 +26,16 @@
             ['Charges + VAT', taka($summary['fees'] + $summary['vat']), 'plain'],
         ]">
         <x-slot:meta>
-            <div class="border-white/15 text-xs text-slate-300 lg:ml-auto lg:border-l lg:pl-8">
-                <p><span class="font-semibold text-slate-400">Income</span> {{ $versus($summary['income'], $previous['income']) }}</p>
-                <p><span class="font-semibold text-slate-400">Expense</span> {{ $versus($summary['expense'], $previous['expense']) }}</p>
+            <div class="flex flex-wrap gap-x-4 text-sm text-slate-600">
+                <p><span class="font-semibold text-slate-800">Income</span> {{ $versus($summary['income'], $previous['income']) }}</p>
+                <p><span class="font-semibold text-slate-800">Expense</span> {{ $versus($summary['expense'], $previous['expense']) }}</p>
             </div>
         </x-slot:meta>
         <x-slot:actions>
             <a href="{{ route('money.reports.yearly', ['year' => $year - 1]) }}" class="{{ $button }}" aria-label="Previous year"><i class="fas fa-chevron-left"></i></a>
             <a href="{{ route('money.reports.yearly', ['year' => $year + 1]) }}" class="{{ $button }}" aria-label="Next year"><i class="fas fa-chevron-right"></i></a>
             <a href="{{ route('money.reports.monthly') }}" class="{{ $button }}">Monthly</a>
-            <a href="{{ route('money.reports.yearly.print', ['year' => $year]) }}" target="_blank" rel="noopener" class="inline-flex items-center gap-2 rounded-lg bg-brand-700 px-4 py-2.5 text-sm font-semibold text-white hover:bg-brand-800"><i class="fas fa-print"></i>Print</a>
+            <a href="{{ route('money.reports.yearly.print', ['year' => $year]) }}" target="_blank" rel="noopener" class="btn btn-primary"><i class="fas fa-print"></i>Print</a>
         </x-slot:actions>
     </x-money.hero>
 

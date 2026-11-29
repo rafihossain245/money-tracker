@@ -42,18 +42,15 @@
                 <button type="button" x-on:click="open = false" aria-label="Close" class="icon-btn" x-effect="if (open) setTimeout(() => $el.focus(), 60)"><i class="fas fa-xmark"></i></button>
             </div>
 
-            @foreach ($groups as $heading => $items)
-                @php $items = array_filter($items, fn (array $entry) => ! in_array($entry[0], $onBar, true) || $entry[0] === 'money.day'); @endphp
-                @continue(! $items)
-                <p class="mb-2 mt-4 text-xs font-semibold text-slate-500">{{ $heading }}</p>
-                <div class="grid grid-cols-3 gap-2">
-                    @foreach ($items as [$route, $pattern, $icon, $label])
-                        <a href="{{ route($route) }}" class="flex min-h-20 flex-col items-center justify-center gap-1.5 rounded-2xl border px-1 text-center text-xs font-medium {{ request()->routeIs($pattern) ? 'border-brand-300 bg-brand-50 text-brand-800' : 'border-gray-200 text-slate-700' }}">
-                            <i class="fas {{ $icon }} text-lg text-brand-700"></i>{{ $label }}
-                        </a>
-                    @endforeach
-                </div>
-            @endforeach
+            {{-- Whatever the bottom bar does not already hold, in one grid. --}}
+            <div class="mt-3 grid grid-cols-3 gap-2 min-[380px]:grid-cols-4">
+                @foreach (collect($groups)->flatten(1)->reject(fn (array $entry) => in_array($entry[0], $onBar, true) && $entry[0] !== 'money.day') as [$route, $pattern, $icon, $label])
+                    <a href="{{ route($route) }}" @if (request()->routeIs($pattern)) aria-current="page" @endif
+                        class="flex min-h-18 flex-col items-center justify-center gap-1.5 rounded-2xl border px-1 text-center text-xs font-medium leading-tight {{ request()->routeIs($pattern) ? 'border-brand-300 bg-brand-50 text-brand-800' : 'border-gray-200 text-slate-700' }}">
+                        <i class="fas {{ $icon }} text-lg text-brand-700"></i>{{ $label }}
+                    </a>
+                @endforeach
+            </div>
 
             <div class="mt-4 grid grid-cols-2 gap-2">
                 <button type="button" x-on:click="open = false" class="changePasswordBtn btn btn-secondary"><i class="fas fa-lock"></i>Change password</button>

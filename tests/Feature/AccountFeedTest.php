@@ -105,8 +105,8 @@ class AccountFeedTest extends TestCase
         }
 
         $ledger = route('money.accounts.ledger', $this->cash);
-        $this->get($ledger)->assertDontSee('Opening balance</td>', false);
-        $this->get($ledger.'?page=2')->assertSee('Opening balance</td>', false);
+        $this->get($ledger)->assertDontSee(__('terms.opening').'</td>', false);
+        $this->get($ledger.'?page=2')->assertSee(__('terms.opening').'</td>', false);
     }
 
     public function test_another_persons_feed_is_empty_of_mine(): void

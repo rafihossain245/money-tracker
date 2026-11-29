@@ -42,7 +42,7 @@ class PagesTest extends TestCase
         $this->get(route('money.goals.index'))->assertOk()->assertSee('Edit Laptop')->assertSee('বাকি');
         // A yearly bill counts as a twelfth of itself each month.
         $this->get(route('money.recurring.index'))->assertOk()->assertSee('Edit Mess bill')->assertSee('৳100');
-        $this->get(route('money.people.index'))->assertOk()->assertSee('Ledger of Arif')->assertSee('পাবো — they owe me');
+        $this->get(route('money.people.index'))->assertOk()->assertSee('Ledger of Arif')->assertSee('data-side="receivable"', false);
         $page = $this->get(route('money.categories.index'))->assertOk()->assertSee('Edit Snacks');
         // Each category appears once, not again under itself.
         $this->assertSame(1, substr_count($page->getContent(), 'aria-label="Edit Food"'));

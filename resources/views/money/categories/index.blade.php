@@ -34,41 +34,39 @@
             $earned = $incomeCategories->flatMap(fn ($c) => collect([$c])->concat($c->children))->sum(fn ($c) => (float) ($monthTotals[$c->id] ?? 0));
         @endphp
 
-        <x-money.hero title="Categories" subtitle="কোন খাতে টাকা আসে আর যায়" icon="fa-tags" color="brand"
+        <x-money.hero title="Categories" subtitle="{{ now()->format('F') }} মাসে কোন খাতে কত"
             :stats="[
-                ['Spent this month', taka($spent), 'out'],
-                ['Earned this month', taka($earned), 'in'],
-                ['Expense categories', $expenseCategories->count(), 'plain'],
-                ['Income categories', $incomeCategories->count(), 'plain'],
+                [__('terms.expense'), taka($spent), 'out'],
+                [__('terms.income'), taka($earned), 'in'],
             ]">
             <x-slot:actions>
-                <button type="button" x-on:click="openCreate('expense')" class="inline-flex items-center gap-2 rounded-lg bg-brand-700 px-4 py-2.5 text-sm font-semibold text-white hover:bg-brand-800"><i class="fas fa-plus"></i>Expense category</button>
-                <button type="button" x-on:click="openCreate('income')" class="inline-flex items-center gap-2 rounded-lg bg-white/10 px-3.5 py-2.5 text-sm font-semibold text-white ring-1 ring-white/20 hover:bg-white/20"><i class="fas fa-plus"></i>Income category</button>
+                <button type="button" x-on:click="openCreate('expense')" class="btn btn-primary"><i class="fas fa-plus"></i>খরচের category</button>
+                <button type="button" x-on:click="openCreate('income')" class="btn btn-secondary"><i class="fas fa-plus"></i>আয়ের category</button>
             </x-slot:actions>
         </x-money.hero>
 
         <div class="grid grid-cols-1 items-start gap-4 lg:grid-cols-2">
-            @foreach ([['expense', 'Expense categories', $expenseCategories, 'text-rose-700'], ['income', 'Income categories', $incomeCategories, 'text-emerald-700']] as [$type, $heading, $list, $tone])
-                <x-money.card :title="$heading" :subtitle="$list->count() . ' top level · amounts are for ' . now()->format('F')" :padded="false">
+            @foreach ([['expense', 'খরচের খাত', $expenseCategories, 'text-rose-700'], ['income', 'আয়ের খাত', $incomeCategories, 'text-emerald-700']] as [$type, $heading, $list, $tone])
+                <x-money.card :title="$heading" :subtitle="$list->count() . ' টা'" :padded="false">
                     @forelse ($list as $category)
                         <div class="border-b border-gray-100 last:border-0">
-                            <div class="flex items-center gap-3 px-4 py-2.5 {{ $category->is_active ? '' : 'opacity-60' }}">
+                            <div class="flex items-center gap-3 py-1 pl-4 pr-1 {{ $category->is_active ? '' : 'opacity-60' }}">
                                 <span class="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl text-sm font-bold text-white" style="background: {{ $category->displayColor() }}">{{ mb_strtoupper(mb_substr($category->name, 0, 1)) }}</span>
-                                <p class="min-w-0 flex-1 truncate text-sm font-semibold text-slate-900">
+                                <p class="min-w-0 flex-1 break-words text-sm font-semibold text-slate-900">
                                     {{ $category->name }}
-                                    @unless ($category->is_active)<span class="ml-1 text-[11px] font-normal text-slate-500">(inactive)</span>@endunless
+                                    @unless ($category->is_active)<span class="ml-1 text-[11px] font-normal text-slate-500">(বন্ধ)</span>@endunless
                                 </p>
                                 @php $total = (float) ($monthTotals[$category->id] ?? 0); @endphp
-                                <p class="text-sm font-bold tabular-nums {{ $total > 0 ? $tone : 'text-slate-300' }}">{{ $total > 0 ? taka($total) : '—' }}</p>
+                                <p class="figure text-sm font-bold {{ $total > 0 ? $tone : 'text-slate-400' }}">{{ $total > 0 ? taka($total) : '—' }}</p>
                                 @include('money.categories._actions', ['category' => $category])
                             </div>
 
                             @foreach ($category->children as $child)
                                 @php $total = (float) ($monthTotals[$child->id] ?? 0); @endphp
-                                <div class="flex items-center gap-3 bg-gray-50 py-2 pl-14 pr-4 {{ $child->is_active ? '' : 'opacity-60' }}">
+                                <div class="flex items-center gap-3 bg-paper pl-14 pr-1 {{ $child->is_active ? '' : 'opacity-60' }}">
                                     <span class="h-2 w-2 shrink-0 rounded-full" style="background: {{ $child->displayColor() }}"></span>
-                                    <p class="min-w-0 flex-1 truncate text-xs text-slate-700">{{ $child->name }}</p>
-                                    <p class="text-xs font-semibold tabular-nums {{ $total > 0 ? $tone : 'text-slate-300' }}">{{ $total > 0 ? taka($total) : '—' }}</p>
+                                    <p class="min-w-0 flex-1 break-words text-sm text-slate-700">{{ $child->name }}</p>
+                                    <p class="figure text-sm font-semibold {{ $total > 0 ? $tone : 'text-slate-400' }}">{{ $total > 0 ? taka($total) : '—' }}</p>
                                     @include('money.categories._actions', ['category' => $child])
                                 </div>
                             @endforeach
@@ -88,23 +86,23 @@
 
                 <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
                     <div class="sm:col-span-2">
-                        <label for="categories-index-name" class="{{ $label }}">Name <span class="text-rose-500">*</span></label>
-                        <input id="categories-index-name" type="text" name="name" required x-model="form.name" class="{{ $input }}"
+                        <label for="categories-index-name" class="field-label">Name <span class="text-rose-500">*</span></label>
+                        <input id="categories-index-name" type="text" name="name" required x-model="form.name" class="field"
                             placeholder="Transportation / House rent / Salary">
                         @error('name')<p class="mt-1 text-xs text-rose-600">{{ $message }}</p>@enderror
                     </div>
 
                     <div>
-                        <label for="categories-index-type" class="{{ $label }}">Type <span class="text-rose-500">*</span></label>
-                        <select id="categories-index-type" name="type" required x-model="form.type" class="{{ $input }}">
+                        <label for="categories-index-type" class="field-label">Type <span class="text-rose-500">*</span></label>
+                        <select id="categories-index-type" name="type" required x-model="form.type" class="field">
                             <option value="expense">Expense</option>
                             <option value="income">Income</option>
                         </select>
                     </div>
 
                     <div>
-                        <label for="categories-index-parent_id" class="{{ $label }}">Sits under</label>
-                        <select id="categories-index-parent_id" name="parent_id" x-model="form.parent_id" class="{{ $input }}">
+                        <label for="categories-index-parent_id" class="field-label">কোন খাতের ভেতরে</label>
+                        <select id="categories-index-parent_id" name="parent_id" x-model="form.parent_id" class="field">
                             <option value="">Top level</option>
                             <template x-for="parent in parentOptions" :key="parent.id">
                                 <option :value="parent.id" x-text="parent.name"></option>
@@ -112,17 +110,23 @@
                         </select>
                         <p class="mt-1 text-[11px] text-gray-500">One level deep only.</p>
                     </div>
+                    <details class="sm:col-span-2">
+                        <summary class="flex min-h-10 cursor-pointer items-center text-sm font-semibold text-slate-700">আরও: রং ও ক্রম</summary>
+                        <div class="grid grid-cols-2 gap-3">
 
                     <div>
-                        <label for="categories-index-color" class="{{ $label }}">Colour</label>
+                        <label for="categories-index-color" class="field-label">Colour</label>
                         <input id="categories-index-color" type="color" name="color" x-model="form.color"
                             class="w-full h-10 rounded-lg border border-gray-300 px-1 cursor-pointer">
                     </div>
 
                     <div>
-                        <label for="categories-index-sort_order" class="{{ $label }}">Sort order</label>
-                        <input id="categories-index-sort_order" type="number" name="sort_order" min="0" x-model="form.sort_order" class="{{ $input }}">
+                        <label for="categories-index-sort_order" class="field-label">সাজানোর ক্রম</label>
+                        <input id="categories-index-sort_order" type="number" name="sort_order" min="0" x-model="form.sort_order" class="field">
                     </div>
+
+                    </div>
+                    </details>
 
                     <label class="sm:col-span-2 flex items-center gap-2 cursor-pointer">
                         <input type="checkbox" name="is_active" value="1" x-model="form.is_active"
@@ -133,9 +137,9 @@
 
                 <div class="mt-5 flex items-center gap-2">
                     <button type="submit"
-                        class="px-4 py-2 rounded-lg bg-brand-700 text-white text-sm font-semibold hover:bg-brand-800">Save</button>
+                        class="btn btn-primary flex-1">Save</button>
                     <button type="button" x-on:click="open = false"
-                        class="px-4 py-2 rounded-lg border border-gray-300 text-sm font-semibold text-gray-700 hover:bg-gray-50">Cancel</button>
+                        class="btn btn-secondary">Cancel</button>
                 </div>
             </form>
         </x-money.modal>
