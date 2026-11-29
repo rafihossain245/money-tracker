@@ -28,16 +28,23 @@
         openCreate() { this.form = { ...this.blank, id: null }; this.open = true },
         openEdit(goal) { this.form = { ...goal }; this.open = true },
     }">
-        <div class="page-head">
-            <div>
-                <h1 class="text-xl font-bold text-gray-900">Savings goals</h1>
-                <p class="text-sm text-gray-500">Something for the saving to be for</p>
-            </div>
-            <button type="button" x-on:click="openCreate()"
-                class="inline-flex items-center gap-2 px-3.5 py-2 rounded-lg bg-brand-700 text-white text-sm font-semibold hover:bg-brand-800">
-                <i class="fas fa-plus"></i>Add goal
-            </button>
-        </div>
+        @php
+            $live = $goals->where('status', 'active');
+            $target = (float) $live->sum('target_amount');
+            $saved = (float) $live->sum(fn ($goal) => $goal->progressAmount());
+        @endphp
+
+        <x-money.hero title="Savings goals" subtitle="যে জন্য টাকা জমাচ্ছেন" icon="fa-piggy-bank" color="brand"
+            :stats="[
+                ['Target', taka($target), 'plain'],
+                ['Saved so far', taka($saved), 'in'],
+                ['Still to save', taka($live->sum(fn ($goal) => $goal->remaining())), 'accent'],
+                ['Active goals', $live->count(), 'plain'],
+            ]">
+            <x-slot:actions>
+                <button type="button" x-on:click="openCreate()" class="inline-flex items-center gap-2 rounded-lg bg-brand-700 px-4 py-2.5 text-sm font-semibold text-white hover:bg-brand-800"><i class="fas fa-plus"></i>Add goal</button>
+            </x-slot:actions>
+        </x-money.hero>
 
         @if ($goals->isEmpty())
             <x-money.card>
@@ -45,77 +52,67 @@
                     message="Link a goal to your savings account and every deposit moves the bar on its own." />
             </x-money.card>
         @else
-            <div class="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-4">
+            <ul class="grid grid-cols-1 gap-3 md:grid-cols-2 xl:grid-cols-3">
                 @foreach ($goals as $goal)
                     @php
                         $percent = $goal->progressPercent();
                         $done = $percent >= 100;
+                        // Months still to run, counting this one.
+                        $months = $goal->target_date && $goal->target_date->isFuture()
+                            ? max(1, (int) ceil(now()->diffInMonths($goal->target_date)))
+                            : null;
                     @endphp
-                    <x-money.card class="{{ $goal->status !== 'active' ? 'opacity-70' : '' }}">
-                        <div class="flex items-start justify-between gap-3">
-                            <div class="min-w-0">
-                                <h3 class="text-sm font-bold text-gray-900 truncate">{{ $goal->name }}</h3>
-                                <p class="text-xs text-gray-500 mt-0.5">
-                                    @if ($goal->account)
-                                        Tracks {{ $goal->account->name }}
-                                    @else
-                                        Tracked by hand
-                                    @endif
-                                    @if ($goal->target_date)
-                                        · by {{ $goal->target_date->format('d M Y') }}
-                                    @endif
-                                </p>
+                    <li class="flex flex-col rounded-2xl border border-gray-200 bg-white p-4 shadow-sm transition hover:shadow-md {{ $goal->status !== 'active' ? 'opacity-70' : '' }}">
+                        <div class="flex items-center gap-4">
+                            <div class="relative h-20 w-20 shrink-0" role="img" aria-label="{{ $percent }}% saved">
+                                <svg viewBox="0 0 36 36" class="h-full w-full -rotate-90">
+                                    <circle cx="18" cy="18" r="15.9" fill="none" stroke-width="3.4" class="stroke-gray-100" />
+                                    <circle cx="18" cy="18" r="15.9" fill="none" stroke-width="3.4" stroke-linecap="round"
+                                        stroke-dasharray="{{ $percent }} 100" pathLength="100" class="{{ $done ? 'stroke-emerald-500' : 'stroke-brand-500' }}" />
+                                </svg>
+                                <span class="absolute inset-0 flex items-center justify-center text-sm font-bold tabular-nums text-slate-900">{{ round($percent) }}%</span>
                             </div>
-
-                            <div class="flex items-center gap-1 shrink-0">
-                                <button type="button"
-                                    x-on:click="openEdit(@js([
-                                        'id' => $goal->id,
-                                        'name' => $goal->name,
-                                        'target_amount' => (float) $goal->target_amount,
-                                        'saved_amount' => (float) $goal->saved_amount,
-                                        'target_date' => $goal->target_date?->format('Y-m-d') ?? '',
-                                        'account_id' => $goal->account_id ?? '',
-                                        'status' => $goal->status,
-                                        'note' => $goal->note ?? '',
-                                    ]))"
-                                    class="w-7 h-7 rounded-lg text-gray-500 hover:text-indigo-600 hover:bg-indigo-50 flex items-center justify-center"
-                                    title="Edit"><i class="fas fa-pen text-[11px]"></i></button>
-
-                                <form method="POST" action="{{ route('money.goals.destroy', $goal) }}" data-confirm-delete>
-                                    @csrf @method('DELETE')
-                                    <button type="submit"
-                                        class="w-7 h-7 rounded-lg text-gray-500 hover:text-rose-600 hover:bg-rose-50 flex items-center justify-center"
-                                        title="Remove"><i class="fas fa-trash text-[11px]"></i></button>
-                                </form>
+                            <div class="min-w-0 flex-1">
+                                <h2 class="truncate text-base font-bold text-slate-900">{{ $goal->name }}</h2>
+                                <p class="text-xl font-bold tabular-nums {{ $done ? 'text-emerald-700' : 'text-slate-900' }}">{{ taka($goal->progressAmount()) }}</p>
+                                <p class="text-xs text-slate-500">of {{ taka($goal->target_amount) }}</p>
                             </div>
                         </div>
 
-                        <p class="mt-3 text-2xl font-bold {{ $done ? 'text-emerald-700' : 'text-gray-900' }}">
-                            {{ taka($goal->progressAmount()) }}
+                        <p class="mt-3 text-xs font-semibold text-slate-600">
+                            @if ($done)
+                                Reached
+                            @else
+                                {{ taka($goal->remaining()) }} বাকি
+                                @if ($months) · মাসে {{ taka($goal->remaining() / $months) }} করে জমালে {{ $goal->target_date->format('M Y') }}-এ হবে @endif
+                            @endif
                         </p>
-                        <p class="text-xs text-gray-500">of {{ taka($goal->target_amount) }}</p>
 
-                        <div class="mt-3 h-2.5 rounded-full bg-gray-100 overflow-hidden">
-                            <div class="h-full rounded-full {{ $done ? 'bg-emerald-500' : 'bg-cyan-500' }}"
-                                style="width: {{ $percent }}%"></div>
-                        </div>
-
-                        <div class="mt-2 flex items-center justify-between text-xs">
-                            <span class="font-semibold {{ $done ? 'text-emerald-700' : 'text-gray-600' }}">{{ $percent }}%</span>
-                            <span class="text-gray-500">
-                                {{ $done ? 'Reached' : taka($goal->remaining()) . ' to go' }}
-                            </span>
-                        </div>
-
-                        @if ($goal->status !== 'active')
-                            <p class="mt-2 inline-block px-2 py-0.5 rounded-full bg-gray-100 text-gray-600 text-[11px] font-semibold">
-                                {{ ucfirst($goal->status) }}
+                        <div class="mt-3 flex items-center gap-1 border-t border-gray-100 pt-2">
+                            <p class="mr-auto min-w-0 truncate text-xs text-slate-500">
+                                {{ $goal->account ? 'Tracks ' . $goal->account->name : 'Tracked by hand' }}
+                                @if ($goal->status !== 'active') · {{ ucfirst($goal->status) }} @endif
                             </p>
-                        @endif
-                    </x-money.card>
+                            <button type="button"
+                                x-on:click="openEdit(@js([
+                                    'id' => $goal->id,
+                                    'name' => $goal->name,
+                                    'target_amount' => (float) $goal->target_amount,
+                                    'saved_amount' => (float) $goal->saved_amount,
+                                    'target_date' => $goal->target_date?->format('Y-m-d') ?? '',
+                                    'account_id' => $goal->account_id ?? '',
+                                    'status' => $goal->status,
+                                    'note' => $goal->note ?? '',
+                                ]))"
+                                class="flex h-9 w-9 items-center justify-center rounded-lg text-slate-500 hover:bg-brand-50 hover:text-brand-700" title="Edit" aria-label="Edit {{ $goal->name }}"><i class="fas fa-pen text-xs"></i></button>
+                            <form method="POST" action="{{ route('money.goals.destroy', $goal) }}" data-confirm-delete>
+                                @csrf @method('DELETE')
+                                <button type="submit" class="flex h-9 w-9 items-center justify-center rounded-lg text-slate-500 hover:bg-rose-50 hover:text-rose-600" title="Remove" aria-label="Remove {{ $goal->name }}"><i class="fas fa-trash text-xs"></i></button>
+                            </form>
+                        </div>
+                    </li>
                 @endforeach
-            </div>
+            </ul>
         @endif
 
         <x-money.modal title-expr="form.id ? 'Edit goal' : 'Add goal'">

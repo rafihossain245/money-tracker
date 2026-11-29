@@ -4,6 +4,7 @@ namespace App\Http\Controllers\Money;
 
 use App\Http\Controllers\Controller;
 use App\Models\Money\Category;
+use App\Models\Money\Transaction;
 use Illuminate\Http\Request;
 use Illuminate\Validation\Rule;
 
@@ -16,6 +17,12 @@ class CategoryController extends Controller
 
         return view('money.categories.index', [
             'title' => 'Categories',
+            'monthTotals' => Transaction::owned()
+                ->between(now()->startOfMonth()->toDateString(), now()->endOfMonth()->toDateString())
+                ->whereIn('type', Transaction::CATEGORY_TYPES)
+                ->groupBy('category_id')
+                ->selectRaw('category_id, SUM(amount) as total')
+                ->pluck('total', 'category_id'),
             'incomeCategories' => $categories->where('type', 'income')->values(),
             'expenseCategories' => $categories->where('type', 'expense')->values(),
             'allParents' => Category::owned()->whereNull('parent_id')->orderBy('name')->get(),

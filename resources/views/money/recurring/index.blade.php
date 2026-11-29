@@ -13,16 +13,24 @@
     @endphp
 
     <div x-data="{ open: {{ $editing || $errors->any() ? 'true' : 'false' }}, type: @js($value('type', 'expense')) }">
-        <div class="page-head">
-            <div>
-                <h1 class="text-xl font-bold text-gray-900">Recurring entries</h1>
-                <p class="text-sm text-gray-500">বাসা ভাড়া, bill, salary — যা বারবার আসে</p>
-            </div>
-            <button type="button" @click="open = !open"
-                class="inline-flex items-center gap-2 px-3.5 py-2 rounded-lg bg-brand-700 text-white text-sm font-semibold hover:bg-brand-800">
-                <i class="fas fa-plus"></i>New
-            </button>
-        </div>
+        @php
+            $active = $items->where('is_active', true);
+            // Everything restated per month, so weekly and yearly lines compare.
+            $perMonth = fn (array $types) => $active->whereIn('type', $types)->sum(fn ($i) => (float) $i->amount
+                * (['weekly' => 52 / 12, 'monthly' => 1, 'yearly' => 1 / 12][$i->frequency] ?? 1));
+        @endphp
+
+        <x-money.hero title="Recurring entries" subtitle="বাসা ভাড়া, bill, salary — যা বারবার আসে" icon="fa-repeat" color="brand"
+            :stats="[
+                ['Coming in each month', taka($perMonth(['income'])), 'in'],
+                ['Going out each month', taka($perMonth(['expense'])), 'out'],
+                ['Due now', $active->filter(fn ($i) => $i->next_date->toDateString() <= $today)->count(), 'accent'],
+                ['Active', $active->count(), 'plain'],
+            ]">
+            <x-slot:actions>
+                <button type="button" @click="open = !open" class="inline-flex items-center gap-2 rounded-lg bg-brand-700 px-4 py-2.5 text-sm font-semibold text-white hover:bg-brand-800"><i class="fas fa-plus"></i>New</button>
+            </x-slot:actions>
+        </x-money.hero>
 
         <div x-show="open" x-cloak class="mb-4">
             <x-money.card :title="$editing ? 'Edit recurring entry' : 'New recurring entry'">
@@ -132,36 +140,51 @@
             </x-money.card>
         </div>
 
-        <x-money.card :padded="false">
-            @forelse ($items as $item)
-                @php $isDue = $item->is_active && $item->next_date->toDateString() <= $today; @endphp
-                <div class="flex flex-wrap items-center gap-3 px-5 py-3.5 border-b border-gray-100 last:border-0 {{ $item->is_active ? '' : 'opacity-60' }}">
-                    <div class="min-w-0 flex-1">
-                        <p class="text-sm font-semibold text-gray-900">{{ $item->title }} · {{ taka($item->amount) }}</p>
-                        <p class="text-xs text-gray-500">
-                            {{ collect([\App\Models\Money\Recurring::FREQUENCIES[$item->frequency] ?? $item->frequency, ucfirst($item->type), $item->category?->fullName(), $item->person?->name, $item->account?->name])->filter()->implode(' · ') }}
-                        </p>
-                        <p class="text-xs font-semibold {{ $isDue ? 'text-rose-600' : 'text-gray-500' }}">
-                            {{ $item->is_active ? ($isDue ? 'Due ' : 'Next ') . $item->next_date->format('d M Y') : 'Paused' }}
-                        </p>
-                    </div>
-
-                    @if ($item->is_active)
-                        @include('money.recurring._actions', ['item' => $item])
-                    @endif
-
-                    <a href="{{ route('money.recurring.index', ['edit' => $item->id]) }}" title="Edit"
-                        class="w-8 h-8 rounded-lg text-gray-500 hover:text-indigo-600 hover:bg-indigo-50 flex items-center justify-center"><i class="fas fa-pen text-xs"></i></a>
-                    <form method="POST" action="{{ route('money.recurring.destroy', $item) }}" data-confirm-delete>
-                        @csrf @method('DELETE')
-                        <button type="submit" title="Delete"
-                            class="w-8 h-8 rounded-lg text-gray-500 hover:text-rose-600 hover:bg-rose-50 flex items-center justify-center"><i class="fas fa-trash text-xs"></i></button>
-                    </form>
-                </div>
-            @empty
+        @if ($items->isEmpty())
+            <x-money.card>
                 <x-money.empty icon="fa-repeat" title="Nothing repeats yet"
                     message="Add rent or a monthly bill once, then post it with one tap when it comes due." />
-            @endforelse
-        </x-money.card>
+            </x-money.card>
+        @else
+            <ul class="grid grid-cols-1 gap-3 lg:grid-cols-2">
+                @foreach ($items as $item)
+                    @php
+                        $isDue = $item->is_active && $item->next_date->toDateString() <= $today;
+                        $into = in_array($item->type, ['income', 'borrow', 'collect'], true);
+                    @endphp
+                    <li class="rounded-2xl border bg-white p-4 shadow-sm {{ $isDue ? 'border-rose-200' : 'border-gray-200' }} {{ $item->is_active ? '' : 'opacity-60' }}">
+                        <div class="flex items-start gap-3">
+                            <span class="flex h-14 w-14 shrink-0 flex-col items-center justify-center rounded-xl {{ $isDue ? 'bg-rose-50 text-rose-800' : 'bg-slate-100 text-slate-700' }}">
+                                <span class="text-lg font-bold leading-none">{{ $item->next_date->format('d') }}</span>
+                                <span class="text-[11px] font-semibold">{{ $item->next_date->format('M') }}</span>
+                            </span>
+                            <div class="min-w-0 flex-1">
+                                <h2 class="truncate text-base font-bold text-slate-900">{{ $item->title }}</h2>
+                                <p class="truncate text-xs text-slate-500">
+                                    {{ collect([\App\Models\Money\Recurring::FREQUENCIES[$item->frequency] ?? $item->frequency, $item->category?->fullName(), $item->person?->name, $item->account?->name])->filter()->implode(' · ') }}
+                                </p>
+                                <p class="text-xs font-semibold {{ $isDue ? 'text-rose-700' : 'text-slate-600' }}">
+                                    {{ $item->is_active ? ($isDue ? 'Due ' : 'Next ') . $item->next_date->format('d M Y') : 'Paused' }}
+                                </p>
+                            </div>
+                            <p class="whitespace-nowrap text-lg font-bold tabular-nums {{ $item->type === 'transfer' ? 'text-slate-900' : ($into ? 'text-emerald-700' : 'text-rose-700') }}">{{ taka($item->amount) }}</p>
+                        </div>
+
+                        <div class="mt-3 flex flex-wrap items-center justify-end gap-2 border-t border-gray-100 pt-2">
+                            <span class="mr-auto"><x-money.type-badge :type="$item->type" /></span>
+                            @if ($item->is_active)
+                                @include('money.recurring._actions', ['item' => $item])
+                            @endif
+                            <a href="{{ route('money.recurring.index', ['edit' => $item->id]) }}" title="Edit" aria-label="Edit {{ $item->title }}"
+                                class="flex h-9 w-9 items-center justify-center rounded-lg text-slate-500 hover:bg-brand-50 hover:text-brand-700"><i class="fas fa-pen text-xs"></i></a>
+                            <form method="POST" action="{{ route('money.recurring.destroy', $item) }}" data-confirm-delete>
+                                @csrf @method('DELETE')
+                                <button type="submit" title="Delete" aria-label="Delete {{ $item->title }}" class="flex h-9 w-9 items-center justify-center rounded-lg text-slate-500 hover:bg-rose-50 hover:text-rose-600"><i class="fas fa-trash text-xs"></i></button>
+                            </form>
+                        </div>
+                    </li>
+                @endforeach
+            </ul>
+        @endif
     </div>
 @endsection

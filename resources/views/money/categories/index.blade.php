@@ -29,51 +29,52 @@
         openEdit(category) { this.form = { ...category }; this.open = true },
         get parentOptions() { return this.parents.filter(p => p.type === this.form.type && p.id !== this.form.id) },
     }">
-        <div class="page-head">
-            <div>
-                <h1 class="text-xl font-bold text-gray-900">Categories</h1>
-                <p class="text-sm text-gray-500">What money comes in for, and what it goes out on</p>
-            </div>
-            <div class="flex flex-wrap items-center gap-2">
-                <button type="button" x-on:click="openCreate('income')"
-                    class="inline-flex items-center gap-2 px-3.5 py-2 rounded-lg border border-brand-300 text-brand-700 text-sm font-semibold hover:bg-brand-50">
-                    <i class="fas fa-plus"></i>Income category
-                </button>
-                <button type="button" x-on:click="openCreate('expense')"
-                    class="inline-flex items-center gap-2 px-3.5 py-2 rounded-lg bg-rose-600 text-white text-sm font-semibold hover:bg-rose-700">
-                    <i class="fas fa-plus"></i>Expense category
-                </button>
-            </div>
-        </div>
+        @php
+            $spent = $expenseCategories->flatMap(fn ($c) => collect([$c])->concat($c->children))->sum(fn ($c) => (float) ($monthTotals[$c->id] ?? 0));
+            $earned = $incomeCategories->flatMap(fn ($c) => collect([$c])->concat($c->children))->sum(fn ($c) => (float) ($monthTotals[$c->id] ?? 0));
+        @endphp
 
-        <div class="grid grid-cols-1 lg:grid-cols-2 gap-4">
-            @foreach ([['expense', 'Expense categories', $expenseCategories], ['income', 'Income categories', $incomeCategories]] as [$type, $heading, $list])
-                <x-money.card :title="$heading" :subtitle="$list->count() . ' top level'" :padded="false">
+        <x-money.hero title="Categories" subtitle="কোন খাতে টাকা আসে আর যায়" icon="fa-tags" color="brand"
+            :stats="[
+                ['Spent this month', taka($spent), 'out'],
+                ['Earned this month', taka($earned), 'in'],
+                ['Expense categories', $expenseCategories->count(), 'plain'],
+                ['Income categories', $incomeCategories->count(), 'plain'],
+            ]">
+            <x-slot:actions>
+                <button type="button" x-on:click="openCreate('expense')" class="inline-flex items-center gap-2 rounded-lg bg-brand-700 px-4 py-2.5 text-sm font-semibold text-white hover:bg-brand-800"><i class="fas fa-plus"></i>Expense category</button>
+                <button type="button" x-on:click="openCreate('income')" class="inline-flex items-center gap-2 rounded-lg bg-white/10 px-3.5 py-2.5 text-sm font-semibold text-white ring-1 ring-white/20 hover:bg-white/20"><i class="fas fa-plus"></i>Income category</button>
+            </x-slot:actions>
+        </x-money.hero>
+
+        <div class="grid grid-cols-1 items-start gap-4 lg:grid-cols-2">
+            @foreach ([['expense', 'Expense categories', $expenseCategories, 'text-rose-700'], ['income', 'Income categories', $incomeCategories, 'text-emerald-700']] as [$type, $heading, $list, $tone])
+                <x-money.card :title="$heading" :subtitle="$list->count() . ' top level · amounts are for ' . now()->format('F')" :padded="false">
                     @forelse ($list as $category)
-                        <div class="border-b border-gray-50 last:border-0">
-                            <div class="flex items-center gap-3 px-5 py-3 {{ $category->is_active ? '' : 'opacity-60' }}">
-                                <span class="w-2.5 h-2.5 rounded-full shrink-0"
-                                    style="background: {{ $category->displayColor() }}"></span>
-                                <p class="text-sm font-semibold text-gray-900 flex-1 truncate">
+                        <div class="border-b border-gray-100 last:border-0">
+                            <div class="flex items-center gap-3 px-4 py-2.5 {{ $category->is_active ? '' : 'opacity-60' }}">
+                                <span class="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl text-sm font-bold text-white" style="background: {{ $category->displayColor() }}">{{ mb_strtoupper(mb_substr($category->name, 0, 1)) }}</span>
+                                <p class="min-w-0 flex-1 truncate text-sm font-semibold text-slate-900">
                                     {{ $category->name }}
-                                    @unless ($category->is_active)
-                                        <span class="ml-1 text-[11px] font-normal text-gray-500">(inactive)</span>
-                                    @endunless
+                                    @unless ($category->is_active)<span class="ml-1 text-[11px] font-normal text-slate-500">(inactive)</span>@endunless
                                 </p>
+                                @php $total = (float) ($monthTotals[$category->id] ?? 0); @endphp
+                                <p class="text-sm font-bold tabular-nums {{ $total > 0 ? $tone : 'text-slate-300' }}">{{ $total > 0 ? taka($total) : '—' }}</p>
                                 @include('money.categories._actions', ['category' => $category])
                             </div>
 
                             @foreach ($category->children as $child)
-                                <div class="flex items-center gap-3 pl-12 pr-5 py-2 bg-gray-50/40 {{ $child->is_active ? '' : 'opacity-60' }}">
-                                    <span class="w-2 h-2 rounded-full shrink-0" style="background: {{ $child->displayColor() }}"></span>
-                                    <p class="text-xs text-gray-700 flex-1 truncate">{{ $child->name }}</p>
+                                @php $total = (float) ($monthTotals[$child->id] ?? 0); @endphp
+                                <div class="flex items-center gap-3 bg-gray-50 py-2 pl-14 pr-4 {{ $child->is_active ? '' : 'opacity-60' }}">
+                                    <span class="h-2 w-2 shrink-0 rounded-full" style="background: {{ $child->displayColor() }}"></span>
+                                    <p class="min-w-0 flex-1 truncate text-xs text-slate-700">{{ $child->name }}</p>
+                                    <p class="text-xs font-semibold tabular-nums {{ $total > 0 ? $tone : 'text-slate-300' }}">{{ $total > 0 ? taka($total) : '—' }}</p>
                                     @include('money.categories._actions', ['category' => $child])
                                 </div>
                             @endforeach
                         </div>
                     @empty
-                        <x-money.empty icon="fa-tags" title="No {{ $type }} categories"
-                            message="Add a few so entries can be grouped in reports." />
+                        <x-money.empty icon="fa-tags" title="No {{ $type }} categories" message="Add a few so entries can be grouped in reports." />
                     @endforelse
                 </x-money.card>
             @endforeach

@@ -23,51 +23,37 @@
         $expenseChange = $change($summary['expense'], $previous['expense']);
     @endphp
 
-    <div class="page-head">
-        <div class="flex items-center gap-2">
-            <a href="{{ route('money.reports.monthly', ['month' => $month->copy()->subMonth()->format('Y-m')]) }}" aria-label="Previous month"
-                class="w-9 h-9 rounded-lg border border-gray-300 bg-white text-gray-600 hover:bg-gray-50 flex items-center justify-center">
-                <i class="fas fa-chevron-left text-xs"></i>
-            </a>
-            <div>
-                <h1 class="text-xl font-bold text-gray-900">{{ $month->format('F Y') }}</h1>
-                <p class="text-sm text-gray-500">{{ $summary['entries'] }} entries recorded</p>
+    @php
+        $versus = fn (?array $c) => $c ? ($c['up'] ? '▲' : '▼') . ' ' . $c['pct'] . '% vs last month' : 'No comparison';
+        $kept = $summary['income'] > 0 ? round($summary['net'] / $summary['income'] * 100) : null;
+    @endphp
+
+    <x-money.hero :title="$month->format('F Y')" :subtitle="$summary['entries'] . ' entries · মাসের report'" icon="fa-chart-column" color="brand"
+        :stats="[
+            ['Income', taka($summary['income']), 'in'],
+            ['Expense', taka($summary['expense']), 'out'],
+            ['Saved', taka($summary['net']), $summary['net'] >= 0 ? 'in' : 'out'],
+            ['Charges + VAT', taka($summary['fees'] + $summary['vat']), 'plain'],
+        ]">
+        <x-slot:meta>
+            <div class="border-white/15 text-xs text-slate-300 lg:ml-auto lg:border-l lg:pl-8">
+                <p><span class="font-semibold text-slate-400">Income</span> {{ $versus($incomeChange) }}</p>
+                <p><span class="font-semibold text-slate-400">Expense</span> {{ $versus($expenseChange) }}</p>
+                <p><span class="font-semibold text-slate-400">Kept</span> {{ $kept === null ? 'No income logged' : $kept . '% of income' }}</p>
             </div>
-            <a href="{{ route('money.reports.monthly', ['month' => $month->copy()->addMonth()->format('Y-m')]) }}" aria-label="Next month"
-                class="w-9 h-9 rounded-lg border border-gray-300 bg-white text-gray-600 hover:bg-gray-50 flex items-center justify-center">
-                <i class="fas fa-chevron-right text-xs"></i>
-            </a>
-        </div>
-
-        <div class="flex flex-wrap items-center gap-2">
+        </x-slot:meta>
+        <x-slot:actions>
+            <a href="{{ route('money.reports.monthly', ['month' => $month->copy()->subMonth()->format('Y-m')]) }}" class="inline-flex items-center gap-2 rounded-lg bg-white/10 px-3.5 py-2.5 text-sm font-semibold text-white ring-1 ring-white/20 hover:bg-white/20" aria-label="Previous month"><i class="fas fa-chevron-left"></i></a>
             <form method="GET">
-                <input type="month" name="month" aria-label="Month shown" value="{{ $month->format('Y-m') }}" onchange="this.form.submit()"
-                    class="rounded-lg border border-gray-300 px-3 py-2 text-sm focus:border-brand-500 focus:ring-2 focus:ring-brand-100 focus:outline-none">
+                <input type="month" name="month" aria-label="Month shown" value="{{ $month->format('Y-m') }}" onchange="this.form.submit()" class="rounded-lg border-0 bg-white px-3 py-2 text-sm font-semibold text-slate-900 focus:ring-2 focus:ring-brand-400">
             </form>
-            <a href="{{ route('money.reports.monthly.print', ['month' => $month->format('Y-m')]) }}" target="_blank" rel="noopener"
-                class="inline-flex items-center gap-2 px-3.5 py-2 rounded-lg border border-gray-300 bg-white text-sm font-semibold text-gray-700 hover:bg-gray-50">
-                <i class="fas fa-print"></i>Print
-            </a>
-            <a href="{{ route('money.reports.export', ['from' => $month->toDateString(), 'to' => $month->copy()->endOfMonth()->toDateString()]) }}"
-                class="inline-flex items-center gap-2 px-3.5 py-2 rounded-lg border border-gray-300 bg-white text-sm font-semibold text-gray-700 hover:bg-gray-50">
-                <i class="fas fa-file-csv"></i>Export
-            </a>
-        </div>
-    </div>
+            <a href="{{ route('money.reports.monthly', ['month' => $month->copy()->addMonth()->format('Y-m')]) }}" class="inline-flex items-center gap-2 rounded-lg bg-white/10 px-3.5 py-2.5 text-sm font-semibold text-white ring-1 ring-white/20 hover:bg-white/20" aria-label="Next month"><i class="fas fa-chevron-right"></i></a>
+            <a href="{{ route('money.reports.monthly.print', ['month' => $month->format('Y-m')]) }}" target="_blank" rel="noopener" class="inline-flex items-center gap-2 rounded-lg bg-brand-700 px-4 py-2.5 text-sm font-semibold text-white hover:bg-brand-800"><i class="fas fa-print"></i>Print</a>
+            <a href="{{ route('money.reports.export', ['from' => $month->toDateString(), 'to' => $month->copy()->endOfMonth()->toDateString()]) }}" class="inline-flex items-center gap-2 rounded-lg bg-white/10 px-3.5 py-2.5 text-sm font-semibold text-white ring-1 ring-white/20 hover:bg-white/20"><i class="fas fa-file-csv"></i>Export</a>
+        </x-slot:actions>
+    </x-money.hero>
 
-    <div class="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 gap-4">
-        <x-money.stat label="Income" :value="taka($summary['income'])" icon="fa-arrow-down" tone="emerald"
-            :sub="$incomeChange ? ($incomeChange['up'] ? '▲' : '▼') . ' ' . $incomeChange['pct'] . '% vs last month' : 'No comparison'" />
-        <x-money.stat label="Expense" :value="taka($summary['expense'])" icon="fa-arrow-up" tone="rose"
-            :sub="$expenseChange ? ($expenseChange['up'] ? '▲' : '▼') . ' ' . $expenseChange['pct'] . '% vs last month' : 'No comparison'" />
-        <x-money.stat label="Saved" :value="taka($summary['net'])" icon="fa-piggy-bank"
-            :tone="$summary['net'] >= 0 ? 'emerald' : 'rose'"
-            :sub="$summary['income'] > 0 ? round($summary['net'] / $summary['income'] * 100) . '% of income kept' : 'No income logged'" />
-        <x-money.stat label="Charges + VAT" :value="taka($summary['fees'] + $summary['vat'])" icon="fa-receipt" tone="amber"
-            :sub="'Charges ' . taka($summary['fees']) . ' · VAT ' . taka($summary['vat'])" />
-    </div>
-
-    <div class="grid grid-cols-1 sm:grid-cols-4 gap-4 mt-4">
+    <div class="grid grid-cols-2 gap-3 xl:grid-cols-4">
         <x-money.stat label="Lent out" :value="taka($summary['lent'])" icon="fa-hand-holding-dollar" tone="amber" />
         <x-money.stat label="Collected back" :value="taka($summary['collected'])" icon="fa-arrow-rotate-left" tone="cyan" />
         <x-money.stat label="Borrowed" :value="taka($summary['borrowed'])" icon="fa-hand-holding-heart" tone="indigo" />
@@ -77,7 +63,7 @@
     {{-- Day-by-day bars for the month --}}
     <x-money.card title="Day by day" subtitle="Income against expense, {{ $month->format('F') }}" class="mt-4">
         <div class="overflow-x-auto">
-            <div class="flex items-end gap-1 h-40 min-w-[600px]">
+            <div class="flex h-44 min-w-[600px] items-end gap-1">
                 @foreach ($daily as $entry)
                     <div class="flex-1 flex flex-col items-center gap-1 group">
                         <div class="w-full flex items-end justify-center gap-0.5 h-32">

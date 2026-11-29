@@ -14,54 +14,26 @@
         $dayOut = $summary['expense'] + $summary['lent'] + $summary['repaid'] + $summary['fees'] + $summary['vat'];
     @endphp
 
-    {{-- Date navigator --}}
-    <div class="page-head">
-        <div class="flex items-center gap-2">
-            <a href="{{ route('money.day', ['date' => $prev->toDateString()]) }}"
-                class="w-9 h-9 rounded-lg border border-gray-300 bg-white text-gray-600 hover:bg-gray-50 flex items-center justify-center"
-                title="{{ $prev->format('d M Y') }}"><i class="fas fa-chevron-left text-xs"></i></a>
-
-            <div>
-                <h1 class="text-xl font-bold text-gray-900">{{ $day->format('d F Y') }}</h1>
-                <p class="text-sm text-gray-500">
-                    {{ $day->format('l') }}
-                    @if ($isToday) · <span class="text-brand-700 font-semibold">Today</span> @endif
-                </p>
-            </div>
-
-            <a href="{{ route('money.day', ['date' => $next->toDateString()]) }}"
-                class="w-9 h-9 rounded-lg border border-gray-300 bg-white text-gray-600 hover:bg-gray-50 flex items-center justify-center"
-                title="{{ $next->format('d M Y') }}"><i class="fas fa-chevron-right text-xs"></i></a>
-        </div>
-
-        <div class="flex flex-wrap items-center gap-2">
+    <x-money.hero :title="$day->format('d F Y')" :subtitle="$day->format('l') . ($isToday ? ' · Today' : '') . ' · দিনের হিসাব'" icon="fa-calendar-day" color="brand"
+        :stats="[
+            ['Money in', taka($dayIn), 'in'],
+            [$summary['fees'] + $summary['vat'] > 0 ? 'Money out (with ' . taka($summary['fees'] + $summary['vat']) . ' charge + VAT)' : 'Money out', taka($dayOut), 'out'],
+            ['Day net', taka($dayIn - $dayOut), $dayIn - $dayOut >= 0 ? 'in' : 'out'],
+            ['Balance after this day', taka($closingBalance), 'plain'],
+        ]">
+        <x-slot:actions>
+            <a href="{{ route('money.day', ['date' => $prev->toDateString()]) }}" class="inline-flex items-center gap-2 rounded-lg bg-white/10 px-3.5 py-2.5 text-sm font-semibold text-white ring-1 ring-white/20 hover:bg-white/20" title="{{ $prev->format('d M Y') }}" aria-label="Previous day"><i class="fas fa-chevron-left"></i></a>
             {{-- Jumping to a date is a plain GET, so the picker just navigates. --}}
             <input type="date" value="{{ $day->toDateString() }}" aria-label="Jump to date"
-                onchange="if (this.value) window.location = '{{ url('day') }}/' + this.value"
-                class="rounded-lg border border-gray-300 px-3 py-2 text-sm focus:border-brand-500 focus:ring-2 focus:ring-brand-100 focus:outline-none">
-
-            <a href="{{ route('money.day.print', ['date' => $day->toDateString()]) }}" target="_blank" rel="noopener"
-                class="inline-flex items-center gap-2 px-3.5 py-2 rounded-lg border border-gray-300 bg-white text-sm font-semibold text-gray-700 hover:bg-gray-50">
-                <i class="fas fa-print"></i>Print
-            </a>
-
+                onchange="if (this.value) window.location = '{{ url('day') }}/' + this.value" class="rounded-lg border-0 bg-white px-3 py-2 text-sm font-semibold text-slate-900 focus:ring-2 focus:ring-brand-400">
+            <a href="{{ route('money.day', ['date' => $next->toDateString()]) }}" class="inline-flex items-center gap-2 rounded-lg bg-white/10 px-3.5 py-2.5 text-sm font-semibold text-white ring-1 ring-white/20 hover:bg-white/20" title="{{ $next->format('d M Y') }}" aria-label="Next day"><i class="fas fa-chevron-right"></i></a>
             @unless ($isToday)
-                <a href="{{ route('money.day') }}"
-                    class="px-3.5 py-2 rounded-lg border border-gray-300 bg-white text-sm font-semibold text-gray-700 hover:bg-gray-50">Today</a>
+                <a href="{{ route('money.day') }}" class="inline-flex items-center gap-2 rounded-lg bg-white/10 px-3.5 py-2.5 text-sm font-semibold text-white ring-1 ring-white/20 hover:bg-white/20">Today</a>
             @endunless
-        </div>
-    </div>
-
-    {{-- The day in four numbers --}}
-    <div class="grid grid-cols-2 xl:grid-cols-4 gap-4 mb-4">
-        <x-money.stat label="Money in" :value="taka($dayIn)" icon="fa-arrow-down" tone="emerald" />
-        <x-money.stat label="Money out" :value="taka($dayOut)" icon="fa-arrow-up" tone="rose"
-            :sub="$summary['fees'] + $summary['vat'] > 0 ? 'includes ' . taka($summary['fees'] + $summary['vat']) . ' charges and VAT' : null" />
-        <x-money.stat label="Day net" :value="taka($dayIn - $dayOut)" icon="fa-scale-balanced"
-            :tone="$dayIn - $dayOut >= 0 ? 'emerald' : 'rose'" />
-        <x-money.stat label="Balance after this day" :value="taka($closingBalance)" icon="fa-wallet" tone="slate"
-            sub="All counted accounts" />
-    </div>
+            <a href="{{ route('money.day.print', ['date' => $day->toDateString()]) }}" target="_blank" rel="noopener" class="inline-flex items-center gap-2 rounded-lg bg-white/10 px-3.5 py-2.5 text-sm font-semibold text-white ring-1 ring-white/20 hover:bg-white/20"><i class="fas fa-print"></i>Print</a>
+            <a href="{{ route('money.transactions.create', ['date' => $day->toDateString()]) }}" class="inline-flex items-center gap-2 rounded-lg bg-brand-700 px-4 py-2.5 text-sm font-semibold text-white hover:bg-brand-800"><i class="fas fa-plus"></i>Add entry</a>
+        </x-slot:actions>
+    </x-money.hero>
 
     <div class="grid grid-cols-1 lg:grid-cols-3 gap-4">
         <div class="lg:col-span-2 space-y-4">
