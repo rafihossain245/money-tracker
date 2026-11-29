@@ -16,7 +16,7 @@
     @endif
     @if ($actionLabel && $actionHref)
         <a href="{{ $actionHref }}"
-            class="mt-4 inline-flex items-center gap-2 px-3.5 py-2 rounded-lg bg-emerald-700 text-white text-xs font-semibold hover:bg-emerald-800">
+            class="mt-4 inline-flex items-center gap-2 px-3.5 py-2 rounded-lg bg-brand-700 text-white text-xs font-semibold hover:bg-brand-800">
             <i class="fas fa-plus"></i>{{ $actionLabel }}
         </a>
     @endif

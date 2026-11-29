@@ -30,11 +30,11 @@
 @endphp
 
 @if ($current)
-    <nav aria-label="Section" class="mb-4 flex gap-1 overflow-x-auto rounded-xl border border-gray-200 bg-white p-1 shadow-sm">
+    <nav aria-label="Section" class="mb-4 flex gap-1 overflow-x-auto [scrollbar-width:none] rounded-xl border border-gray-200 bg-white p-1 shadow-sm">
         @foreach ($current as [$route, $pattern, $icon, $label])
             @php $active = request()->routeIs($pattern); @endphp
             <a href="{{ route($route) }}" @if ($active) aria-current="page" @endif
-                class="inline-flex shrink-0 items-center gap-2 rounded-lg px-3.5 py-2 text-sm font-semibold transition {{ $active ? 'bg-emerald-700 text-white shadow-sm' : 'text-gray-700 hover:bg-emerald-50 hover:text-emerald-900' }}">
+                class="inline-flex shrink-0 items-center gap-2 rounded-lg px-3.5 py-2 text-sm font-semibold transition {{ $active ? 'bg-brand-700 text-white shadow-sm' : 'text-gray-700 hover:bg-brand-50 hover:text-brand-900' }}">
                 <i class="fas {{ $icon }} text-xs"></i>{{ $label }}
             </a>
         @endforeach

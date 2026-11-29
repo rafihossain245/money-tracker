@@ -6,7 +6,7 @@
 
 @section('main-content')
     @php
-        $input = 'w-full rounded-lg border border-gray-300 px-3 py-2 text-sm focus:border-emerald-500 focus:ring-2 focus:ring-emerald-100 focus:outline-none';
+        $input = 'w-full rounded-lg border border-gray-300 px-3 py-2 text-sm focus:border-brand-500 focus:ring-2 focus:ring-brand-100 focus:outline-none';
         $label = 'block text-xs font-semibold text-gray-700 mb-1';
         $value = fn (string $key, $default = '') => old($key, $editing?->{$key} ?? $default);
         $today = now()->toDateString();
@@ -19,7 +19,7 @@
                 <p class="text-sm text-gray-500">বাসা ভাড়া, bill, salary — যা বারবার আসে</p>
             </div>
             <button type="button" @click="open = !open"
-                class="inline-flex items-center gap-2 px-3.5 py-2 rounded-lg bg-emerald-700 text-white text-sm font-semibold hover:bg-emerald-800">
+                class="inline-flex items-center gap-2 px-3.5 py-2 rounded-lg bg-brand-700 text-white text-sm font-semibold hover:bg-brand-800">
                 <i class="fas fa-plus"></i>New
             </button>
         </div>
@@ -123,7 +123,7 @@
                     @endif
 
                     <div class="sm:col-span-2 flex gap-2">
-                        <button type="submit" class="px-4 py-2 rounded-lg bg-emerald-700 text-white text-sm font-semibold hover:bg-emerald-800">Save</button>
+                        <button type="submit" class="px-4 py-2 rounded-lg bg-brand-700 text-white text-sm font-semibold hover:bg-brand-800">Save</button>
                         @if ($editing)
                             <a href="{{ route('money.recurring.index') }}" class="px-4 py-2 rounded-lg border border-gray-300 text-sm font-semibold text-gray-700">Cancel</a>
                         @endif

@@ -25,7 +25,7 @@
                 <h1 class="text-xl font-bold text-gray-900">{{ $day->format('d F Y') }}</h1>
                 <p class="text-sm text-gray-500">
                     {{ $day->format('l') }}
-                    @if ($isToday) · <span class="text-emerald-700 font-semibold">Today</span> @endif
+                    @if ($isToday) · <span class="text-brand-700 font-semibold">Today</span> @endif
                 </p>
             </div>
 
@@ -38,7 +38,7 @@
             {{-- Jumping to a date is a plain GET, so the picker just navigates. --}}
             <input type="date" value="{{ $day->toDateString() }}" aria-label="Jump to date"
                 onchange="if (this.value) window.location = '{{ url('day') }}/' + this.value"
-                class="rounded-lg border border-gray-300 px-3 py-2 text-sm focus:border-emerald-500 focus:ring-2 focus:ring-emerald-100 focus:outline-none">
+                class="rounded-lg border border-gray-300 px-3 py-2 text-sm focus:border-brand-500 focus:ring-2 focus:ring-brand-100 focus:outline-none">
 
             <a href="{{ route('money.day.print', ['date' => $day->toDateString()]) }}" target="_blank" rel="noopener"
                 class="inline-flex items-center gap-2 px-3.5 py-2 rounded-lg border border-gray-300 bg-white text-sm font-semibold text-gray-700 hover:bg-gray-50">
@@ -70,7 +70,7 @@
                 :subtitle="$entries->count() . ' ' . \Illuminate\Support\Str::plural('entry', $entries->count())" :padded="false">
                 <x-slot:action>
                     <a href="{{ route('money.transactions.create', ['date' => $day->toDateString()]) }}"
-                        class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-emerald-700 text-white text-xs font-semibold hover:bg-emerald-800">
+                        class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-brand-700 text-white text-xs font-semibold hover:bg-brand-800">
                         <i class="fas fa-plus"></i>Add
                     </a>
                 </x-slot:action>
@@ -89,7 +89,7 @@
             {{-- Quick add, folded away until needed --}}
             <div x-data="{ open: {{ $errors->any() ? 'true' : 'false' }} }">
                 <button type="button" @click="open = !open"
-                    class="w-full flex items-center justify-between gap-2 px-5 py-3 rounded-xl border border-dashed border-gray-300 bg-white text-sm font-semibold text-gray-700 hover:border-emerald-400 hover:text-emerald-700 transition">
+                    class="w-full flex items-center justify-between gap-2 px-5 py-3 rounded-xl border border-dashed border-gray-300 bg-white text-sm font-semibold text-gray-700 hover:border-brand-400 hover:text-brand-700 transition">
                     <span class="flex items-center gap-2"><i class="fas fa-plus-circle"></i>Quick add to this day</span>
                     <i class="fas fa-chevron-down text-xs transition" :class="open && 'rotate-180'"></i>
                 </button>
@@ -137,7 +137,7 @@
                     @php $rowDate = \Illuminate\Support\Carbon::parse($row->txn_date); @endphp
                     <a href="{{ route('money.day', ['date' => $rowDate->toDateString()]) }}"
                         class="flex items-center justify-between gap-3 px-5 py-2.5 border-b border-gray-50 last:border-0 hover:bg-gray-50/80 transition
-                               {{ $rowDate->isSameDay($day) ? 'bg-emerald-50/60' : '' }}">
+                               {{ $rowDate->isSameDay($day) ? 'bg-brand-50' : '' }}">
                         <div class="min-w-0">
                             <p class="text-sm font-semibold text-gray-800">{{ $rowDate->format('d M Y') }}</p>
                             <p class="text-[11px] text-gray-500">{{ $rowDate->format('l') }}</p>

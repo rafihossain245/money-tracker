@@ -27,11 +27,11 @@
         <div><span>Brought forward</span><strong>{{ bd_number(abs($brought), 2) }} {{ $side($brought) }}</strong></div>
         <div><span>আমি দিয়েছি</span><strong>{{ bd_number($in, 2) }}</strong></div>
         <div><span>আমি নিয়েছি</span><strong>{{ bd_number($out, 2) }}</strong></div>
-        <div><span>Closing</span><strong>{{ abs($closing) < 0.01 ? 'Settled' : bd_number(abs($closing), 2) . ' ' . $side($closing) }}</strong></div>
+        <div class="is-closing"><span>Closing</span><strong>{{ abs($closing) < 0.01 ? 'Settled' : bd_number(abs($closing), 2) . ' ' . $side($closing) }}</strong></div>
     </div>
 
     <div class="scroll">
-        <table>
+        <table class="ledger">
             <thead>
                 <tr>
                     <th>Date</th>

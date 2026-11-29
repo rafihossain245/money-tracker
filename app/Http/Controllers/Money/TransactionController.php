@@ -70,6 +70,8 @@ class TransactionController extends Controller
                 'person_id' => $request->input('person_id'),
             ]),
             'returnAccountId' => $returnAccount?->id,
+            'recent' => Transaction::owned()->with(['account', 'toAccount', 'category.parent', 'person'])
+                ->orderByDesc('id')->limit(8)->get(),
         ] + $this->pickers());
     }
 

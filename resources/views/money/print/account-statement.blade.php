@@ -13,32 +13,34 @@
 @section('content')
     <div class="meta">
         <div>
-            <h2>Account</h2>
+            <h2>Account details</h2>
             <div class="strong">{{ $account->name }}</div>
-            <div class="muted">{{ $account->typeLabel() }}@if ($account->account_number) · {{ $account->account_number }}@endif</div>
+            <div class="muted">{{ $account->typeLabel() }}</div>
         </div>
-        <div class="num">
-            <h2>Currency</h2>
-            <div>BDT (৳)</div>
-        </div>
+        <table class="meta-table">
+            @if ($account->account_number)<tr><td>Account no.</td><td>{{ $account->account_number }}</td></tr>@endif
+            <tr><td>Period</td><td>{{ $period }}</td></tr>
+            <tr><td>Generated</td><td>{{ now()->format('d M Y') }}</td></tr>
+            <tr><td>Printed by</td><td>{{ auth()->user()->name }}</td></tr>
+        </table>
     </div>
 
     <div class="summary">
-        <div><span>{{ $from ? 'Brought forward' : 'Opening balance' }}</span><strong>{{ bd_number($brought, 2) }}</strong></div>
-        <div><span>Total deposit</span><strong>{{ bd_number($in, 2) }}</strong></div>
-        <div><span>Total withdrawal</span><strong>{{ bd_number($out, 2) }}</strong></div>
-        <div><span>Closing balance</span><strong>{{ bd_number($closing, 2) }}</strong></div>
+        <div><span>{{ $from ? 'Brought forward' : 'Opening balance' }}</span><strong>৳{{ bd_number($brought, 2) }}</strong></div>
+        <div><span>Total debit (in)</span><strong>৳{{ bd_number($in, 2) }}</strong></div>
+        <div><span>Total credit (out)</span><strong>৳{{ bd_number($out, 2) }}</strong></div>
+        <div class="is-closing"><span>Closing balance</span><strong>৳{{ bd_number($closing, 2) }}</strong></div>
     </div>
 
     <div class="scroll">
-        <table>
+        <table class="ledger">
             <thead>
                 <tr>
                     <th>Date</th>
                     <th>Particulars</th>
                     <th>Ref</th>
-                    <th class="num">Withdrawal</th>
-                    <th class="num">Deposit</th>
+                    <th class="num">Debit (in)</th>
+                    <th class="num">Credit (out)</th>
                     <th class="num">Balance</th>
                 </tr>
             </thead>
@@ -66,8 +68,8 @@
                         <td class="nowrap">{{ $txn->txn_date->format('d M Y') }}</td>
                         <td>{{ $txn->title }}<div class="detail">{{ $detail }}</div></td>
                         <td>{{ $txn->reference }}</td>
-                        <td class="num">{{ $row['delta'] < 0 ? bd_number(abs($row['delta']), 2) : '' }}</td>
                         <td class="num">{{ $row['delta'] > 0 ? bd_number($row['delta'], 2) : '' }}</td>
+                        <td class="num">{{ $row['delta'] < 0 ? bd_number(abs($row['delta']), 2) : '' }}</td>
                         <td class="num">{{ bd_number($row['balance'], 2) }}</td>
                     </tr>
                 @empty
@@ -77,13 +79,30 @@
             <tfoot>
                 <tr>
                     <td colspan="3">Total · {{ $rows->count() }} {{ \Illuminate\Support\Str::plural('entry', $rows->count()) }}</td>
-                    <td class="num">{{ bd_number($out, 2) }}</td>
                     <td class="num">{{ bd_number($in, 2) }}</td>
+                    <td class="num">{{ bd_number($out, 2) }}</td>
                     <td class="num">{{ bd_number($closing, 2) }}</td>
                 </tr>
             </tfoot>
         </table>
     </div>
 
-    <div class="words"><strong>Closing balance in words:</strong> {{ taka_in_words($closing) }}</div>
+    <div class="bottom">
+        <div>
+            <div class="band">Closing balance in words</div>
+            <div>{{ taka_in_words($closing) }}</div>
+            <div class="note">Please check this statement against your own records. If an entry looks wrong, correct it in the app and print again.</div>
+        </div>
+        <div>
+            <div class="band">Summary</div>
+            <table class="totals">
+                <tr><td>{{ $from ? 'Brought forward' : 'Opening balance' }}</td><td class="num">৳{{ bd_number($brought, 2) }}</td></tr>
+                <tr><td>Total debit (in)</td><td class="num">৳{{ bd_number($in, 2) }}</td></tr>
+                <tr><td>Total credit (out)</td><td class="num">৳{{ bd_number($out, 2) }}</td></tr>
+                <tr><td>Closing balance</td><td class="num">৳{{ bd_number($closing, 2) }}</td></tr>
+            </table>
+        </div>
+    </div>
+
+    <div class="sign"><div>Authorised signature<span>For {{ auth()->user()->name }}</span></div></div>
 @endsection

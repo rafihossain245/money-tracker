@@ -10,18 +10,18 @@
 
         <div class="flex items-center justify-between gap-2 text-sm">
             <label class="flex items-center gap-2 text-gray-700">
-                <input type="checkbox" name="remember" value="1" class="h-4 w-4 accent-emerald-800">
+                <input type="checkbox" name="remember" value="1" class="h-4 w-4 accent-brand-700">
                 Keep me signed in
             </label>
-            <a href="{{ route('password.request') }}" class="font-semibold text-emerald-800 underline">Forgot password?</a>
+            <a href="{{ route('password.request') }}" class="font-semibold text-brand-700 underline">Forgot password?</a>
         </div>
 
-        <button type="submit" class="w-full rounded-lg bg-emerald-900 py-2.5 text-sm font-semibold text-white hover:bg-emerald-800">Sign in</button>
+        <button type="submit" class="w-full rounded-lg bg-brand-700 py-2.5 text-sm font-semibold text-white hover:bg-brand-800">Sign in</button>
     </form>
 
     @if (config('billing.registration_open'))
         <p class="mt-5 text-center text-sm text-gray-600">
-            New here? <a href="{{ route('register') }}" class="font-semibold text-emerald-800 underline">Start a free trial</a>
+            New here? <a href="{{ route('register') }}" class="font-semibold text-brand-700 underline">Start a free trial</a>
         </p>
     @endif
 @endsection

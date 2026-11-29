@@ -6,170 +6,171 @@
 
 @section('main-content')
     @php
-        $filtered = $from || $to;
-        $periodText = $filtered
-            ? ($from?->format('d M Y') ?? 'Beginning') . ' — ' . ($to?->format('d M Y') ?? 'Today')
-            : 'All periods';
+        $period = array_filter(['from' => $from?->toDateString(), 'to' => $to?->toDateString()]);
         $url = fn (array $query = []) => route('money.accounts.ledger', ['account' => $account] + $query);
-        $printQuery = $filtered ? array_filter(['from' => $from?->toDateString(), 'to' => $to?->toDateString()]) : ['all' => 1];
-        $th = 'border-b border-gray-200 px-3 py-2.5 text-xs font-semibold uppercase tracking-wide text-gray-600';
+        $printUrl = route('money.accounts.statement', ['account' => $account] + ($period ?: ['all' => 1]));
+        $latest = $rows->last();
+        $th = 'border-b border-gray-200 px-3 py-3 text-xs font-semibold text-slate-500';
+        $action = 'inline-flex items-center gap-2 rounded-lg px-4 py-2.5 text-sm font-semibold';
     @endphp
 
-    <a href="{{ route('money.accounts.index') }}" class="mb-3 inline-flex items-center gap-1.5 text-sm font-semibold text-emerald-800 hover:underline">
-        <i class="fas fa-arrow-left"></i>Back to Accounts
-    </a>
+    @include('money.accounts._strip', ['selected' => $account->id])
 
-    @include('money._period-filter')
-
-    {{-- Report header --}}
-    <div class="mb-4 flex flex-wrap items-center justify-between gap-3 rounded-xl bg-gradient-to-r from-emerald-900 to-emerald-700 px-5 py-5 text-white">
-        <div class="min-w-0">
-            <h1 class="text-xl font-bold"><i class="fas fa-file-invoice mr-2"></i>{{ $account->name }} — Statement</h1>
-            <p class="mt-1 text-sm text-emerald-50">{{ $periodText }} · Generated {{ now()->format('d M Y, g:i A') }}</p>
-        </div>
-        <div class="flex flex-wrap gap-2">
-            <a href="{{ route('money.accounts.statement', ['account' => $account] + $printQuery) }}" target="_blank" rel="noopener"
-                class="inline-flex items-center gap-2 rounded-lg border border-white/40 bg-white/15 px-4 py-2 text-sm font-semibold hover:bg-white/25">
-                <i class="fas fa-print"></i>Print Statement
-            </a>
-            @if ($account->is_active)
-                <a href="{{ route('money.transactions.create', ['account_id' => $account->id, 'return_account_id' => $account->id]) }}"
-                    class="inline-flex items-center gap-2 rounded-lg bg-white px-4 py-2 text-sm font-bold text-emerald-900 hover:bg-emerald-50">
-                    <i class="fas fa-plus"></i>Add entry
-                </a>
-            @endif
-        </div>
-    </div>
-
-    {{-- Account information --}}
-    <div class="mb-4 rounded-xl border border-gray-200 bg-white px-5 py-4 shadow-sm">
-        <dl class="flex flex-wrap items-center gap-x-8 gap-y-3">
-            @foreach (array_filter([
-                'Account Name' => $account->name,
-                'Account Number' => $account->account_number,
-                'Type' => $account->typeLabel(),
-                'Total Transactions' => (string) $rows->count(),
-            ], 'strlen') as $term => $value)
-                <div>
-                    <dt class="text-[11px] font-bold uppercase tracking-wide text-gray-500">{{ $term }}</dt>
-                    <dd class="text-sm font-bold text-gray-900">{{ $value }}</dd>
+    <div x-data="{ milan: {{ $errors->has('actual') ? 'true' : 'false' }} }">
+        <x-money.hero :title="$account->name" :icon="$account->displayIcon()" :color="$account->displayColor()"
+            :subtitle="collect([$account->typeLabel(), $account->account_number])->filter()->implode(' · ')"
+            :stats="[
+                ['Received today', taka($today['in'], 2), 'in'],
+                ['Paid today', taka($today['out'], 2), 'out'],
+                ['Entries', $rows->count(), 'plain'],
+                [$from ? 'Brought forward' : 'Opening balance', taka($brought, 2), 'plain'],
+                ['Money in', taka($in, 2), 'in'],
+                ['Money out', taka($out, 2), 'out'],
+                ['Closing balance', taka($closing, 2), 'accent'],
+            ]">
+            <x-slot:meta>
+                <div class="border-white/15 lg:border-l lg:pl-8">
+                    <p class="text-xs font-semibold text-slate-400">Current balance</p>
+                    <p class="text-2xl font-bold tabular-nums">{{ taka($account->current_balance, 2) }}</p>
                 </div>
-            @endforeach
-            <div class="sm:ml-auto sm:text-right">
-                <dt class="text-[11px] font-bold uppercase tracking-wide text-gray-500">Current Balance</dt>
-                <dd class="text-lg font-extrabold {{ (float) $account->current_balance < 0 ? 'text-rose-700' : 'text-emerald-800' }}">{{ taka($account->current_balance, 2) }}</dd>
-            </div>
-        </dl>
+                @if ($latest)
+                    <div class="min-w-0 border-white/15 lg:border-l lg:pl-8">
+                        <p class="text-xs font-semibold text-slate-400">Latest transaction</p>
+                        <p class="text-lg font-bold tabular-nums {{ $latest['delta'] >= 0 ? 'text-emerald-300' : 'text-rose-300' }}">
+                            {{ $latest['delta'] >= 0 ? '+' : '−' }}{{ taka(abs($latest['delta']), 2) }}
+                        </p>
+                        <p class="max-w-52 truncate text-xs text-slate-300">{{ $latest['txn']->title }} · {{ $latest['txn']->txn_date->format('d M') }}</p>
+                    </div>
+                @endif
+            </x-slot:meta>
+
+            <x-slot:actions>
+                @if ($account->is_active)
+                    @php $entry = ['account_id' => $account->id, 'return_account_id' => $account->id]; @endphp
+                    <a href="{{ route('money.transactions.create', ['type' => 'income'] + $entry) }}" x-on:click.prevent="$dispatch('open-entry', 'income')"
+                        class="{{ $action }} bg-emerald-100 text-emerald-900 hover:bg-emerald-200"><i class="fas fa-plus"></i>Deposit</a>
+                    <a href="{{ route('money.transactions.create', ['type' => 'expense'] + $entry) }}" x-on:click.prevent="$dispatch('open-entry', 'expense')"
+                        class="{{ $action }} bg-rose-100 text-rose-900 hover:bg-rose-200"><i class="fas fa-minus"></i>Withdraw</a>
+                    <button type="button" @click="milan = !milan" :aria-expanded="milan"
+                        class="{{ $action }} bg-white/10 text-white ring-1 ring-white/20 hover:bg-white/20"><i class="fas fa-scale-balanced"></i>Balance মিলান</button>
+                @endif
+                <a href="{{ $printUrl }}" target="_blank" rel="noopener"
+                    class="{{ $action }} bg-white text-slate-900 hover:bg-gray-100"><i class="fas fa-print"></i>Print</a>
+            </x-slot:actions>
+        </x-money.hero>
 
         @if ($account->is_active)
-            <div x-data="{ open: {{ $errors->has('actual') ? 'true' : 'false' }} }" class="mt-3 border-t border-gray-100 pt-3">
-                <button type="button" @click="open = !open" class="text-sm font-semibold text-emerald-800 hover:underline">
-                    <i class="fas fa-scale-balanced mr-1"></i>Balance মিলান
-                </button>
-                <form x-show="open" x-cloak method="POST" action="{{ route('money.accounts.reconcile', $account) }}"
-                    onsubmit="this.querySelector('button').disabled = true" class="mt-2 flex flex-wrap items-end gap-2">
-                    @csrf
-                    <div>
-                        <label for="actual" class="mb-1 block text-xs font-semibold text-gray-700">আজ আসলে কত আছে?</label>
-                        <input id="actual" type="number" step="0.01" name="actual" required class="w-48 rounded-lg border border-gray-300 px-3 py-2 text-sm">
-                    </div>
-                    <button type="submit" class="rounded-lg bg-emerald-700 px-4 py-2 text-sm font-semibold text-white hover:bg-emerald-800">Adjust</button>
-                    <p class="w-full text-xs text-gray-500">পার্থক্যটা "Balance Adjustment" নামে income বা expense হিসেবে যোগ হবে।</p>
-                    @error('actual')<p class="w-full text-xs text-rose-600">{{ $message }}</p>@enderror
-                </form>
-            </div>
+            <form x-show="milan" x-cloak method="POST" action="{{ route('money.accounts.reconcile', $account) }}"
+                onsubmit="this.querySelector('button').disabled = true"
+                class="mb-4 flex flex-wrap items-end gap-2 rounded-xl border border-brand-200 bg-brand-50 p-4">
+                @csrf
+                <div>
+                    <label for="actual" class="mb-1 block text-xs font-semibold text-slate-700">আজ আসলে কত আছে?</label>
+                    <input id="actual" type="number" step="0.01" name="actual" required class="w-48 rounded-lg border border-gray-300 bg-white px-3 py-2 text-sm">
+                </div>
+                <button type="submit" class="rounded-lg bg-brand-700 px-4 py-2 text-sm font-semibold text-white hover:bg-brand-800">Adjust</button>
+                <p class="w-full text-xs text-slate-600">পার্থক্যটা "Balance Adjustment" নামে income বা expense হিসেবে যোগ হবে।</p>
+                @error('actual')<p class="w-full text-xs text-rose-600">{{ $message }}</p>@enderror
+            </form>
         @endif
     </div>
 
-    <div class="mb-4 grid grid-cols-2 gap-3 xl:grid-cols-4">
-        <x-money.stat :label="$from ? 'Brought forward' : 'Opening balance'" :value="taka($brought, 2)" icon="fa-flag" tone="slate" />
-        <x-money.stat label="Money in" :value="taka($in, 2)" icon="fa-arrow-down" tone="emerald" />
-        <x-money.stat label="Money out" :value="taka($out, 2)" icon="fa-arrow-up" tone="rose" />
-        <x-money.stat label="Closing balance" :value="taka($closing, 2)" icon="fa-flag-checkered" tone="amber" />
-    </div>
+    <div id="ledger" x-data="{ entry: null }" class="scroll-mt-20 overflow-hidden rounded-2xl border border-gray-200 bg-white shadow-sm">
+        @include('money._ledger-toolbar', ['shown' => $visible->total(), 'total' => $rows->count()])
 
-    {{-- Ledger: newest first, so it starts at the closing balance. --}}
-    <div class="overflow-hidden rounded-xl border border-gray-200 bg-white shadow-sm">
-        @if ($rows->isEmpty())
-            <x-money.empty icon="fa-inbox" title="No transactions in this period"
-                :message="'Balance ' . taka($closing, 2)" />
-        @else
-            <div class="overflow-x-auto">
-                <table class="w-full text-sm">
-                    <thead class="bg-gray-50">
+        <div class="overflow-x-auto">
+            <table class="w-full text-sm">
+                <thead class="bg-gray-50">
+                    <tr>
+                        <th class="{{ $th }} text-left">#</th>
+                        <th class="{{ $th }} text-left">Date</th>
+                        <th class="{{ $th }} text-left">Reference</th>
+                        <th class="{{ $th }} text-left">Description / Note</th>
+                        <th class="{{ $th }} text-left">Party</th>
+                        <th class="{{ $th }} text-right">Debit (in)</th>
+                        <th class="{{ $th }} text-right">Credit (out)</th>
+                        <th class="{{ $th }} text-right">Balance</th>
+                        <th class="{{ $th }} text-center">Action</th>
+                    </tr>
+                </thead>
+                <tbody class="divide-y divide-gray-100">
+                    <tr class="bg-brand-50 font-bold text-slate-900">
+                        <td class="px-3 py-3" colspan="5"><i class="fas fa-flag-checkered mr-1.5"></i>Closing balance</td>
+                        <td class="whitespace-nowrap px-3 py-3 text-right tabular-nums text-emerald-700">{{ bd_number($in, 2) }}</td>
+                        <td class="whitespace-nowrap px-3 py-3 text-right tabular-nums text-rose-700">{{ bd_number($out, 2) }}</td>
+                        <td class="whitespace-nowrap px-3 py-3 text-right tabular-nums">{{ bd_number($closing, 2) }}</td>
+                        <td></td>
+                    </tr>
+
+                    @forelse ($visible as $i => $row)
+                        @php
+                            $txn = $row['txn'];
+                            // Charges belong to the side the money left from.
+                            $source = (int) $txn->account_id === $account->id;
+                            $party = $txn->person?->name
+                                ?? ($txn->isTransfer() ? ($source ? $txn->toAccount?->name : $txn->account?->name) : null);
+                            $detail = collect([
+                                $txn->category?->fullName(),
+                                $source && (float) $txn->fee > 0 ? 'charge ' . taka($txn->fee, 2) : null,
+                                $source && (float) $txn->vat > 0 ? 'VAT ' . taka($txn->vat, 2) : null,
+                                $txn->note,
+                            ])->filter()->implode(' · ');
+                            $card = \App\Support\EntryCard::for($txn, url()->full());
+                        @endphp
+                        <tr class="align-top hover:bg-gray-50">
+                            <td class="px-3 py-3 text-slate-500">{{ $visible->firstItem() + $i }}</td>
+                            <td class="whitespace-nowrap px-3 py-3 text-slate-700">{{ $txn->txn_date->format('d M Y') }}</td>
+                            <td class="px-3 py-3">
+                                @if ($txn->reference)
+                                    <span class="rounded border border-gray-200 bg-gray-100 px-2 py-0.5 font-mono text-xs text-slate-700">{{ $txn->reference }}</span>
+                                @else
+                                    <span class="text-slate-300">—</span>
+                                @endif
+                            </td>
+                            <td class="min-w-56 px-3 py-3">
+                                <div class="flex flex-wrap items-center gap-2">
+                                    <span class="font-semibold text-slate-900">{{ $txn->title }}</span>
+                                    <x-money.type-badge :type="$txn->type" :label="$txn->shortTypeLabel()" />
+                                </div>
+                                @if ($detail)<div class="mt-0.5 text-xs text-slate-500">{{ $detail }}</div>@endif
+                            </td>
+                            <td class="px-3 py-3 font-medium text-slate-800">{{ $party ?? '—' }}</td>
+                            <td class="whitespace-nowrap px-3 py-3 text-right font-semibold tabular-nums {{ $row['delta'] > 0 ? 'text-emerald-700' : 'text-slate-300' }}">{{ $row['delta'] > 0 ? bd_number($row['delta'], 2) : '—' }}</td>
+                            <td class="whitespace-nowrap px-3 py-3 text-right font-semibold tabular-nums {{ $row['delta'] < 0 ? 'text-rose-700' : 'text-slate-300' }}">{{ $row['delta'] < 0 ? bd_number(abs($row['delta']), 2) : '—' }}</td>
+                            <td class="whitespace-nowrap px-3 py-3 text-right font-bold tabular-nums {{ $row['balance'] < 0 ? 'text-rose-700' : 'text-slate-900' }}">{{ bd_number($row['balance'], 2) }}</td>
+                            <td class="px-3 py-2 text-center">
+                                {{-- Without JavaScript the pencil still opens the edit page. --}}
+                                <a href="{{ $card['edit'] }}" x-on:click.prevent="entry = @js($card)"
+                                    aria-label="Edit {{ $txn->title }}" title="Details and edit"
+                                    class="inline-flex h-9 w-9 items-center justify-center rounded-lg border border-gray-200 text-slate-600 hover:border-brand-300 hover:bg-brand-50 hover:text-brand-700"><i class="fas fa-pen text-xs"></i></a>
+                            </td>
+                        </tr>
+                    @empty
                         <tr>
-                            <th class="{{ $th }} text-left">#</th>
-                            <th class="{{ $th }} text-left">Date</th>
-                            <th class="{{ $th }} text-left">Reference</th>
-                            <th class="{{ $th }} text-left">Type</th>
-                            <th class="{{ $th }} text-left">Description / Note</th>
-                            <th class="{{ $th }} text-left">Party</th>
-                            <th class="{{ $th }} text-right">Withdrawal</th>
-                            <th class="{{ $th }} text-right">Deposit</th>
-                            <th class="{{ $th }} text-right">Balance</th>
-                            <th class="{{ $th }} text-center">Action</th>
+                            <td colspan="9" class="px-3 py-10 text-center text-sm text-slate-500">
+                                {{ $q !== '' ? 'Nothing matches that search.' : 'No transactions in this period.' }}
+                            </td>
                         </tr>
-                    </thead>
-                    <tbody class="divide-y divide-gray-100">
-                        <tr class="bg-amber-50 font-bold text-gray-900">
-                            <td class="px-3 py-3" colspan="6"><i class="fas fa-flag-checkered mr-1"></i>Closing Balance</td>
-                            <td class="whitespace-nowrap px-3 py-3 text-right tabular-nums text-rose-700">{{ bd_number($out, 2) }}</td>
-                            <td class="whitespace-nowrap px-3 py-3 text-right tabular-nums text-emerald-800">{{ bd_number($in, 2) }}</td>
-                            <td class="whitespace-nowrap px-3 py-3 text-right tabular-nums">{{ bd_number($closing, 2) }}</td>
-                            <td></td>
-                        </tr>
+                    @endforelse
 
-                        @foreach ($rows->reverse()->values() as $i => $row)
-                            @php
-                                $txn = $row['txn'];
-                                // Charges belong to the side the money left from.
-                                $source = (int) $txn->account_id === $account->id;
-                                $party = $txn->person?->name
-                                    ?? ($txn->isTransfer() ? ($source ? $txn->toAccount?->name : $txn->account?->name) : null);
-                                $detail = collect([
-                                    $txn->category?->fullName(),
-                                    $source && (float) $txn->fee > 0 ? 'charge ' . taka($txn->fee, 2) : null,
-                                    $source && (float) $txn->vat > 0 ? 'VAT ' . taka($txn->vat, 2) : null,
-                                ])->filter()->implode(' · ');
-                            @endphp
-                            <tr class="align-top hover:bg-emerald-50/40">
-                                <td class="px-3 py-2.5 text-gray-500">{{ $i + 1 }}</td>
-                                <td class="whitespace-nowrap px-3 py-2.5 text-gray-700">{{ $txn->txn_date->format('d M Y') }}</td>
-                                <td class="px-3 py-2.5">
-                                    @if ($txn->reference)
-                                        <span class="rounded border border-gray-200 bg-gray-100 px-2 py-0.5 font-mono text-xs text-gray-700">{{ $txn->reference }}</span>
-                                    @else
-                                        <span class="text-gray-400">—</span>
-                                    @endif
-                                </td>
-                                <td class="px-3 py-2.5"><x-money.type-badge :type="$txn->type" :label="$txn->shortTypeLabel()" /></td>
-                                <td class="min-w-[180px] px-3 py-2.5">
-                                    <div class="font-medium text-gray-900">{{ $txn->title }}</div>
-                                    @if ($detail)<div class="mt-0.5 text-xs text-gray-500">{{ $detail }}</div>@endif
-                                    @if ($txn->note)<div class="mt-0.5 text-xs text-gray-500"><i class="fas fa-note-sticky mr-1"></i>{{ $txn->note }}</div>@endif
-                                </td>
-                                <td class="px-3 py-2.5 text-gray-800">{{ $party ?? '—' }}</td>
-                                <td class="whitespace-nowrap px-3 py-2.5 text-right font-semibold tabular-nums {{ $row['delta'] < 0 ? 'text-rose-700' : 'text-gray-400' }}">{{ $row['delta'] < 0 ? bd_number(abs($row['delta']), 2) : '—' }}</td>
-                                <td class="whitespace-nowrap px-3 py-2.5 text-right font-semibold tabular-nums {{ $row['delta'] > 0 ? 'text-emerald-800' : 'text-gray-400' }}">{{ $row['delta'] > 0 ? bd_number($row['delta'], 2) : '—' }}</td>
-                                <td class="whitespace-nowrap px-3 py-2.5 text-right font-bold tabular-nums {{ $row['balance'] < 0 ? 'text-rose-700' : 'text-gray-900' }}">{{ bd_number($row['balance'], 2) }}</td>
-                                <td class="px-3 py-1.5 text-center">
-                                    <a href="{{ route('money.transactions.edit', ['transaction' => $txn, 'return_to' => url()->full()]) }}"
-                                        class="inline-flex h-8 w-8 items-center justify-center rounded-lg border border-gray-200 text-gray-600 hover:border-indigo-300 hover:bg-indigo-50 hover:text-indigo-700"
-                                        aria-label="Edit {{ $txn->title }}" title="Edit"><i class="fas fa-pen text-xs"></i></a>
-                                </td>
-                            </tr>
-                        @endforeach
+                    @unless ($visible->hasMorePages())
+                    <tr class="bg-slate-50 text-slate-600">
+                        <td class="px-3 py-3">—</td>
+                        <td class="whitespace-nowrap px-3 py-3">{{ $from?->format('d M Y') ?? 'B/F' }}</td>
+                        <td class="px-3 py-3" colspan="5">{{ $from ? 'Balance brought forward' : 'Opening balance' }}</td>
+                        <td class="whitespace-nowrap px-3 py-3 text-right font-bold tabular-nums">{{ bd_number($brought, 2) }}</td>
+                        <td></td>
+                    </tr>
+                    @endunless
+                </tbody>
+            </table>
+        </div>
 
-                        <tr class="bg-blue-50 italic text-blue-900">
-                            <td class="px-3 py-2.5">—</td>
-                            <td class="whitespace-nowrap px-3 py-2.5">{{ $from?->format('d M Y') ?? 'B/F' }}</td>
-                            <td class="px-3 py-2.5" colspan="6">{{ $from ? 'Balance brought forward' : 'Opening balance' }}</td>
-                            <td class="whitespace-nowrap px-3 py-2.5 text-right font-bold tabular-nums">{{ bd_number($brought, 2) }}</td>
-                            <td></td>
-                        </tr>
-                    </tbody>
-                </table>
-            </div>
-        @endif
+        @include('money._ledger-pages')
+        @include('money._entry-workspace')
     </div>
+
+    @if ($account->is_active)
+        @include('money._entry-modal', ['entryTitle' => $account->name, 'entryAccountId' => $account->id])
+    @endif
 @endsection

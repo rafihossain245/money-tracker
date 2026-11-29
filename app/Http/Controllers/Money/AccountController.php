@@ -3,6 +3,7 @@
 namespace App\Http\Controllers\Money;
 
 use App\Http\Controllers\Controller;
+use App\Http\Controllers\Money\Concerns\EntryPickers;
 use App\Http\Controllers\Money\Concerns\ReadsPeriod;
 use App\Models\Money\Account;
 use App\Models\Money\Category;
@@ -15,21 +16,36 @@ use Illuminate\Validation\Rule;
 
 class AccountController extends Controller
 {
+    use EntryPickers;
     use ReadsPeriod;
 
     public function __construct(private BalanceService $balances) {}
 
-    public function index()
+    /** The account cards, with every account's transactions underneath. */
+    public function index(Request $request, StatementService $statements)
     {
-        $accounts = Account::owned()->orderBy('sort_order')->orderBy('name')->get();
+        // Opens on the last two weeks; `all=1` asks for everything.
+        [$from, $to] = $this->period($request, now()->startOfDay()->subDays(13));
+        $q = (string) ($request->validate(['q' => ['nullable', 'string', 'max:100']])['q'] ?? '');
+        $feed = $statements->feed(auth()->id(), $from, $to ?? Carbon::parse('9999-12-31'));
 
         return view('money.accounts.index', [
             'title' => 'Accounts',
-            'accounts' => $accounts,
-            'counted' => $accounts->where('is_active', true)->where('include_in_total', true)->sum('current_balance'),
-            'parked' => $accounts->where('is_active', true)->where('include_in_total', false)->sum('current_balance'),
+            'from' => $from,
+            'to' => $to,
+            'q' => $q,
+            'visible' => $this->paginate($this->visibleRows($feed['rows'], $q), $request),
+            'today' => $statements->feed(auth()->id(), now()->startOfDay(), now()->startOfDay()),
+        ] + $feed + $this->cards());
+    }
+
+    /** @return array<string, mixed> */
+    private function cards(): array
+    {
+        return [
+            'accounts' => Account::owned()->orderBy('sort_order')->orderBy('name')->get(),
             'types' => Account::TYPES,
-        ]);
+        ] + $this->entryPickers();
     }
 
     public function store(Request $request)
@@ -82,13 +98,18 @@ class AccountController extends Controller
         abort_unless($account->user_id === auth()->id(), 404);
 
         [$from, $to] = $this->period($request);
+        $q = (string) ($request->validate(['q' => ['nullable', 'string', 'max:100']])['q'] ?? '');
+        $statement = $statements->account($account, $from, $to ?? Carbon::parse('9999-12-31'));
 
         return view('money.accounts.ledger', [
             'title' => $account->name.' — Statement',
             'account' => $account,
             'from' => $from,
             'to' => $to,
-        ] + $statements->account($account, $from, $to ?? Carbon::parse('9999-12-31')));
+            'q' => $q,
+            'visible' => $this->paginate($this->visibleRows($statement['rows'], $q), $request),
+            'today' => $statements->account($account, now()->startOfDay(), now()->startOfDay()),
+        ] + $statement + $this->cards());
     }
 
     /**

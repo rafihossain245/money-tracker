@@ -68,6 +68,8 @@ class PersonController extends Controller
         abort_unless($person->user_id === auth()->id(), 404);
 
         [$from, $to] = $this->period($request);
+        $q = (string) ($request->validate(['q' => ['nullable', 'string', 'max:100']])['q'] ?? '');
+        $statement = $statements->person($person, $from, $to ?? Carbon::parse('9999-12-31'));
 
         return view('money.people.ledger', [
             'title' => $person->name.' — Statement',
@@ -76,7 +78,10 @@ class PersonController extends Controller
             'balance' => $person->balance(),
             'from' => $from,
             'to' => $to,
-        ] + $statements->person($person, $from, $to ?? Carbon::parse('9999-12-31')));
+            'q' => $q,
+            'visible' => $this->paginate($this->visibleRows($statement['rows'], $q), $request),
+            'today' => $statements->person($person, now()->startOfDay(), now()->startOfDay()),
+        ] + $statement);
     }
 
     private function validated(Request $request): array

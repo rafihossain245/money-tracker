@@ -6,7 +6,7 @@
 
 @section('main-content')
     @php
-        $input = 'w-full rounded-lg border border-gray-300 px-3 py-2 text-sm focus:border-emerald-500 focus:ring-2 focus:ring-emerald-100 focus:outline-none';
+        $input = 'w-full rounded-lg border border-gray-300 px-3 py-2 text-sm focus:border-brand-500 focus:ring-2 focus:ring-brand-100 focus:outline-none';
         $label = 'block text-xs font-semibold text-gray-700 mb-1';
 
         $initial = [
@@ -36,7 +36,7 @@
                 <p class="text-sm text-gray-500">কে কত পাবে, কাকে কত দিতে হবে</p>
             </div>
             <button type="button" x-on:click="openCreate()"
-                class="inline-flex items-center gap-2 px-3.5 py-2 rounded-lg bg-emerald-700 text-white text-sm font-semibold hover:bg-emerald-800">
+                class="inline-flex items-center gap-2 px-3.5 py-2 rounded-lg bg-brand-700 text-white text-sm font-semibold hover:bg-brand-800">
                 <i class="fas fa-user-plus"></i>Add person
             </button>
         </div>
@@ -60,7 +60,7 @@
 
                     <div class="min-w-0 flex-1">
                         <a href="{{ route('money.people.ledger', $person->id) }}"
-                            class="text-sm font-semibold text-gray-900 hover:text-emerald-700 hover:underline">{{ $person->name }}</a>
+                            class="text-sm font-semibold text-gray-900 hover:text-brand-700 hover:underline">{{ $person->name }}</a>
                         <p class="text-xs text-gray-500">
                             {{ collect([$person->relation, $person->phone])->filter()->implode(' · ') ?: 'No details' }}
                         </p>
@@ -91,7 +91,7 @@
 
                     <div class="flex items-center gap-1 shrink-0">
                         <a href="{{ route('money.transactions.create', ['type' => $nextType, 'person_id' => $person->id]) }}"
-                            class="w-8 h-8 rounded-lg text-gray-500 hover:text-emerald-700 hover:bg-emerald-50 flex items-center justify-center"
+                            class="w-8 h-8 rounded-lg text-gray-500 hover:text-brand-700 hover:bg-brand-50 flex items-center justify-center"
                             title="Record a payment"><i class="fas fa-plus text-xs"></i></a>
                         <a href="{{ route('money.people.ledger', $person->id) }}"
                             class="w-8 h-8 rounded-lg text-gray-500 hover:text-gray-700 hover:bg-gray-100 flex items-center justify-center"
@@ -204,14 +204,14 @@
 
                     <label class="sm:col-span-2 flex items-center gap-2 cursor-pointer">
                         <input type="checkbox" name="is_active" value="1" x-model="form.is_active"
-                            class="rounded border-gray-300 text-emerald-700 focus:ring-emerald-500">
+                            class="rounded border-gray-300 text-brand-700 focus:ring-brand-500">
                         <span class="text-xs font-semibold text-gray-700">Active</span>
                     </label>
                 </div>
 
                 <div class="mt-5 flex items-center gap-2">
                     <button type="submit"
-                        class="px-4 py-2 rounded-lg bg-emerald-700 text-white text-sm font-semibold hover:bg-emerald-800">Save</button>
+                        class="px-4 py-2 rounded-lg bg-brand-700 text-white text-sm font-semibold hover:bg-brand-800">Save</button>
                     <button type="button" x-on:click="open = false"
                         class="px-4 py-2 rounded-lg border border-gray-300 text-sm font-semibold text-gray-700 hover:bg-gray-50">Cancel</button>
                 </div>

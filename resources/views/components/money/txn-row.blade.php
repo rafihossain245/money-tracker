@@ -58,7 +58,7 @@
         @if ($showActions)
             <div class="mt-1 flex items-center justify-end gap-1 sm:opacity-0 sm:group-hover:opacity-100 sm:focus-within:opacity-100 transition">
                 <a href="{{ route('money.transactions.receipt', $txn) }}" target="_blank" rel="noopener"
-                    class="w-9 h-9 sm:w-6 sm:h-6 rounded text-gray-500 hover:text-emerald-700 hover:bg-emerald-50 flex items-center justify-center"
+                    class="w-9 h-9 sm:w-6 sm:h-6 rounded text-gray-500 hover:text-brand-700 hover:bg-brand-50 flex items-center justify-center"
                     title="Print receipt"><i class="fas fa-print text-[11px]"></i></a>
                 <a href="{{ route('money.transactions.edit', $txn) }}"
                     class="w-9 h-9 sm:w-6 sm:h-6 rounded text-gray-500 hover:text-indigo-600 hover:bg-indigo-50 flex items-center justify-center"

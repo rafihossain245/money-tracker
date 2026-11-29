@@ -404,7 +404,8 @@ class MoneyRoutesTest extends TestCase
             ->assertDontSee('other purchase')
             ->assertSee('Money in')
             ->assertSee('Money out')
-            ->assertSee('Add entry');
+            ->assertSee('Deposit')
+            ->assertSee('Withdraw');
     }
 
     public function test_an_entry_started_from_an_account_returns_to_its_ledger(): void

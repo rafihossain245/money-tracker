@@ -4,7 +4,6 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <meta name="csrf-token" content="{{ csrf_token() }}">
-    <link rel="shortcut icon" href="{{ asset('favicon.ico') }}" type="image/x-icon">
     @yield('meta-information')
     @include('layout.pwa')
     <!-- Tailwind CSS CDN -->
@@ -25,56 +24,6 @@
         /* Alpine hides these until it boots, so type-dependent form fields do
            not flash on first paint. */
         [x-cloak] { display: none !important; }
-
-        /* Light sidebar: one flat level with quiet section labels, so every
-           destination is visible without expanding anything. */
-        .sidebar {
-            background: #ffffff;
-            border-right: 1px solid #e5e7eb;
-            scrollbar-width: thin;
-            padding-bottom: 2rem;
-        }
-
-        .sidebar-brand {
-            border-bottom: 1px solid #e5e7eb;
-        }
-
-        .sidebar-section {
-            font-size: 11px;
-            letter-spacing: .08em;
-            text-transform: uppercase;
-            color: #6b7280;
-            font-weight: 700;
-            padding: 0 12px;
-            margin: 18px 0 6px;
-        }
-
-        .sidebar-item {
-            transition: background-color .15s ease, color .15s ease;
-            border-radius: 8px;
-            color: #374151;
-            border-left: 3px solid transparent;
-        }
-
-        .sidebar-item:hover {
-            background-color: #f3f4f6;
-            color: #111827;
-        }
-
-        .sidebar-item.active {
-            background-color: #047857;
-            color: #ffffff;
-            border-left-color: #047857;
-            font-weight: 600;
-        }
-
-        .sidebar-item.active i {
-            color: #ffffff;
-        }
-
-        .sidebar-item i {
-            color: #6b7280;
-        }
 
         .sidebar-badge {
             background: #f97316;
@@ -117,10 +66,10 @@
     </style>
     @include('change-password-css')
 </head>
-<body class="bg-gray-50">
+<body class="bg-paper text-slate-800">
 
     <!-- Mobile Menu Button -->
-    <button id="mobileMenuButton" aria-label="Open menu" class="md:hidden fixed top-4 left-4 z-30 bg-emerald-700 text-white p-2 rounded-lg shadow-lg">
+    <button id="mobileMenuButton" aria-label="Open menu" class="md:hidden fixed top-4 left-4 z-30 bg-brand-700 text-white p-2 rounded-lg shadow-lg">
         <i class="fas fa-bars"></i>
     </button>
 

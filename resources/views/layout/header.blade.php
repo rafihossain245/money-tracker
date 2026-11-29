@@ -24,8 +24,7 @@
             <div class="relative">
                 <button id="userMenuButton" aria-label="Account menu"
                     class="flex items-center gap-2 p-2 rounded-lg hover:bg-gray-100 transition-colors duration-200">
-                    <div class="w-8 h-8 rounded-full flex items-center justify-center text-white text-xs font-bold"
-                        style="background:#0b3d2e">
+                    <div class="w-8 h-8 rounded-full flex items-center justify-center text-white text-xs font-bold bg-slate-900">
                         {{ $initials ?: 'U' }}
                     </div>
                     <div class="hidden md:block text-left">

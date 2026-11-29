@@ -11,11 +11,11 @@
 </head>
 <body class="flex min-h-screen items-center justify-center bg-gray-100 p-4 font-sans">
     <main class="w-full max-w-sm rounded-xl bg-white p-8 shadow-md">
-        <h1 class="text-center text-2xl font-bold text-emerald-950">{{ config('app.name') }}</h1>
+        <h1 class="flex justify-center"><x-logo size="h-14 w-14" /></h1>
         <p class="mb-6 mt-1 text-center text-sm text-gray-600">@yield('title')</p>
 
         @if (session('status'))
-            <div role="status" class="mb-4 rounded-lg border border-emerald-200 bg-emerald-50 px-3 py-2 text-sm text-emerald-800">{{ session('status') }}</div>
+            <div role="status" class="mb-4 rounded-lg border border-brand-200 bg-emerald-50 px-3 py-2 text-sm text-emerald-800">{{ session('status') }}</div>
         @endif
         @if ($errors->any())
             <div role="alert" class="mb-4 rounded-lg border border-rose-200 bg-rose-50 px-3 py-2 text-sm text-rose-700">{{ $errors->first() }}</div>

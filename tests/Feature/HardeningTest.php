@@ -61,6 +61,7 @@ class HardeningTest extends TestCase
         $this->get('/manifest.webmanifest')->assertOk()->assertJsonPath('display', 'standalone');
         $this->get('/sw.js')->assertOk()->assertSee('mt-offline-v1', false);
         $this->get('/offline')->assertOk();
+        $this->get('/logo.svg')->assertOk()->assertHeader('Content-Type', 'image/svg+xml');
         $this->get('/app-icon/192')->assertOk()->assertHeader('Content-Type', 'image/png');
     }
 

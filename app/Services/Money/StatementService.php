@@ -34,6 +34,62 @@ class StatementService
     }
 
     /**
+     * Every account together. Each row also says what its own account held
+     * before and after, and the balance is the sum over all of them.
+     *
+     * @return array{brought:float, rows:Collection, in:float, out:float, closing:float}
+     */
+    public function feed(int $userId, ?Carbon $from, Carbon $to): array
+    {
+        $accounts = Account::owned($userId)->get()->keyBy('id');
+        $held = $accounts->map(fn (Account $account) => (float) $account->opening_balance)->all();
+
+        $transactions = Transaction::owned($userId)
+            ->with(['account', 'toAccount', 'category.parent', 'person'])
+            ->whereDate('txn_date', '<=', $to->toDateString())
+            ->orderBy('txn_date')
+            ->orderBy('id')
+            ->get();
+
+        $total = round(array_sum($held), 2);
+        $brought = $total;
+        $rows = collect();
+
+        foreach ($transactions as $txn) {
+            $sides = [];
+            $delta = 0.0;
+
+            foreach (array_filter([$txn->account_id, $txn->to_account_id]) as $id) {
+                if (! array_key_exists($id, $held)) {
+                    continue;
+                }
+
+                $change = $txn->effectOnAccount($id);
+                $sides[] = ['account' => $accounts[$id], 'before' => round($held[$id], 2), 'after' => round($held[$id] + $change, 2)];
+                $held[$id] += $change;
+                $delta += $change;
+            }
+
+            $delta = round($delta, 2);
+            $total = round($total + $delta, 2);
+
+            if ($from && $txn->txn_date->toDateString() < $from->toDateString()) {
+                $brought = $total;
+            } else {
+                $rows->push(['txn' => $txn, 'delta' => $delta, 'balance' => $total, 'sides' => $sides]);
+            }
+        }
+
+        return [
+            'brought' => $brought,
+            'rows' => $rows,
+            'in' => round($rows->where('delta', '>', 0)->sum('delta'), 2),
+            'out' => round(abs($rows->where('delta', '<', 0)->sum('delta')), 2),
+            'closing' => $total,
+        ];
+    }
+
+    /**
      * Positive balances mean the person owes me (পাবো), negative that I owe them.
      *
      * @return array{brought:float, rows:Collection, in:float, out:float, closing:float}

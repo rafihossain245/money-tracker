@@ -15,7 +15,7 @@
                     <p class="break-all text-xs text-gray-600">
                         {{ $payment->user?->email }} · {{ $payment->created_at->format('d M Y, g:i A') }} · {{ $payment->method }} from {{ $payment->sender }} · TrxID <strong>{{ $payment->trx_id }}</strong>
                         @if ($payment->screenshot)
-                            · <a href="{{ route('billing.screenshot', $payment) }}" target="_blank" rel="noopener" class="font-semibold text-emerald-800 underline">Screenshot</a>
+                            · <a href="{{ route('billing.screenshot', $payment) }}" target="_blank" rel="noopener" class="font-semibold text-brand-700 underline">Screenshot</a>
                         @endif
                     </p>
                 </div>
@@ -23,7 +23,7 @@
                 @if ($payment->status === 'pending')
                     <form method="POST" action="{{ route('admin.payments.approve', $payment) }}" onsubmit="this.querySelector('button').disabled = true">
                         @csrf
-                        <button type="submit" class="rounded-lg bg-emerald-700 px-3 py-2 text-xs font-semibold text-white hover:bg-emerald-800">Approve</button>
+                        <button type="submit" class="rounded-lg bg-brand-700 px-3 py-2 text-xs font-semibold text-white hover:bg-brand-800">Approve</button>
                     </form>
                     <form method="POST" action="{{ route('admin.payments.reject', $payment) }}" class="flex gap-2">
                         @csrf

@@ -12,50 +12,37 @@
 
     @include('money._reminders')
 
-    <section class="relative isolate overflow-hidden rounded-2xl bg-gradient-to-br from-emerald-950 via-emerald-900 to-teal-800 px-5 py-6 text-white shadow-lg sm:px-8 sm:py-8">
-        <div class="pointer-events-none absolute -right-12 -top-20 -z-10 h-64 w-64 rounded-full border-[28px] border-white/5"></div>
-        <div class="pointer-events-none absolute bottom-[-7rem] right-36 -z-10 h-56 w-56 rounded-full bg-emerald-400/10 blur-2xl"></div>
-        <div class="flex flex-col justify-between gap-6 lg:flex-row lg:items-end">
-            <div class="max-w-2xl">
-                <p class="inline-flex items-center gap-2 rounded-full border border-white/15 bg-white/10 px-3 py-1 text-xs font-semibold text-emerald-100">
-                    <i class="fas fa-sparkles"></i>Money overview
-                </p>
-                <h1 class="mt-4 text-2xl font-bold tracking-tight sm:text-3xl">আপনার টাকার হিসাব, এক নজরে</h1>
-                <p class="mt-1 text-sm text-emerald-100/80">{{ now()->format('l, d F Y') }} · {{ now()->format('F Y') }} overview</p>
-                <div class="mt-6">
-                    <p class="text-sm font-medium text-emerald-100/80">Available balance</p>
-                    <p class="mt-1 text-3xl font-bold tracking-tight sm:text-4xl">{{ taka($available) }}</p>
-                    <p class="mt-2 text-xs text-emerald-100/75">
-                        Across {{ $accounts->count() }} active {{ \Illuminate\Support\Str::plural('account', $accounts->count()) }}
-                        @if ($total != $available) · {{ taka($total) }} including parked money @endif
-                    </p>
-                </div>
+    <x-money.hero title="আপনার টাকার হিসাব" :subtitle="now()->format('l, d F Y')" icon="fa-wallet" color="brand"
+        :stats="[
+            ['Today in', taka($todaySummary['income'] + $todaySummary['borrowed'] + $todaySummary['collected']), 'in'],
+            ['Today out', taka($todaySummary['expense'] + $todaySummary['lent'] + $todaySummary['repaid'] + $todaySummary['fees'] + $todaySummary['vat']), 'out'],
+            ['Active accounts', $accounts->count(), 'plain'],
+            ['With parked money', taka($total), 'plain'],
+        ]">
+        <x-slot:meta>
+            <div class="border-white/15 lg:border-l lg:pl-8">
+                <p class="text-xs font-semibold text-slate-400">Available balance</p>
+                <p class="text-3xl font-bold tabular-nums sm:text-4xl">{{ taka($available) }}</p>
             </div>
-            <div class="flex flex-wrap gap-2">
-                <a href="{{ route('money.day') }}"
-                    class="inline-flex items-center gap-2 rounded-lg border border-white/20 bg-white/10 px-4 py-2.5 text-sm font-semibold text-white hover:bg-white/15">
-                    <i class="fas fa-calendar-day"></i>Today's sheet
-                </a>
-                <a href="{{ route('money.transactions.create') }}"
-                    class="inline-flex items-center gap-2 rounded-lg bg-white px-4 py-2.5 text-sm font-bold text-emerald-900 shadow-sm hover:bg-emerald-50">
-                    <i class="fas fa-plus"></i>Add entry
-                </a>
-            </div>
-        </div>
-        <div class="mt-6 flex flex-wrap gap-x-6 gap-y-2 border-t border-white/15 pt-4 text-xs text-emerald-100/90">
-            <span><i class="fas fa-arrow-down mr-1.5 text-emerald-300"></i>Today in: <strong class="text-white">{{ taka($todaySummary['income'] + $todaySummary['borrowed'] + $todaySummary['collected']) }}</strong></span>
-            <span><i class="fas fa-arrow-up mr-1.5 text-rose-300"></i>Today out: <strong class="text-white">{{ taka($todaySummary['expense'] + $todaySummary['lent'] + $todaySummary['repaid'] + $todaySummary['fees'] + $todaySummary['vat']) }}</strong></span>
-            <a class="font-semibold text-white underline decoration-white/40 underline-offset-4 hover:decoration-white"
-                href="{{ route('money.transactions.index', ['period' => 'today']) }}">View today's transactions</a>
-        </div>
-    </section>
+        </x-slot:meta>
+        <x-slot:actions>
+            <a href="{{ route('money.transactions.create') }}"
+                class="inline-flex items-center gap-2 rounded-lg bg-brand-700 px-4 py-2.5 text-sm font-semibold text-white hover:bg-brand-800">
+                <i class="fas fa-plus"></i>Add entry
+            </a>
+            <a href="{{ route('money.day') }}"
+                class="inline-flex items-center gap-2 rounded-lg bg-white px-4 py-2.5 text-sm font-semibold text-slate-900 hover:bg-gray-100">
+                <i class="fas fa-calendar-day"></i>Today's sheet
+            </a>
+        </x-slot:actions>
+    </x-money.hero>
 
     <div class="mb-3 mt-6 flex flex-wrap items-end justify-between gap-2">
         <div>
             <h2 class="text-base font-bold text-gray-900">{{ now()->format('F') }} at a glance</h2>
             <p class="text-xs text-gray-500">Income, spending and monthly progress</p>
         </div>
-        <a href="{{ route('money.reports.monthly') }}" class="text-xs font-semibold text-emerald-700 hover:underline">Open monthly report <i class="fas fa-arrow-right ml-1"></i></a>
+        <a href="{{ route('money.reports.monthly') }}" class="text-xs font-semibold text-brand-700 hover:underline">Open monthly report <i class="fas fa-arrow-right ml-1"></i></a>
     </div>
 
     <div class="grid grid-cols-1 gap-3 sm:grid-cols-3">
@@ -92,18 +79,18 @@
         {{-- Accounts --}}
         <x-money.card title="Accounts" subtitle="Balance in each wallet" class="overflow-hidden border-gray-200 shadow-sm lg:col-span-2" :padded="false">
             <x-slot:action>
-                <a href="{{ route('money.accounts.index') }}" class="text-xs font-semibold text-emerald-700 hover:underline">Manage</a>
+                <a href="{{ route('money.accounts.index') }}" class="text-xs font-semibold text-brand-700 hover:underline">Manage</a>
             </x-slot:action>
 
             @forelse ($accounts as $account)
                 <a href="{{ route('money.accounts.ledger', $account) }}"
-                    class="group flex items-center gap-3 px-5 py-3 border-b border-gray-100 last:border-0 hover:bg-emerald-50/40 transition">
+                    class="group flex items-center gap-3 px-5 py-3 border-b border-gray-100 last:border-0 hover:bg-brand-50/40 transition">
                     <span class="w-9 h-9 rounded-lg flex items-center justify-center text-white shrink-0"
                         style="background: {{ $account->displayColor() }}">
                         <i class="fas {{ $account->displayIcon() }} text-sm"></i>
                     </span>
                     <div class="min-w-0 flex-1">
-                        <p class="text-sm font-semibold text-gray-900 truncate group-hover:text-emerald-800">{{ $account->name }}</p>
+                        <p class="text-sm font-semibold text-gray-900 truncate group-hover:text-brand-800">{{ $account->name }}</p>
                         <p class="text-xs text-gray-500">
                             {{ $account->typeLabel() }}
                             @unless ($account->include_in_total)
@@ -125,7 +112,7 @@
         {{-- People --}}
         <x-money.card title="কে কত পাবে / দিবে" subtitle="Outstanding with people" class="overflow-hidden border-gray-200 shadow-sm" :padded="false">
             <x-slot:action>
-                <a href="{{ route('money.people.index') }}" class="text-xs font-semibold text-emerald-700 hover:underline">All</a>
+                <a href="{{ route('money.people.index') }}" class="text-xs font-semibold text-brand-700 hover:underline">All</a>
             </x-slot:action>
 
             @forelse ($people as $person)
@@ -199,7 +186,7 @@
         {{-- Recent activity --}}
         <x-money.card title="Recent entries" class="lg:col-span-2" :padded="false">
             <x-slot:action>
-                <a href="{{ route('money.transactions.index') }}" class="text-xs font-semibold text-emerald-700 hover:underline">See all</a>
+                <a href="{{ route('money.transactions.index') }}" class="text-xs font-semibold text-brand-700 hover:underline">See all</a>
             </x-slot:action>
 
             @forelse ($recent as $txn)
@@ -217,7 +204,7 @@
             {{-- Budgets --}}
             <x-money.card title="Budgets" subtitle="{{ now()->format('F') }} so far">
                 <x-slot:action>
-                    <a href="{{ route('money.budgets.index') }}" class="text-xs font-semibold text-emerald-700 hover:underline">Set</a>
+                    <a href="{{ route('money.budgets.index') }}" class="text-xs font-semibold text-brand-700 hover:underline">Set</a>
                 </x-slot:action>
 
                 @forelse ($budgets as $budget)
@@ -236,7 +223,7 @@
                 @empty
                     <p class="text-xs text-gray-500 py-2">
                         No budget set for {{ now()->format('F') }}.
-                        <a href="{{ route('money.budgets.index') }}" class="text-emerald-700 font-semibold hover:underline">Set one</a>
+                        <a href="{{ route('money.budgets.index') }}" class="text-brand-700 font-semibold hover:underline">Set one</a>
                         to see how much room is left.
                     </p>
                 @endforelse
@@ -245,7 +232,7 @@
             {{-- Savings goals --}}
             <x-money.card title="Savings goals">
                 <x-slot:action>
-                    <a href="{{ route('money.goals.index') }}" class="text-xs font-semibold text-emerald-700 hover:underline">All</a>
+                    <a href="{{ route('money.goals.index') }}" class="text-xs font-semibold text-brand-700 hover:underline">All</a>
                 </x-slot:action>
 
                 @forelse ($goals as $goal)
@@ -265,7 +252,7 @@
                 @empty
                     <p class="text-xs text-gray-500 py-2">
                         No goal yet.
-                        <a href="{{ route('money.goals.index') }}" class="text-emerald-700 font-semibold hover:underline">Add one</a>
+                        <a href="{{ route('money.goals.index') }}" class="text-brand-700 font-semibold hover:underline">Add one</a>
                         to give the savings a target.
                     </p>
                 @endforelse

@@ -9,7 +9,7 @@
 {{-- Alpine-driven dialog. `state` names the boolean in the enclosing x-data, so
      one page can host more than one of these. --}}
 <div x-show="{{ $state }}" x-cloak class="fixed inset-0 z-50 overflow-y-auto"
-    role="dialog" aria-modal="true" aria-label="{{ $title }}"
+    role="dialog" aria-modal="true" aria-label="{{ $title }}" @if ($titleExpr) x-bind:aria-label="{{ $titleExpr }}" @endif
     x-effect="if ({{ $state }}) setTimeout(() => $el.querySelector('input:not([type=hidden]), select, textarea')?.focus(), 60)"
     x-on:keydown.escape.window="{{ $state }} = false">
     <div class="fixed inset-0 bg-gray-900/50" x-on:click="{{ $state }} = false"></div>

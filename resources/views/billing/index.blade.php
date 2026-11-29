@@ -6,7 +6,7 @@
 
 @section('main-content')
     @php
-        $input = 'w-full rounded-lg border border-gray-300 px-3 py-2 text-sm focus:border-emerald-500 focus:ring-2 focus:ring-emerald-100 focus:outline-none';
+        $input = 'w-full rounded-lg border border-gray-300 px-3 py-2 text-sm focus:border-brand-500 focus:ring-2 focus:ring-brand-100 focus:outline-none';
         $label = 'block text-xs font-semibold text-gray-700 mb-1';
         $ends = $user->accessEndsAt();
         $tones = ['pending' => 'bg-amber-50 text-amber-800', 'approved' => 'bg-emerald-50 text-emerald-800', 'rejected' => 'bg-rose-50 text-rose-800'];
@@ -79,7 +79,7 @@
                         <input id="screenshot" type="file" name="screenshot" accept=".jpg,.jpeg,.png,.webp" class="w-full text-sm text-gray-700">
                     </div>
                     <div class="sm:col-span-2">
-                        <button type="submit" class="rounded-lg bg-emerald-700 px-4 py-2 text-sm font-semibold text-white hover:bg-emerald-800">Submit</button>
+                        <button type="submit" class="rounded-lg bg-brand-700 px-4 py-2 text-sm font-semibold text-white hover:bg-brand-800">Submit</button>
                     </div>
                 </form>
             </x-money.card>

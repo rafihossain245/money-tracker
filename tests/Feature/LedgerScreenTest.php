@@ -91,6 +91,21 @@ class LedgerScreenTest extends TestCase
             ->get(route('money.people.ledger', $person))->assertNotFound();
     }
 
+    public function test_searching_narrows_the_rows_but_not_the_balances(): void
+    {
+        $this->txn('rice and oil', '2026-02-10', 300);
+        $this->txn('bus fare', '2026-02-11', 20);
+
+        $this->get(route('money.accounts.ledger', ['account' => $this->cash, 'q' => 'rice']))
+            ->assertOk()
+            ->assertSee('aria-label="Edit rice and oil"', false)
+            ->assertDontSee('aria-label="Edit bus fare"', false)
+            ->assertSee('Showing 1 of 2 entries')
+            ->assertViewHas('closing', 680.0)
+            // The newest row keeps its true running balance.
+            ->assertViewHas('visible', fn ($rows) => $rows->first()['balance'] === 700.0);
+    }
+
     public function test_a_return_address_off_this_site_is_ignored(): void
     {
         $txn = $this->txn('lunch', '2026-02-10');

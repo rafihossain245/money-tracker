@@ -6,7 +6,7 @@
     <title>Offline</title>
     <style>
         body { margin: 0; min-height: 100vh; display: flex; align-items: center; justify-content: center; text-align: center; font-family: Arial, sans-serif; background: #f9fafb; color: #17211c; padding: 24px; }
-        button { border: 0; border-radius: 8px; background: #0b3d2e; color: #fff; padding: 12px 22px; font-size: 14px; }
+        button { border: 0; border-radius: 8px; background: #c93c06; color: #fff; padding: 12px 22px; font-size: 14px; }
     </style>
 </head>
 <body>

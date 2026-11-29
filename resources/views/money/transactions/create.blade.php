@@ -5,7 +5,8 @@
 @endsection
 
 @section('main-content')
-    <div class="max-w-3xl">
+    <div class="grid grid-cols-1 items-start gap-4 xl:grid-cols-[minmax(0,48rem)_minmax(0,1fr)]">
+    <div>
         <div class="flex items-center gap-3 mb-5">
             <a href="{{ url()->previous() }}"
                 class="w-9 h-9 rounded-lg border border-gray-300 bg-white text-gray-600 hover:bg-gray-50 flex items-center justify-center" aria-label="Back">
@@ -32,4 +33,15 @@
             </x-money.card>
         @endif
     </div>
+
+    <x-money.card title="Recently added" subtitle="শেষ ৮টা entry" :padded="false">
+        @forelse ($recent as $item)
+            <div class="border-b border-gray-100 last:border-0">
+                <x-money.txn-row :txn="$item" show-date />
+            </div>
+        @empty
+            <p class="p-4 text-sm text-slate-500">Nothing added yet.</p>
+        @endforelse
+    </x-money.card>
+</div>
 @endsection

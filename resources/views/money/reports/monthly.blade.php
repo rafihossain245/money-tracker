@@ -42,7 +42,7 @@
         <div class="flex flex-wrap items-center gap-2">
             <form method="GET">
                 <input type="month" name="month" aria-label="Month shown" value="{{ $month->format('Y-m') }}" onchange="this.form.submit()"
-                    class="rounded-lg border border-gray-300 px-3 py-2 text-sm focus:border-emerald-500 focus:ring-2 focus:ring-emerald-100 focus:outline-none">
+                    class="rounded-lg border border-gray-300 px-3 py-2 text-sm focus:border-brand-500 focus:ring-2 focus:ring-brand-100 focus:outline-none">
             </form>
             <a href="{{ route('money.reports.monthly.print', ['month' => $month->format('Y-m')]) }}" target="_blank" rel="noopener"
                 class="inline-flex items-center gap-2 px-3.5 py-2 rounded-lg border border-gray-300 bg-white text-sm font-semibold text-gray-700 hover:bg-gray-50">
@@ -81,7 +81,7 @@
                 @foreach ($daily as $entry)
                     <div class="flex-1 flex flex-col items-center gap-1 group">
                         <div class="w-full flex items-end justify-center gap-0.5 h-32">
-                            <div class="w-1/2 bg-emerald-500 rounded-t group-hover:bg-emerald-600"
+                            <div class="w-1/2 bg-emerald-500 rounded-t group-hover:bg-brand-700"
                                 style="height: {{ $entry['income'] > 0 ? max(2, $entry['income'] / $dailyMax * 100) : 0 }}%"
                                 title="{{ $entry['label'] }} · in {{ taka($entry['income']) }}"></div>
                             <div class="w-1/2 bg-rose-400 rounded-t group-hover:bg-rose-500"
@@ -89,7 +89,7 @@
                                 title="{{ $entry['label'] }} · out {{ taka($entry['expense']) }}"></div>
                         </div>
                         <a href="{{ route('money.day', ['date' => $entry['date']]) }}"
-                            class="text-[9px] text-gray-500 hover:text-emerald-700">{{ \Illuminate\Support\Carbon::parse($entry['date'])->format('j') }}</a>
+                            class="text-[9px] text-gray-500 hover:text-brand-700">{{ \Illuminate\Support\Carbon::parse($entry['date'])->format('j') }}</a>
                     </div>
                 @endforeach
             </div>
@@ -163,7 +163,7 @@
                             <tr class="hover:bg-gray-50/80">
                                 <td class="px-5 py-2.5">
                                     <a href="{{ route('money.accounts.ledger', $account) }}"
-                                        class="font-semibold text-gray-800 hover:text-emerald-700 hover:underline">{{ $account->name }}</a>
+                                        class="font-semibold text-gray-800 hover:text-brand-700 hover:underline">{{ $account->name }}</a>
                                 </td>
                                 <td class="px-3 py-2.5 text-right text-emerald-700 whitespace-nowrap">{{ taka($account->moved_in) }}</td>
                                 <td class="px-3 py-2.5 text-right text-rose-600 whitespace-nowrap">{{ taka($account->moved_out) }}</td>

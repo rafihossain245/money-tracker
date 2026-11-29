@@ -37,10 +37,7 @@
     <!-- Brand -->
     <div class="sidebar-brand flex justify-between items-center px-5 py-4">
         <a href="{{ route('money.dashboard') }}" class="flex items-center text-left">
-            <div class="w-10 h-10 rounded-lg flex items-center justify-center mr-3" style="background:#0b3d2e">
-                <i class="fas fa-wallet text-white"></i>
-            </div>
-            <div class="text-lg font-bold text-gray-900">{{ config('app.name') }}</div>
+            <x-logo />
         </a>
         <button id="closeSidebar" aria-label="Close menu" class="text-gray-500 hover:text-gray-700 text-xl md:hidden">
             <i class="fas fa-times"></i>
@@ -66,7 +63,7 @@
 
         {{-- Straight to today's entry form, which is what most visits are for. --}}
         <a href="{{ route('money.transactions.create') }}"
-            class="mt-5 mb-2 mx-1 flex items-center justify-center gap-2 px-3 py-2.5 rounded-lg bg-emerald-700 text-white text-sm font-semibold hover:bg-emerald-800 transition">
+            class="mt-5 mb-2 mx-1 flex items-center justify-center gap-2 px-3 py-2.5 rounded-lg bg-brand-700 text-white text-sm font-semibold hover:bg-brand-800 transition">
             <i class="fas fa-plus"></i>
             <span>Add Entry</span>
         </a>

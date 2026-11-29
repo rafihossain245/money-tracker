@@ -56,6 +56,7 @@ Route::middleware('guest')->group(function () {
 Route::get('manifest.webmanifest', [PwaController::class, 'manifest'])->name('pwa.manifest');
 Route::get('sw.js', [PwaController::class, 'worker'])->name('pwa.worker');
 Route::get('offline', [PwaController::class, 'offline'])->name('pwa.offline');
+Route::get('logo.svg', [PwaController::class, 'logo'])->name('pwa.logo');
 Route::get('app-icon/{size}', [PwaController::class, 'icon'])->whereIn('size', ['180', '192', '512'])->name('pwa.icon');
 
 Route::post('/logout', [LoginController::class, 'logout'])->name('logout');

@@ -23,8 +23,8 @@ class PwaController extends Controller
             'start_url' => url('dashboard'),
             'scope' => url('/').'/',
             'display' => 'standalone',
-            'background_color' => '#f9fafb',
-            'theme_color' => '#0b3d2e',
+            'background_color' => '#faf8f6',
+            'theme_color' => '#0f172a',
             'icons' => [$icon(192, 'any'), $icon(512, 'any'), $icon(512, 'maskable')],
             'shortcuts' => [
                 ['name' => 'Add entry', 'url' => url('transactions/create')],
@@ -41,6 +41,11 @@ class PwaController extends Controller
     public function offline()
     {
         return view('pwa.offline');
+    }
+
+    public function logo()
+    {
+        return response()->file(resource_path('pwa/logo.svg'), ['Content-Type' => 'image/svg+xml', 'Cache-Control' => 'public, max-age=604800']);
     }
 
     public function icon(int $size)
