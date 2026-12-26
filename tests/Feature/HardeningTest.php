@@ -59,7 +59,7 @@ class HardeningTest extends TestCase
     public function test_the_install_files_are_public(): void
     {
         $this->get('/manifest.webmanifest')->assertOk()->assertJsonPath('display', 'standalone');
-        $this->get('/sw.js')->assertOk()->assertSee('mt-offline-v1', false);
+        $this->get('/sw.js')->assertOk()->assertSee('mt-offline-v2', false);
         $this->get('/offline')->assertOk();
         $this->get('/logo.svg')->assertOk()->assertHeader('Content-Type', 'image/svg+xml');
         $this->get('/app-icon/192')->assertOk()->assertHeader('Content-Type', 'image/png');

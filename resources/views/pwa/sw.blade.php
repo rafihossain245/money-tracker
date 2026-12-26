@@ -1,6 +1,8 @@
 // Only the offline notice is cached. Pages carry private balances, so they are
-// always fetched live and never stored on the device by this worker.
-const CACHE = 'mt-offline-v1';
+// always fetched live and never stored on the device by this worker. A phone keeps
+// the notice it has until CACHE changes, so give that a new number whenever
+// offline.blade.php changes.
+const CACHE = 'mt-offline-v2';
 const OFFLINE = @js(route('pwa.offline'));
 
 self.addEventListener('install', event => {

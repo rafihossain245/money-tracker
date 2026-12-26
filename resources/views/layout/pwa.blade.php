@@ -2,7 +2,7 @@
     <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Hind+Siliguri:wght@400;500;600;700&display=swap">
 <link rel="icon" type="image/svg+xml" href="{{ route('pwa.logo') }}">
 <link rel="manifest" href="{{ route('pwa.manifest') }}">
-<meta name="theme-color" content="#0f172a">
+<meta name="theme-color" content="#1b2352">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <link rel="apple-touch-icon" href="{{ route('pwa.icon', 180) }}">

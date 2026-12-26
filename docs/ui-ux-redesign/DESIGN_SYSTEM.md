@@ -6,13 +6,15 @@
 | App background | paper #FAF8F6 |
 | Surface / border | #FFFFFF / gray-200 |
 | Text | slate-900; secondary slate-600 (slate-500 for small captions) |
-| Brand (controls) | #C93C06 (brand-700), soft #FFF4ED |
+| Brand (controls) | ink blue #2F3B8C (brand-700), soft #F2F4FC |
 | Money in / out | emerald-700 / rose-700 |
 | Transfer, neutral | slate-600 |
 | Warning, due | amber-50/200/800 |
-| Balance card | slate-900, Home only |
+| Balance card | brand-900 #1B2352, Home only |
+| Admin sidebar | brand-900, so the admin area never looks like a customer's screen |
+| Coin yellow | #FFD166, the logo and the active item in the admin sidebar only |
 
-Brand is for controls; green and red only for money direction (and destructive actions).
+Brand is for controls; green and red only for money direction (and destructive actions). The brand was vermilion until December 2026. It sat so close to rose that a Save button looked like money going out; ink blue is well clear of both money colours. The options side by side: [colour-options.png](screenshots/colour-options.png).
 
 ## Type and space
 Hind Siliguri. Body 14–16px, captions 12px, balance 30–36px (smaller for very long figures). Form fields are 16px below 768px. Figures use tabular numbers and never wrap. Page padding 16px phone, 24px wider. Cards radius 16px, controls 12px. Controls at least 44px high (`btn`, `field`, `icon-btn`); chips 40px.

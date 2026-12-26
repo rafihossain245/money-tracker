@@ -4,7 +4,7 @@
     $startLabel = $canRegister ? 'ফ্রিতে শুরু করুন' : 'Sign in করুন';
     $description = 'আয়, খরচ, bank, bKash আর ধার-দেনার হিসাব এক জায়গায়। Bank statement-এর মতো দেখুন আর print করুন।';
 
-    $primary = 'inline-flex items-center justify-center gap-2 rounded-[10px] bg-brand-500 px-6 py-3 font-semibold text-white shadow-lg shadow-brand-500/30 transition hover:bg-brand-700 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-700';
+    $primary = 'inline-flex items-center justify-center gap-2 rounded-[10px] bg-brand-700 px-6 py-3 font-semibold text-white shadow-lg shadow-brand-900/20 transition hover:bg-brand-800 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-700';
     $secondary = 'inline-flex items-center justify-center gap-2 rounded-[10px] border border-gray-200 bg-white px-6 py-3 font-semibold text-slate-900 transition hover:border-brand-300 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-700';
     $badge = 'inline-flex items-center gap-2 rounded-full bg-brand-50 px-3.5 py-1 text-sm font-semibold text-brand-800';
     $heading = 'mt-3 text-3xl font-bold leading-snug text-slate-900 sm:text-4xl';
@@ -62,9 +62,9 @@
             <div class="flex items-center gap-3 text-sm">
                 @if ($canRegister)
                     <a href="{{ route('login') }}" class="font-semibold text-slate-900 hover:text-brand-700">Sign in</a>
-                    <a href="{{ $start }}" class="hidden rounded-[10px] bg-brand-500 px-4 py-2 font-semibold text-white shadow-md shadow-brand-500/30 hover:bg-brand-700 sm:block">ফ্রিতে শুরু করুন</a>
+                    <a href="{{ $start }}" class="hidden rounded-[10px] bg-brand-700 px-4 py-2 font-semibold text-white shadow-md shadow-brand-900/20 hover:bg-brand-800 sm:block">ফ্রিতে শুরু করুন</a>
                 @else
-                    <a href="{{ route('login') }}" class="rounded-[10px] bg-brand-500 px-4 py-2 font-semibold text-white shadow-md shadow-brand-500/30 hover:bg-brand-700">Sign in</a>
+                    <a href="{{ route('login') }}" class="rounded-[10px] bg-brand-700 px-4 py-2 font-semibold text-white shadow-md shadow-brand-900/20 hover:bg-brand-800">Sign in</a>
                 @endif
             </div>
         </div>
@@ -78,7 +78,7 @@
                     <p class="{{ $badge }}"><i class="fas fa-book-open text-xs"></i>খাতা-কলমের বদলে</p>
                     <h1 class="mt-5 text-4xl font-bold leading-tight text-slate-900 sm:text-5xl">
                         টাকার হিসাব রাখুন,
-                        <span class="block text-brand-500">bank statement-এর মতো।</span>
+                        <span class="block text-brand-700">bank statement-এর মতো।</span>
                     </h1>
                     <p class="mt-5 max-w-xl text-lg leading-relaxed text-slate-600">{{ $description }}</p>
                     <div class="mt-7 flex flex-wrap gap-3">
@@ -98,7 +98,7 @@
                     <div class="relative mx-auto w-64 pt-10">
                         <div class="rounded-[2.5rem] border-8 border-slate-900 bg-paper p-3 shadow-2xl">
                             <div class="mx-auto mb-3 h-4 w-20 rounded-full bg-slate-900"></div>
-                            <div class="rounded-2xl bg-slate-900 p-4 text-white">
+                            <div class="rounded-2xl bg-brand-900 p-4 text-white">
                                 <p class="text-xs text-slate-400">হাতে আছে</p>
                                 <p class="text-2xl font-bold tabular-nums">৳48,250</p>
                                 <div class="mt-3 grid grid-cols-2 gap-2 text-xs">
@@ -139,7 +139,7 @@
                     <li aria-hidden="true" class="absolute left-[16%] right-[16%] top-8 hidden border-t-2 border-dashed border-brand-200 md:block"></li>
                     @foreach ([['১', 'Account যোগ করুন', 'Cash, bank, bKash, যেখানে টাকা থাকে আর এখন কত আছে।'], ['২', 'Entry লিখুন', 'কত টাকা, কোথা থেকে, কীসের জন্য। কয়েক সেকেন্ডের কাজ।'], ['৩', 'হিসাব দেখুন', 'Balance, statement আর report নিজে থেকেই তৈরি হয়।']] as [$number, $title, $text])
                         <li class="relative">
-                            <span class="mx-auto flex h-16 w-16 items-center justify-center rounded-full bg-brand-500 text-2xl font-bold text-white ring-8 ring-brand-50">{{ $number }}</span>
+                            <span class="mx-auto flex h-16 w-16 items-center justify-center rounded-full bg-brand-700 text-2xl font-bold text-white ring-8 ring-brand-50">{{ $number }}</span>
                             <h3 class="mt-5 text-xl font-bold text-slate-900">{{ $title }}</h3>
                             <p class="mx-auto mt-2 max-w-xs text-slate-600">{{ $text }}</p>
                         </li>
@@ -264,10 +264,10 @@
         </section>
 
         <section class="px-4 py-16">
-            <div class="mx-auto max-w-6xl rounded-3xl bg-slate-900 px-6 py-14 text-center text-white">
+            <div class="mx-auto max-w-6xl rounded-3xl bg-brand-900 px-6 py-14 text-center text-white">
                 <h2 class="text-3xl font-bold sm:text-4xl">মাস শেষে “টাকা গেল কই” আর নয়</h2>
                 <p class="mx-auto mt-3 max-w-xl text-slate-300">আজকের খরচটা দিয়েই শুরু করুন।</p>
-                <a href="{{ $start }}" class="{{ $primary }} mt-7">{{ $startLabel }}</a>
+                <a href="{{ $start }}" class="btn mt-7 bg-white px-6 text-base text-brand-900 hover:bg-brand-100 focus-visible:outline-white">{{ $startLabel }}</a>
             </div>
         </section>
     </main>

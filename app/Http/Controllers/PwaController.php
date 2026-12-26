@@ -24,7 +24,7 @@ class PwaController extends Controller
             'scope' => url('/').'/',
             'display' => 'standalone',
             'background_color' => '#faf8f6',
-            'theme_color' => '#0f172a',
+            'theme_color' => '#1b2352',
             'icons' => [$icon(192, 'any'), $icon(512, 'any'), $icon(512, 'maskable')],
             'shortcuts' => [
                 ['name' => 'Add entry', 'url' => url('transactions/create')],

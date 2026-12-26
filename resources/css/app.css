@@ -10,17 +10,18 @@
     --font-sans: 'Hind Siliguri', ui-sans-serif, system-ui, sans-serif, 'Apple Color Emoji', 'Segoe UI Emoji',
         'Segoe UI Symbol', 'Noto Color Emoji';
 
-    /* Warm vermilion. 700 and darker carry white text; 500 is for accents. */
-    --color-brand-50: #fff4ed;
-    --color-brand-100: #ffe5d3;
-    --color-brand-200: #ffc7a6;
-    --color-brand-300: #ffa06e;
-    --color-brand-400: #ff7338;
-    --color-brand-500: #f4510b;
-    --color-brand-600: #e14707;
-    --color-brand-700: #c93c06;
-    --color-brand-800: #9f3109;
-    --color-brand-900: #7f2b0c;
+    /* Fountain-pen ink, as in a paper khata. It is far from both money colours,
+       so a button never reads as money going out. 500 and darker carry white text. */
+    --color-brand-50: #f2f4fc;
+    --color-brand-100: #e3e7f9;
+    --color-brand-200: #c9d1f3;
+    --color-brand-300: #a3afe8;
+    --color-brand-400: #7685d6;
+    --color-brand-500: #5060be;
+    --color-brand-600: #3d4ba6;
+    --color-brand-700: #2f3b8c;
+    --color-brand-800: #252f70;
+    --color-brand-900: #1b2352;
     --color-paper: #faf8f6;
 }
 
