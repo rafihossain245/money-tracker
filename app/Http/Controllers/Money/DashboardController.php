@@ -26,9 +26,12 @@ class DashboardController extends Controller
         $summary = $this->reports->summary($userId, $monthStart, $monthEnd);
         $todaySummary = $this->reports->summary($userId, $today, $today->copy()->endOfDay());
         $lending = $this->reports->lendingTotals($userId);
+        $entries = Transaction::owned()->count();
 
         return view('money.dashboard', [
             'title' => 'Home',
+            'entries' => $entries,
+            'steps' => $this->firstSteps($entries),
             'dueRecurring' => Recurring::owned()->due()->orderBy('next_date')->get(),
             'dueLoans' => $reminders->loans($userId),
             'summary' => $summary,
@@ -45,6 +48,28 @@ class DashboardController extends Controller
             'budgets' => $this->budgetProgress($userId),
             'goals' => SavingsGoal::owned()->with('account')->where('status', 'active')->orderBy('target_date')->limit(3)->get(),
         ]);
+    }
+
+    /**
+     * What a new ledger needs, and whether each is done. Null once the advice has
+     * served its purpose: all done, ten entries in, or an account that has ended
+     * and could not act on it.
+     *
+     * @return array{opening: bool, entry: bool, plan: bool}|null
+     */
+    private function firstSteps(int $entries): ?array
+    {
+        if ($entries >= 10 || ! auth()->user()->canWrite()) {
+            return null;
+        }
+
+        $done = [
+            'opening' => Account::owned()->where('opening_balance', '!=', 0)->exists(),
+            'entry' => $entries > 0,
+            'plan' => Budget::owned()->exists() || Recurring::owned()->exists(),
+        ];
+
+        return in_array(false, $done, true) ? $done : null;
     }
 
     /**
