@@ -72,7 +72,7 @@ class MoneyRoutesTest extends TestCase
     #[DataProvider('screenProvider')]
     public function test_guests_are_sent_to_the_login_screen(string $path): void
     {
-        $this->get($path)->assertRedirect(route('admin.login'));
+        $this->get($path)->assertRedirect(route('login'));
     }
 
     public function test_the_root_url_welcomes_guests_and_forwards_the_signed_in(): void

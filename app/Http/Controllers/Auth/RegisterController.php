@@ -3,14 +3,10 @@
 namespace App\Http\Controllers\Auth;
 
 use App\Http\Controllers\Controller;
-use App\Models\User;
-use App\Services\Money\StarterData;
+use App\Services\SignUp;
 use App\Support\Turnstile;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
-use Illuminate\Support\Facades\DB;
-use Illuminate\Support\Facades\RateLimiter;
-use Illuminate\Validation\ValidationException;
 
 class RegisterController extends Controller
 {
@@ -21,7 +17,7 @@ class RegisterController extends Controller
         return view('auth.register');
     }
 
-    public function store(Request $request, StarterData $starter)
+    public function store(Request $request, SignUp $signUp)
     {
         abort_unless(config('billing.registration_open'), 404);
 
@@ -34,23 +30,7 @@ class RegisterController extends Controller
 
         Turnstile::check($request);
 
-        // A handful of new accounts per address per hour is plenty for a person.
-        $key = 'register|'.$request->ip();
-
-        if (RateLimiter::tooManyAttempts($key, 5)) {
-            throw ValidationException::withMessages(['email' => 'Too many new accounts from here. Try again later.']);
-        }
-
-        RateLimiter::hit($key, 3600);
-
-        $user = DB::transaction(function () use ($data, $starter) {
-            $user = User::create($data);
-            $starter->seed($user->id);
-
-            return $user;
-        });
-
-        Auth::login($user);
+        Auth::login($signUp->open($data, $request->ip()));
         $request->session()->regenerate();
 
         return redirect()->route('money.dashboard')

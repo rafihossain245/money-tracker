@@ -42,14 +42,39 @@
                 </div>
 
                 <div class="sm:col-span-2">
-                    <button type="submit" class="rounded-lg bg-brand-700 px-5 py-2.5 text-sm font-semibold text-white hover:bg-brand-800">Save</button>
+                    <button type="submit" class="btn btn-primary">Save</button>
                 </div>
             </form>
         </x-money.card>
 
-        <x-money.card title="Backup" subtitle="আপনার সব হিসাব এক file-এ">
-            <p class="text-sm text-slate-600">Accounts, entries, people, categories, budgets, goals আর recurring, সব একটা JSON file-এ নামবে। Receipt-এর ছবি এতে থাকে না।</p>
-            <a href="{{ route('money.profile.backup') }}" class="mt-3 inline-flex items-center gap-2 rounded-lg bg-slate-900 px-4 py-2.5 text-sm font-semibold text-white hover:bg-slate-700"><i class="fas fa-download"></i>Download backup</a>
-        </x-money.card>
+        <div class="space-y-4">
+            @if ($user->google_id || (\App\Http\Controllers\Auth\GoogleController::enabled() && ! $user->isAdmin()))
+                <x-money.card title="Sign in" subtitle="এই account-এ যেভাবে ঢোকা যায়">
+                    <dl class="divide-y divide-gray-100 text-sm">
+                        @foreach ([
+                            ['Google', (bool) $user->google_id, 'যুক্ত আছে', 'যুক্ত নেই', 'Login পাতায় “Continue with Google” চেপে এই email-এর Google account দিলে যুক্ত হয়ে যাবে।'],
+                            ['Email আর password', $user->has_password !== false, 'চালু আছে', 'Password নেই', 'চাইলে sign out করে “Forgot password?” থেকে বসাতে পারবেন।'],
+                        ] as [$way, $on, $yes, $no, $how])
+                            <div class="py-3 first:pt-0 last:pb-0">
+                                <div class="flex flex-wrap items-center justify-between gap-2">
+                                    <dt class="font-semibold text-slate-900">{{ $way }}</dt>
+                                    <dd class="inline-flex items-center gap-1.5 {{ $on ? 'font-semibold text-brand-700' : 'text-slate-600' }}">
+                                        <i class="fas {{ $on ? 'fa-circle-check' : 'fa-circle-minus text-slate-400' }}"></i>{{ $on ? $yes : $no }}
+                                    </dd>
+                                </div>
+                                @unless ($on)
+                                    <p class="mt-1 text-slate-600">{{ $how }}</p>
+                                @endunless
+                            </div>
+                        @endforeach
+                    </dl>
+                </x-money.card>
+            @endif
+
+            <x-money.card title="Backup" subtitle="আপনার সব হিসাব এক file-এ">
+                <p class="text-sm text-slate-600">Accounts, entries, people, categories, budgets, goals আর recurring, সব একটা JSON file-এ নামবে। Receipt-এর ছবি এতে থাকে না।</p>
+                <a href="{{ route('money.profile.backup') }}" class="btn btn-secondary mt-3"><i class="fas fa-download"></i>Download backup</a>
+            </x-money.card>
+        </div>
     </div>
 @endsection

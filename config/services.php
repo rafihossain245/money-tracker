@@ -35,6 +35,13 @@ return [
         ],
     ],
 
+    // Both keys come from Google Cloud Console; empty means no Google button.
+    'google' => [
+        'client_id' => env('GOOGLE_CLIENT_ID'),
+        'client_secret' => env('GOOGLE_CLIENT_SECRET'),
+        'redirect' => '/auth/google/callback',
+    ],
+
     // Both keys come from the Cloudflare dashboard; empty means no check.
     'turnstile' => [
         'key' => env('TURNSTILE_SITE_KEY'),

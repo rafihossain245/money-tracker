@@ -1,6 +1,7 @@
 <?php
 
 use App\Http\Controllers\AdminController;
+use App\Http\Controllers\Auth\GoogleController;
 use App\Http\Controllers\Auth\LoginController;
 use App\Http\Controllers\Auth\PasswordResetController;
 use App\Http\Controllers\Auth\RegisterController;
@@ -34,16 +35,19 @@ Route::get('/', HomeController::class)->name('home');
 /*
 | Sign in.
 |
-| Both `login` and `admin.login` point at the same screen: `login` is what
-| Laravel's own redirects reach for, and `admin.login` is the name the login
-| form and the guest redirect in bootstrap/app.php already use.
+| Customers use /login, the people who run the site use /admin/login. A guest
+| who opens any other page is sent to the one that fits (bootstrap/app.php).
 */
 Route::middleware('guest')->group(function () {
     Route::get('/login', [LoginController::class, 'showLoginForm'])->name('login');
     Route::get('/admin/login', [LoginController::class, 'showLoginForm'])->name('admin.login');
     // The controller limits by email; this limits one address trying many emails.
     Route::post('/login', [LoginController::class, 'login'])->middleware('throttle:20,1,login')->name('login.attempt');
-    Route::post('/admin/login', [LoginController::class, 'login'])->middleware('throttle:20,1,login');
+    Route::post('/admin/login', [LoginController::class, 'login'])->middleware('throttle:20,1,login')->name('admin.login.attempt');
+
+    // Google sends people back to the second one after they pick an account.
+    Route::get('auth/google', [GoogleController::class, 'redirect'])->middleware('throttle:20,1,google')->name('google.redirect');
+    Route::get('auth/google/callback', [GoogleController::class, 'callback'])->middleware('throttle:20,1,google')->name('google.callback');
 
     Route::get('register', [RegisterController::class, 'create'])->name('register');
     Route::post('register', [RegisterController::class, 'store']);
@@ -54,12 +58,16 @@ Route::middleware('guest')->group(function () {
     Route::post('reset-password', [PasswordResetController::class, 'update'])->middleware('throttle:5,1')->name('password.update');
 });
 
-// Public: a phone reads these before anyone has signed in.
-Route::get('manifest.webmanifest', [PwaController::class, 'manifest'])->name('pwa.manifest');
-Route::get('sw.js', [PwaController::class, 'worker'])->name('pwa.worker');
-Route::get('offline', [PwaController::class, 'offline'])->name('pwa.offline');
-Route::get('logo.svg', [PwaController::class, 'logo'])->name('pwa.logo');
-Route::get('app-icon/{size}', [PwaController::class, 'icon'])->whereIn('size', ['180', '192', '512'])->name('pwa.icon');
+// Public: a phone reads these before anyone has signed in. They stay out of the
+// session: a browser fetches sw.js between a form post and the next page, and
+// with a session that request would use up the error message meant for the page.
+Route::withoutMiddleware('web')->group(function () {
+    Route::get('manifest.webmanifest', [PwaController::class, 'manifest'])->name('pwa.manifest');
+    Route::get('sw.js', [PwaController::class, 'worker'])->name('pwa.worker');
+    Route::get('offline', [PwaController::class, 'offline'])->name('pwa.offline');
+    Route::get('logo.svg', [PwaController::class, 'logo'])->name('pwa.logo');
+    Route::get('app-icon/{size}', [PwaController::class, 'icon'])->whereIn('size', ['180', '192', '512'])->name('pwa.icon');
+});
 
 Route::post('/logout', [LoginController::class, 'logout'])->name('logout');
 

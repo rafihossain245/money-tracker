@@ -69,6 +69,7 @@ class User extends Authenticatable
             'trial_ends_at' => 'datetime',
             'subscription_ends_at' => 'datetime',
             'is_super_admin' => 'boolean',
+            'has_password' => 'boolean',
             'password' => 'hashed',
         ];
     }
@@ -102,6 +103,12 @@ class User extends Authenticatable
         }
 
         return $username;
+    }
+
+    /** Runs the site, rather than being one of its customers. */
+    public function isAdmin(): bool
+    {
+        return $this->is_super_admin || $this->hasAnyRole(['super admin', 'admin']);
     }
 
     /** When the trial or paid time runs out; null means it never does. */

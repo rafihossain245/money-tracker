@@ -65,6 +65,18 @@ class HardeningTest extends TestCase
         $this->get('/app-icon/192')->assertOk()->assertHeader('Content-Type', 'image/png');
     }
 
+    /** A browser fetches sw.js between a form post and the page that follows it. */
+    public function test_the_install_files_leave_an_error_message_alone(): void
+    {
+        $this->from('/login')->post('/login', ['email' => 'nobody@example.test', 'password' => 'wrong'])->assertRedirect('/login');
+
+        foreach (['/sw.js', '/manifest.webmanifest', '/offline', '/logo.svg', '/app-icon/192'] as $file) {
+            $this->get($file)->assertOk();
+        }
+
+        $this->get('/login')->assertSee('Those details do not match our records.')->assertSee('nobody@example.test');
+    }
+
     public function test_the_profile_changes_name_phone_and_address_only(): void
     {
         $user = $this->user();

@@ -3,6 +3,7 @@
 namespace App\Http\Controllers\Auth;
 
 use App\Http\Controllers\Controller;
+use App\Models\User;
 use App\Support\Turnstile;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
@@ -14,13 +15,20 @@ use Illuminate\Validation\ValidationException;
 
 class LoginController extends Controller
 {
-    public function showLoginForm()
+    /** Customers sign in at /login, admins at /admin/login. */
+    public function showLoginForm(Request $request)
     {
         if (Auth::check()) {
             return redirect()->route('money.dashboard');
         }
 
-        return view('auth.login');
+        $admin = $request->routeIs('admin.login');
+
+        return view('auth.login', [
+            'admin' => $admin,
+            // Someone back from Google whose account still asks for its password.
+            'linking' => $admin ? null : $request->session()->get('google_link.email'),
+        ]);
     }
 
     public function login(Request $request)
@@ -46,12 +54,16 @@ class LoginController extends Controller
 
         Turnstile::check($request);
 
-        if (! Auth::attempt($credentials + ['status' => 'active'], $request->boolean('remember'))) {
+        // A customer's details are refused at the admin door, right or wrong.
+        $admin = $request->routeIs('admin.login.attempt');
+        $allowed = fn (User $user) => ! $admin || $user->isAdmin();
+
+        if (! Auth::attemptWhen($credentials + ['status' => 'active'], $allowed, $request->boolean('remember'))) {
             RateLimiter::hit($key, 60);
             RateLimiter::hit($accountKey, 900);
 
             throw ValidationException::withMessages([
-                'email' => 'Those details do not match our records.',
+                'email' => $admin ? 'Those details do not match an admin account.' : 'Those details do not match our records.',
             ]);
         }
 
@@ -61,17 +73,40 @@ class LoginController extends Controller
         // A fresh session id on login, so a stolen pre-login cookie is useless.
         $request->session()->regenerate();
 
-        return redirect()->intended(route('money.dashboard'));
+        $home = $admin && $request->user()->is_super_admin ? 'admin.overview' : 'money.dashboard';
+        $response = redirect()->intended(route($home));
+
+        return $this->linkGoogle($request)
+            ? $response->with('success', 'Google যুক্ত হয়েছে। এখন থেকে Google দিয়েও ঢুকতে পারবেন।')
+            : $response;
+    }
+
+    /** Finishes what GoogleController started, now that the password is proven. */
+    private function linkGoogle(Request $request): bool
+    {
+        $link = $request->session()->pull('google_link');
+        $user = $request->user();
+
+        if (! $link || $user->google_id || Str::lower($user->email) !== $link['email']) {
+            return false;
+        }
+
+        return $user->forceFill([
+            'google_id' => $link['id'],
+            'email_verified_at' => $user->email_verified_at ?? now(),
+        ])->save();
     }
 
     public function logout(Request $request)
     {
+        $door = $request->user()?->isAdmin() ? 'admin.login' : 'login';
+
         Auth::logout();
 
         $request->session()->invalidate();
         $request->session()->regenerateToken();
 
-        return redirect()->route('admin.login');
+        return redirect()->route($door);
     }
 
     /**

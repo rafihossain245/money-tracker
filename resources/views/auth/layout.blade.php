@@ -1,3 +1,6 @@
+{{-- Two doors. Customers get the form beside a page of a khata; the people who
+     run the site get a plain card on ink, so nobody mistakes one for the other. --}}
+@php $admin ??= false; @endphp
 <!DOCTYPE html>
 <html lang="bn">
 <head>
@@ -10,20 +13,32 @@
         @vite(['resources/css/app.css'])
     @endif
 </head>
-<body class="flex min-h-screen items-center justify-center bg-paper p-4 font-sans">
-    <main class="w-full max-w-sm surface p-6 sm:p-8">
-        <h1 class="flex justify-center"><x-logo size="h-14 w-14" /></h1>
-        <p class="mb-6 mt-1 text-center text-sm text-gray-600">@yield('title')</p>
+<body class="min-h-dvh font-sans {{ $admin ? 'flex items-center justify-center bg-brand-900 p-4' : 'bg-paper lg:grid lg:grid-cols-2' }}">
+    <main class="{{ $admin ? 'surface w-full max-w-sm p-6 sm:p-8' : 'flex min-h-dvh flex-col px-5 py-8 sm:justify-center sm:px-8' }}">
+        <div class="{{ $admin ? '' : 'mx-auto w-full max-w-sm' }}">
+            <a href="{{ route('home') }}" class="inline-flex rounded-xl focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-brand-700"><x-logo /></a>
+            <h1 class="mt-8 text-2xl font-bold leading-tight text-slate-900">@yield('title')</h1>
+            @hasSection('lead')
+                <p class="mt-1 text-slate-600">@yield('lead')</p>
+            @endif
 
-        @if (session('status'))
-            <div role="status" class="mb-4 rounded-lg border border-brand-200 bg-brand-50 px-3 py-2 text-sm text-brand-900">{{ session('status') }}</div>
-        @endif
-        @if ($errors->any())
-            <div role="alert" class="mb-4 rounded-lg border border-rose-200 bg-rose-50 px-3 py-2 text-sm text-rose-700">{{ $errors->first() }}</div>
-        @endif
+            <div class="mt-6">
+                @if (session('status'))
+                    <div role="status" class="mb-5 rounded-xl border border-brand-200 bg-brand-50 px-4 py-3 text-sm text-brand-900">{{ session('status') }}</div>
+                @endif
+                @if ($errors->any())
+                    <div role="alert" class="mb-5 rounded-xl border border-rose-200 bg-rose-50 px-4 py-3 text-sm text-rose-700">{{ $errors->first() }}</div>
+                @endif
 
-        @yield('form')
+                @yield('form')
+            </div>
+        </div>
     </main>
+
+    @unless ($admin)
+        @include('auth._khata')
+    @endunless
+
     <script>
         // Shows or hides one password field.
         document.addEventListener('click', function (event) {

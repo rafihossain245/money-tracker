@@ -42,7 +42,13 @@ class PasswordResetController extends Controller
         $status = Password::reset(
             $request->only('email', 'password', 'password_confirmation', 'token'),
             function ($user, string $password) {
-                $user->forceFill(['password' => $password, 'remember_token' => Str::random(60)])->save();
+                $user->forceFill([
+                    'password' => $password,
+                    'has_password' => true,
+                    'remember_token' => Str::random(60),
+                    // The link was opened from this address, so it is theirs.
+                    'email_verified_at' => $user->email_verified_at ?? now(),
+                ])->save();
                 $user->forgetOtherSessions();
             }
         );

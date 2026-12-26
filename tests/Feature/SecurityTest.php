@@ -22,7 +22,7 @@ class SecurityTest extends TestCase
     private function signIn(array $extra = [], string $ip = '10.0.0.1', string $password = 'secret123')
     {
         return $this->withServerVariables(['REMOTE_ADDR' => $ip])
-            ->post('/admin/login', ['email' => 'owner@example.test', 'password' => $password] + $extra);
+            ->post('/login', ['email' => 'owner@example.test', 'password' => $password] + $extra);
     }
 
     private function turnstileOn(): void

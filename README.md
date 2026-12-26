@@ -15,6 +15,42 @@ Run `php artisan db:seed` on a fresh install. It creates the admin login and
 prints a random password once (or uses `SEED_ADMIN_PASSWORD` if set). Running
 it again never changes an existing password.
 
+| Who | Where |
+| --- | --- |
+| Customers | `/login`, and `/register` for a new account |
+| Admins (the super admin, or anyone with the `admin` role) | `/admin/login`, which refuses customer accounts |
+
+Sign-up stays closed until `.env` has `BILLING_REGISTRATION=true`.
+
+### Sign in with Google
+
+The button appears on `/login` and `/register` once `.env` has both keys.
+
+1. In [Google Cloud Console](https://console.cloud.google.com/apis/credentials),
+   set up the consent screen, then create an **OAuth client ID** of type
+   **Web application**.
+2. Under **Authorised redirect URIs** add `https://your-domain/auth/google/callback`.
+   For a local copy add `http://localhost:8000/auth/google/callback` and open the
+   site at exactly that address. Google does not accept names like `money.test`.
+3. Put the keys in `.env` and run `php artisan migrate`:
+
+   ```
+   GOOGLE_CLIENT_ID=
+   GOOGLE_CLIENT_SECRET=
+   ```
+4. Publish the app on the consent screen. Until then only the test users listed
+   there can sign in.
+
+What Google opens:
+
+| Who comes back from Google | What happens |
+| --- | --- |
+| Already linked | Signed in, even if the Google email has changed since |
+| Same email, proven earlier (by a password reset, say) | Linked and signed in |
+| Same email, never proven | Asked for the account's password once, then linked |
+| Nobody we know | A new account on the free trial, if sign-up is open |
+| An admin, or an account that is turned off | Refused; admins use a password |
+
 ---
 
 ## Security
