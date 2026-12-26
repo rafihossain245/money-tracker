@@ -125,6 +125,7 @@ Route::middleware(['auth', 'account:read'])->group(function () {
 });
 
 Route::middleware(['auth', 'account:read', 'super-admin'])->prefix('manage')->name('admin.')->group(function () {
+    Route::get('/', [AdminController::class, 'overview'])->name('overview');
     Route::get('payments', [AdminController::class, 'payments'])->name('payments');
     Route::post('payments/{payment}/approve', [AdminController::class, 'approve'])->name('payments.approve');
     Route::post('payments/{payment}/reject', [AdminController::class, 'reject'])->name('payments.reject');

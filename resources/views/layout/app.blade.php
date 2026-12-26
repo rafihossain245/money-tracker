@@ -29,6 +29,12 @@
 </head>
 <body class="bg-paper text-slate-800 {{ auth()->user()->canWrite() ? '' : 'read-only' }}">
 
+    @php
+        // The admin pages wear a dark sidebar and a menu of their own.
+        $inAdmin = request()->routeIs('admin.*');
+        $pending = auth()->user()->is_super_admin ? \App\Models\SubscriptionPayment::where('status', 'pending')->count() : 0;
+    @endphp
+
     <!-- Sidebar -->
     @include('layout.sidebar')
 

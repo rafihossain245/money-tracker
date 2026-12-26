@@ -7,6 +7,7 @@ namespace App\Models;
 use App\Models\Money\Account;
 use App\Models\Money\Transaction;
 use Database\Factories\UserFactory;
+use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\SoftDeletes;
 use Illuminate\Foundation\Auth\User as Authenticatable;
@@ -111,6 +112,37 @@ class User extends Authenticatable
         }
 
         return collect([$this->trial_ends_at, $this->subscription_ends_at])->filter()->max();
+    }
+
+    /** Days of access left by the calendar: 0 on the last day, null when it never ends. */
+    public function accessDaysLeft(): ?int
+    {
+        $ends = $this->accessEndsAt();
+
+        return $ends ? (int) now()->startOfDay()->diffInDays($ends->copy()->startOfDay()) : null;
+    }
+
+    /**
+     * Adds two columns that can be filtered, counted and sorted: `access_ends`,
+     * and `state`, exactly one of admin, off, subscribed, trial or ended. This is
+     * accessEndsAt() and canWrite() in SQL, so change them together.
+     *
+     * @param  Builder<User>  $query
+     */
+    public function scopeWithState(Builder $query): void
+    {
+        $now = now()->toDateTimeString();
+
+        $query->fromSub(DB::table('users')->select('*')
+            ->selectRaw('GREATEST(COALESCE(trial_ends_at, subscription_ends_at), COALESCE(subscription_ends_at, trial_ends_at)) AS access_ends')
+            ->selectRaw("CASE
+                WHEN is_super_admin = 1 THEN 'admin'
+                WHEN status = 'inactive' THEN 'off'
+                WHEN subscription_ends_at > ? THEN 'subscribed'
+                WHEN trial_ends_at > ? THEN 'trial'
+                WHEN COALESCE(trial_ends_at, subscription_ends_at) IS NULL THEN 'subscribed'
+                ELSE 'ended'
+            END AS state", [$now, $now]), 'users');
     }
 
     /** Adds paid time on top of whatever trial or paid time is still left. */

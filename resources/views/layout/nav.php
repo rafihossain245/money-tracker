@@ -5,6 +5,15 @@
 
 $user = auth()->user();
 
+// The admin pages have a short menu of their own.
+if ($user->is_super_admin && request()->routeIs('admin.*')) {
+    return ['Admin' => [
+        ['admin.overview', 'admin.overview', 'fa-inbox', 'Overview'],
+        ['admin.payments', 'admin.payments*', 'fa-receipt', 'Payments'],
+        ['admin.users', 'admin.users*', 'fa-users', 'Users'],
+    ]];
+}
+
 $groups = [
     'প্রতিদিন' => [
         ['money.dashboard', 'money.dashboard', 'fa-house', 'Home'],
@@ -29,11 +38,9 @@ $groups = [
     ])),
 ];
 
+// First, so the badge for waiting payments is seen without scrolling.
 if ($user->is_super_admin) {
-    $groups['Admin'] = [
-        ['admin.payments', 'admin.payments*', 'fa-receipt', 'Payments'],
-        ['admin.users', 'admin.users*', 'fa-users-gear', 'Users'],
-    ];
+    $groups = ['Admin' => [['admin.overview', 'admin.*', 'fa-user-shield', 'Admin panel']]] + $groups;
 }
 
 return $groups;
